@@ -29,12 +29,20 @@ def run_build(cfg: SynapseConfig) -> None:
     logger.info("building from %d notes", len(notes))
     stopwords = load_stopwords(cfg.stopwords_file)
 
-    # LSA
+    # LSA (always needed for in-browser search)
     tfidf, svd, node_vectors, vocab, idf = fit_lsa(
         notes,
         stopwords,
         n_components=cfg.n_components,
     )
+
+    # Neural embeddings for layout (optional)
+    layout_vectors = node_vectors
+    if cfg.embed_model:
+        from synapse.embed import fit_neural
+
+        layout_vectors = fit_neural(notes, model_name=cfg.embed_model)
+        logger.info("using neural embeddings for layout (%s)", cfg.embed_model)
 
     from pathlib import Path
 
@@ -42,7 +50,7 @@ def run_build(cfg: SynapseConfig) -> None:
 
     # Layout
     positions, layout_quality = compute_layout(
-        node_vectors,
+        layout_vectors,
         n_neighbors=cfg.n_neighbors,
         min_dist=cfg.min_dist,
         results_dir=results_dir,

@@ -18,3 +18,4 @@ Decisions not settled by the plan, made during the build. Each links to its ADR.
 | 12 | Search index size | Int8 quantization (SYN2) | Keep float32 (SYN1) | [ADR-012](decisions/ADR-012-int8-quantization.md) | Low (change magic back to SYN1) |
 | 13 | Repository preset | Dedicated source with AST docstring extraction | Reuse Markdown source | [ADR-013](decisions/ADR-013-repository-preset.md) | Low (swap source type) |
 | 14 | Recency display | Brightness modulation from mtime | Color gradient or size | [ADR-014](decisions/ADR-014-time-recency.md) | Low (remove shader attribute) |
+| 15 | Neural embeddings | Layout-only with sentence-transformers | Neural for everything | [ADR-015](decisions/ADR-015-neural-embeddings.md) | Low (remove embed_model config) |

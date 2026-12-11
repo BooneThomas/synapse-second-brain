@@ -1,6 +1,5 @@
 # Synapse — A Living 3D Map of Knowledge
 
-<!-- Hero screenshot placeholder — will be replaced with actual screenshot -->
 ![Synapse brain view](docs/screenshots/01-brain.jpg)
 
 > **[Live demo](https://boonethomas.github.io/synapse-second-brain/)** *(after GitHub Pages is enabled)*
@@ -22,6 +21,8 @@ builds a **private** brain from your own Markdown notes, Obsidian vault or repos
 - **Exploration** — hover, click, fly-to, side panel with connected thoughts
 - **Cluster legend** — click to solo a cluster
 - **Personal mode** — build from your own notes (data stays local)
+- **Repository mode** — visualize a code repo: READMEs as hubs, Python docstrings as nodes
+- **Recency glow** — recent notes glow brighter (personal mode)
 - **Cinematic intro** — boot sequence with cluster-by-cluster ignition
 
 ## How It Works

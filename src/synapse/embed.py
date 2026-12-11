@@ -84,6 +84,27 @@ def fit_lsa(
     return tfidf, svd, node_vectors, vocab, idf
 
 
+def fit_neural(
+    notes: list[Note],
+    model_name: str = "all-MiniLM-L6-v2",
+) -> np.ndarray:
+    """Compute sentence-transformer embeddings for layout.
+
+    Returns L2-normalized vectors (n_notes × embed_dim).
+    """
+    from sentence_transformers import SentenceTransformer
+
+    logger.info("loading model %s", model_name)
+    model = SentenceTransformer(model_name)
+
+    docs = [f"{note.title}. {note.description} {note.text[:500]}" for note in notes]
+    logger.info("encoding %d documents with %s", len(docs), model_name)
+    vectors = model.encode(docs, show_progress_bar=False, normalize_embeddings=True)
+    vectors = np.asarray(vectors, dtype=np.float32)
+    logger.info("neural embeddings: %d × %d", vectors.shape[0], vectors.shape[1])
+    return vectors
+
+
 def build_search_index(
     svd: TruncatedSVD,
     idf: np.ndarray,

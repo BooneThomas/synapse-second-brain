@@ -70,7 +70,7 @@
 - [x] X2: Time and recency (brightness modulation from file mtime)
 - [x] X3: Repository preset (README hubs + Python docstring extraction)
 - [x] X4: Smaller search index (SYN2 int8 quantization: 74% reduction projected)
-- [ ] X5: Neural embeddings
+- [x] X5: Neural embeddings (sentence-transformers for layout, LSA for search)
 
 ## Owner Tasks
 - [ ] Owner: Enable GitHub Pages (Settings → Pages → Source: GitHub Actions)

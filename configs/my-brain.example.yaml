@@ -20,3 +20,5 @@ n_neighbors: 15
 min_dist: 0.15
 k_range: [4, 12]
 stopwords_file: configs/stopwords.txt
+# Uncomment for neural embeddings (requires sentence-transformers):
+# embed_model: all-MiniLM-L6-v2

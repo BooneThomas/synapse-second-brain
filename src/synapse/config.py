@@ -42,6 +42,7 @@ class SynapseConfig:
     cluster_names: dict[str, str] = field(default_factory=dict)
     stopwords_file: str = "configs/stopwords.txt"
     results_dir: str = "results"
+    embed_model: str | None = None
 
     @property
     def corpus_path(self) -> Path:
@@ -97,4 +98,5 @@ def load_config(path: str) -> SynapseConfig:
         k_range=(k_range_raw[0], k_range_raw[1]),
         cluster_names=raw.get("cluster_names", {}),
         stopwords_file=raw.get("stopwords_file", "configs/stopwords.txt"),
+        embed_model=raw.get("embed_model"),
     )
