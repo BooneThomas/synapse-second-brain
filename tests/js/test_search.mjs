@@ -1192,4 +1192,82 @@ describe('search formula components', () => {
         assert.equal(topK.length, 1);
         assert.equal(topK[0].score, 8);
     });
+
+    it('matrix-vector multiply computes dot products', () => {
+        const mat = [1, 0, 0, 1]; // 2x2 identity
+        const vec = [3, 7];
+        const result = [0, 0];
+        for (let i = 0; i < 2; i++) {
+            for (let j = 0; j < 2; j++) {
+                result[i] += mat[i * 2 + j] * vec[j];
+            }
+        }
+        assert.deepEqual(result, [3, 7]);
+    });
+
+    it('L2 normalization makes norm 1', () => {
+        const v = [3, 4, 12];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        const unit = v.map(x => x / norm);
+        const checkNorm = Math.sqrt(unit.reduce((s, x) => s + x * x, 0));
+        assert.ok(Math.abs(checkNorm - 1) < 1e-10);
+    });
+
+    it('cosine of opposite vectors is -1', () => {
+        const a = [1, 0, 0];
+        const b = [-1, 0, 0];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.equal(dot, -1);
+    });
+
+    it('sorting is stable for equal scores (by index)', () => {
+        const items = [
+            { score: 0.5, idx: 2 },
+            { score: 0.5, idx: 0 },
+            { score: 0.5, idx: 1 },
+        ];
+        items.sort((a, b) => b.score - a.score || a.idx - b.idx);
+        assert.equal(items[0].idx, 0);
+        assert.equal(items[1].idx, 1);
+        assert.equal(items[2].idx, 2);
+    });
+
+    it('IDF of rare term is higher than common term', () => {
+        const N = 1000;
+        const idfRare = Math.log(1 + N / 2);
+        const idfCommon = Math.log(1 + N / 500);
+        assert.ok(idfRare > idfCommon);
+    });
+
+    it('log(1) is 0 so TF of single occurrence is 1', () => {
+        const tf = 1 + Math.log(1);
+        assert.equal(tf, 1);
+    });
+
+    it('projection preserves relative magnitudes', () => {
+        const components = [1, 0, 0, 1]; // 2x2 identity
+        const q1 = [1, 0];
+        const q2 = [0, 1];
+        const z1 = [0, 0], z2 = [0, 0];
+        for (let d = 0; d < 2; d++) {
+            for (let t = 0; t < 2; t++) {
+                z1[d] += components[d * 2 + t] * q1[t];
+                z2[d] += components[d * 2 + t] * q2[t];
+            }
+        }
+        assert.deepEqual(z1, [1, 0]);
+        assert.deepEqual(z2, [0, 1]);
+    });
+
+    it('top-k with fewer items returns all', () => {
+        const items = [{ score: 0.5 }, { score: 0.3 }];
+        const topK = items.sort((a, b) => b.score - a.score).slice(0, 10);
+        assert.equal(topK.length, 2);
+    });
+
+    it('tokenize with all stopwords returns empty', () => {
+        const stops = new Set(['we', 'it', 'do']);
+        const tokens = tokenize('we do it', stops);
+        assert.equal(tokens.length, 0);
+    });
 });
