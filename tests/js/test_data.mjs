@@ -241,6 +241,16 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(step - 10 / 255) < 1e-10);
     });
 
+    it('quantization is invertible within tolerance', () => {
+        const mn = -3, mx = 3;
+        const range = mx - mn;
+        const val = 1.5;
+        const q = Math.max(-128, Math.min(127, Math.round((val - mn) / range * 255 - 128)));
+        const deq = (q + 128) * (range / 255) + mn;
+        const reQ = Math.max(-128, Math.min(127, Math.round((deq - mn) / range * 255 - 128)));
+        assert.equal(q, reQ, 'quantize→dequantize→quantize should be stable');
+    });
+
     it('256 possible int8 values cover the range', () => {
         const mn = 0, mx = 1;
         const range = mx - mn;

@@ -329,4 +329,23 @@ describe('bfsPath stress', () => {
         const nodeIds = GRAPH.nodes.map(n => n.id).sort();
         assert.deepEqual(adjKeys, nodeIds);
     });
+
+    it('no node is its own neighbour', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const [id, neighbours] of Object.entries(adj)) {
+            assert.ok(!neighbours.has(id), `${id} should not be its own neighbour`);
+        }
+    });
+
+    it('diameter of test graph is at most 4 edges', () => {
+        const adj = buildAdjacency(GRAPH);
+        let maxEdges = 0;
+        for (const a of GRAPH.nodes) {
+            for (const b of GRAPH.nodes) {
+                const path = bfsPath(adj, a.id, b.id, 10);
+                if (path && path.length - 1 > maxEdges) maxEdges = path.length - 1;
+            }
+        }
+        assert.ok(maxEdges <= 4, `diameter ${maxEdges} too large`);
+    });
 });

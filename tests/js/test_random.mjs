@@ -178,4 +178,28 @@ describe('mulberry32 distribution', () => {
             assert.ok(!isNaN(rng()));
         }
     });
+
+    it('all values finite', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 100; i++) assert.ok(isFinite(rng()));
+    });
+
+    it('different seeds at index 100 still differ', () => {
+        const a = mulberry32(1);
+        const b = mulberry32(2);
+        for (let i = 0; i < 99; i++) { a(); b(); }
+        assert.notEqual(a(), b());
+    });
+
+    it('seed MAX_SAFE_INTEGER works', () => {
+        const rng = mulberry32(Number.MAX_SAFE_INTEGER);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('createRng different seeds differ', () => {
+        const a = createRng(1);
+        const b = createRng(2);
+        assert.notEqual(a(), b());
+    });
 });

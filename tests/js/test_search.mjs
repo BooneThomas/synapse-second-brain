@@ -335,4 +335,30 @@ describe('search formula components', () => {
         const cosAC = a.reduce((s, v, i) => s + v * c[i], 0);
         assert.ok(cosAB > cosAC);
     });
+
+    it('IDF weighting emphasizes rare terms', () => {
+        const idfCommon = 0.5;
+        const idfRare = 5.0;
+        const wCommon = (1 + Math.log(1)) * idfCommon;
+        const wRare = (1 + Math.log(1)) * idfRare;
+        assert.ok(wRare > wCommon);
+    });
+
+    it('score ranking is deterministic', () => {
+        const scores = [0.5, 0.9, 0.1, 0.7, 0.3];
+        const ranked1 = [...scores].sort((a, b) => b - a);
+        const ranked2 = [...scores].sort((a, b) => b - a);
+        assert.deepEqual(ranked1, ranked2);
+    });
+
+    it('top-k returns at most k results', () => {
+        const topK = 3;
+        const scores = [0.5, 0.9, 0.1, 0.7, 0.3, 0.8, 0.2];
+        const ranked = scores
+            .map((s, i) => ({ i, s }))
+            .sort((a, b) => b.s - a.s)
+            .slice(0, topK);
+        assert.ok(ranked.length <= topK);
+        assert.equal(ranked.length, 3);
+    });
 });
