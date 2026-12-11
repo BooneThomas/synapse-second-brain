@@ -282,4 +282,29 @@ describe('bfsPath stress', () => {
         const ids = neighbours.map(n => n.id).sort();
         assert.deepEqual(ids, ['0', '2', '3']);
     });
+
+    it('adjacency size equals edge count times two', () => {
+        const adj = buildAdjacency(GRAPH);
+        let totalDegree = 0;
+        for (const id of Object.keys(adj)) totalDegree += adj[id].size;
+        assert.equal(totalDegree, GRAPH.edges.length * 2);
+    });
+
+    it('bfsPath from every node to itself is trivial', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const node of GRAPH.nodes) {
+            const path = bfsPath(adj, node.id, node.id);
+            assert.deepEqual(path, [node.id]);
+        }
+    });
+
+    it('all neighbours are valid node IDs', () => {
+        const validIds = new Set(GRAPH.nodes.map(n => n.id));
+        for (const node of GRAPH.nodes) {
+            const neighbours = getNeighbours(GRAPH, node.id);
+            for (const n of neighbours) {
+                assert.ok(validIds.has(n.id));
+            }
+        }
+    });
 });

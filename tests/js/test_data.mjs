@@ -227,6 +227,23 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(q) <= 1, `midpoint quantized to ${q}, expected ~0`);
     });
 
+    it('50% value quantizes near zero int8', () => {
+        const mn = 0, mx = 10;
+        const range = mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((5.0 - mn) / range * 255 - 128)));
+        assert.ok(Math.abs(q) <= 1);
+    });
+
+    it('dequantized values are finite', () => {
+        const mn = -100, mx = 100;
+        const range = mx - mn;
+        const scale = range / 255;
+        for (let q = -128; q <= 127; q++) {
+            const deq = (q + 128) * scale + mn;
+            assert.ok(isFinite(deq));
+        }
+    });
+
     it('endpoints of range give min/max int8 values', () => {
         const mn = -5.0, mx = 5.0;
         const range = mx - mn;

@@ -143,6 +143,24 @@ describe('easeInOutCubic', () => {
         assert.ok(slope04 > slope01);
     });
 
+    it('area under curve is exactly 0.5', () => {
+        const n = 10000;
+        let sum = 0;
+        for (let i = 0; i < n; i++) {
+            const t = (i + 0.5) / n;
+            sum += easeInOutCubic(t);
+        }
+        const area = sum / n;
+        assert.ok(Math.abs(area - 0.5) < 0.001, `area ${area}`);
+    });
+
+    it('value at every hundredth is a valid number', () => {
+        for (let i = 0; i <= 100; i++) {
+            const v = easeInOutCubic(i / 100);
+            assert.ok(typeof v === 'number' && !isNaN(v) && isFinite(v));
+        }
+    });
+
     it('max slope is at t=0.5', () => {
         const eps = 0.001;
         let maxSlope = 0;
