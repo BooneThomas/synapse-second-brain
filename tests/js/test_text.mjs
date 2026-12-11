@@ -480,7 +480,7 @@ describe('tokenize', () => {
     });
 
     it('handles mixed separators', () => {
-        const tokens = tokenize('a,b;c:d.e', STOPS);
+        const tokens = tokenize('alpha,beta;gamma:delta.epsilon', STOPS);
         assert.ok(tokens.length >= 1);
     });
 

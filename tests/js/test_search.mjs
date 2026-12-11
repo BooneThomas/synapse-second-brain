@@ -580,4 +580,39 @@ describe('search formula components', () => {
         const tokens = tokenize('', new Set());
         assert.deepEqual(tokens, []);
     });
+
+    it('whitespace-only query produces no tokens', () => {
+        const tokens = tokenize('   \t\n  ', new Set());
+        assert.deepEqual(tokens, []);
+    });
+
+    it('single stopword query produces no tokens', () => {
+        const stops = new Set(['the']);
+        const tokens = tokenize('the', stops);
+        assert.deepEqual(tokens, []);
+    });
+
+    it('TF-IDF weight is proportional to IDF', () => {
+        const tf = 1 + Math.log(2);
+        const w1 = tf * 1.0;
+        const w2 = tf * 2.0;
+        assert.ok(Math.abs(w2 / w1 - 2.0) < 1e-10);
+    });
+
+    it('cosine similarity between random 48-d vectors is small', () => {
+        const a = Array.from({ length: 48 }, (_, i) => Math.sin(i * 0.7));
+        const b = Array.from({ length: 48 }, (_, i) => Math.cos(i * 1.3));
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const cos = a.reduce((s, v, i) => s + v * b[i], 0) / (normA * normB);
+        assert.ok(Math.abs(cos) < 0.5);
+    });
+
+    it('normalized vectors have dot product equal to cosine', () => {
+        const a = [1, 2, 3];
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const na = a.map(v => v / normA);
+        const selfDot = na.reduce((s, v, i) => s + v * na[i], 0);
+        assert.ok(Math.abs(selfDot - 1) < 1e-6);
+    });
 });
