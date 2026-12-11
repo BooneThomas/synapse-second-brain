@@ -591,3 +591,99 @@ class TestEdges:
         assert result["degrees"][-1] == 1
         for i in range(1, n - 1):
             assert result["degrees"][i] == 2
+
+    def test_single_node_no_edges(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=[], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+        assert result["degrees"] == [0]
+
+    def test_self_link_ignored(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=["a"], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+
+    def test_link_to_nonexistent_ignored(self) -> None:
+        notes = [
+            Note(
+                id="a", title="A", description="", text="t", url="u",
+                links=["ghost"], source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+
+    def test_complete_graph_4(self) -> None:
+        ids = ["a", "b", "c", "d"]
+        notes = [
+            Note(
+                id=ids[i], title=ids[i].upper(), description="", text="t", url="u",
+                links=[ids[j] for j in range(4) if j != i], source="test",
+            )
+            for i in range(4)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 6
+        assert all(d == 3 for d in result["degrees"])
+
+    def test_adjacency_symmetric(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        adj = result["adjacency"]
+        for i, neighbors in enumerate(adj):
+            for j in neighbors:
+                assert i in adj[j], f"node {i} in adj[{j}] but not reverse"
+
+    def test_pair_indices_ascending(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for a, b in result["all_pairs"]:
+            assert a < b
+
+    def test_edges_with_vectors_same_topology(self) -> None:
+        notes = _make_linked_notes()
+        rng = np.random.default_rng(42)
+        vectors = rng.random((len(notes), 10)).astype(np.float32)
+        r1 = compute_edges(notes)
+        r2 = compute_edges(notes, node_vectors=vectors)
+        assert set(r1["all_pairs"]) == set(r2["all_pairs"])
+
+    def test_path_graph_5_has_4_edges(self) -> None:
+        n = 5
+        ids = [f"p{i}" for i in range(n)]
+        notes = [
+            Note(
+                id=ids[i], title=f"P{i}", description="", text="t", url="u",
+                links=([ids[i + 1]] if i < n - 1 else []) + ([ids[i - 1]] if i > 0 else []),
+                source="test",
+            )
+            for i in range(n)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == n - 1
+
+    def test_isolated_pair_plus_clique(self) -> None:
+        notes = [
+            Note(id="i1", title="I1", description="", text="t", url="u", links=[], source="test"),
+            Note(id="i2", title="I2", description="", text="t", url="u", links=[], source="test"),
+            Note(
+                id="c1", title="C1", description="", text="t", url="u",
+                links=["c2", "c3"], source="test",
+            ),
+            Note(
+                id="c2", title="C2", description="", text="t", url="u",
+                links=["c1", "c3"], source="test",
+            ),
+            Note(
+                id="c3", title="C3", description="", text="t", url="u",
+                links=["c1", "c2"], source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert result["degrees"][0] == 0
+        assert result["degrees"][1] == 0
+        assert all(d == 2 for d in result["degrees"][2:])
