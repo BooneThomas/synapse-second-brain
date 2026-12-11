@@ -44,6 +44,9 @@ let bloomPass;
 
 // Fixed clock for test mode
 let fixedClockTime = null;
+let fpsFrames = 0;
+let fpsLast = 0;
+let fpsCurrent = 0;
 
 async function init() {
     const container = document.getElementById('canvas-container');
@@ -79,7 +82,7 @@ async function init() {
 
     bloomPass = new UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        1.1, 0.55, 0.08
+        1.3, 0.6, 0.06
     );
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
@@ -118,6 +121,11 @@ async function init() {
     hideLoading();
     setupUI();
     setupTestHooks();
+
+    if (isDebug) {
+        const dbg = document.getElementById('debug-overlay');
+        if (dbg) dbg.style.display = 'block';
+    }
 
     if (!isTest && !reducedMotion && graphData) {
         startIntro();
@@ -714,7 +722,7 @@ function setupTestHooks() {
         stats: () => ({
             nodes: graphData?.nodes?.length || 0,
             edges: graphData?.edges?.length || 0,
-            fps: 0,
+            fps: fpsCurrent,
         }),
     };
 }
@@ -831,6 +839,20 @@ function renderFrame() {
 
     controls.update();
     composer.render();
+
+    if (isDebug) {
+        fpsFrames++;
+        const now = performance.now();
+        if (now - fpsLast >= 1000) {
+            fpsCurrent = fpsFrames;
+            fpsFrames = 0;
+            fpsLast = now;
+            const el = document.getElementById('debug-overlay');
+            if (el) {
+                el.textContent = `${fpsCurrent} fps · ${graphData?.nodes?.length || 0} nodes`;
+            }
+        }
+    }
 }
 
 function animate() {

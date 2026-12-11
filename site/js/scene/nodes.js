@@ -28,10 +28,10 @@ void main() {
     // distance from centre of the point sprite
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
-    // soft core + gaussian halo
-    float core = smoothstep(0.5, 0.1, d);
-    float halo = exp(-8.0 * d * d);
-    float alpha = mix(core, halo, 0.5);
+    // soft core + gaussian halo (wider spread for bloom pickup)
+    float core = smoothstep(0.5, 0.08, d);
+    float halo = exp(-6.0 * d * d);
+    float alpha = mix(core, halo, 0.55);
     // dim / normal / focus via highlight attribute
     float brightness = mix(0.15, 1.0, vHighlight);
     // fire flash

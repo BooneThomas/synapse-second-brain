@@ -26,8 +26,11 @@ NEEDED_FILES = {
     "examples/jsm/postprocessing/UnrealBloomPass.js",
     "examples/jsm/postprocessing/OutputPass.js",
     "examples/jsm/postprocessing/Pass.js",
+    "examples/jsm/postprocessing/ShaderPass.js",
+    "examples/jsm/postprocessing/MaskPass.js",
     "examples/jsm/shaders/LuminosityHighPassShader.js",
     "examples/jsm/shaders/CopyShader.js",
+    "examples/jsm/shaders/OutputShader.js",
     "examples/jsm/renderers/CSS2DRenderer.js",
     "LICENSE",
 }

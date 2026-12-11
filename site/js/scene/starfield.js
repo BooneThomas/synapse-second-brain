@@ -16,10 +16,10 @@ export function createStarfield(rng, count = 4000) {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const mat = new THREE.PointsMaterial({
-        color: 0x6666aa,
-        size: 1.2,
+        color: 0x5555aa,
+        size: 1.0,
         transparent: true,
-        opacity: 0.4,
+        opacity: 0.3,
         sizeAttenuation: false,
     });
 
