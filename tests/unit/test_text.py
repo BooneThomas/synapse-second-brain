@@ -151,6 +151,23 @@ class TestTokenizerHypothesis:
         _check()
 
 
+class TestTokenizerEdgeCases:
+    def test_only_stopwords(self) -> None:
+        stopwords = {"the", "is", "a"}
+        assert tokenize("the is a", stopwords) == []
+
+    def test_mixed_scripts(self) -> None:
+        tokens = tokenize("hello 世界 world")
+        assert "hello" in tokens
+        assert "world" in tokens
+
+    def test_long_input(self) -> None:
+        text = "word " * 10000
+        tokens = tokenize(text)
+        assert len(tokens) == 10000
+        assert all(t == "word" for t in tokens)
+
+
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:
         sw_file = tmp_path / "sw.txt"
