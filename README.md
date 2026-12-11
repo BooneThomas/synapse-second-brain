@@ -1,5 +1,7 @@
 # Synapse — A Living 3D Map of Knowledge
 
+[![CI](https://github.com/BooneThomas/synapse-second-brain/actions/workflows/ci.yml/badge.svg)](https://github.com/BooneThomas/synapse-second-brain/actions/workflows/ci.yml)
+
 ![Synapse brain view](docs/screenshots/01-brain.jpg)
 
 > **[Live demo](https://boonethomas.github.io/synapse-second-brain/)** *(after GitHub Pages is enabled)*
