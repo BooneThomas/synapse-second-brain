@@ -98,4 +98,14 @@ describe('getNeighbours', () => {
         const neighbours = getNeighbours(GRAPH, '99');
         assert.deepEqual(neighbours, []);
     });
+
+    it('returns empty for isolated node', () => {
+        const graph = {
+            nodes: [
+                { id: '0', title: 'Solo', edges: [] },
+            ],
+            edges: [],
+        };
+        assert.deepEqual(getNeighbours(graph, '0'), []);
+    });
 });
