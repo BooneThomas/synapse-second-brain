@@ -297,4 +297,28 @@ describe('easeInOutCubic', () => {
     it('easeInOutCubic(0) is exactly 0', () => {
         assert.strictEqual(easeInOutCubic(0), 0);
     });
+
+    it('function agrees with manual calculation at t=0.35', () => {
+        const expected = 4 * 0.35 * 0.35 * 0.35;
+        assert.ok(Math.abs(easeInOutCubic(0.35) - expected) < 1e-10);
+    });
+
+    it('function agrees with manual calculation at t=0.65', () => {
+        const expected = 1 - Math.pow(-2 * 0.65 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.65) - expected) < 1e-10);
+    });
+
+    it('value at t=0.05 is very small', () => {
+        assert.ok(easeInOutCubic(0.05) < 0.001);
+    });
+
+    it('value at t=0.95 is very close to 1', () => {
+        assert.ok(easeInOutCubic(0.95) > 0.999);
+    });
+
+    it('slope at t=0.25 is 12*0.25^2 = 0.75', () => {
+        const eps = 1e-6;
+        const slope = (easeInOutCubic(0.25 + eps) - easeInOutCubic(0.25 - eps)) / (2 * eps);
+        assert.ok(Math.abs(slope - 0.75) < 0.01);
+    });
 });

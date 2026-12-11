@@ -594,4 +594,43 @@ describe('bfsPath stress', () => {
             assert.ok(s instanceof Set);
         }
     });
+
+    it('BFS finds shortest path in diamond graph', () => {
+        const diamond = {
+            nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'a', target: 'c' },
+                { source: 'b', target: 'd' },
+                { source: 'c', target: 'd' },
+            ],
+        };
+        const adj = buildAdjacency(diamond);
+        const path = bfsPath(adj, 'a', 'd');
+        assert.equal(path.length, 3);
+    });
+
+    it('graph with 10 nodes and ring topology', () => {
+        const n = 10;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.map((_, i) => ({ source: `${i}`, target: `${(i + 1) % n}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['0'].size, 2);
+        const path = bfsPath(adj, '0', `${n / 2}`, n);
+        assert.ok(path !== null);
+        assert.ok(path.length <= n / 2 + 1);
+    });
+
+    it('getNeighbours result length matches adjacency size', () => {
+        const neighbours = getNeighbours(GRAPH, '1');
+        const adj = buildAdjacency(GRAPH);
+        assert.equal(neighbours.length, adj['1'].size);
+    });
+
+    it('node IDs in adjacency match graph node IDs', () => {
+        const adj = buildAdjacency(GRAPH);
+        const adjIds = new Set(Object.keys(adj));
+        const graphIds = new Set(GRAPH.nodes.map(n => n.id));
+        assert.deepEqual(adjIds, graphIds);
+    });
 });
