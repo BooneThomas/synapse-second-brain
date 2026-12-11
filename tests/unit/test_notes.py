@@ -203,3 +203,29 @@ def test_special_chars_in_title(tmp_path: Path) -> None:
     write_corpus(notes, tmp_path / "corpus")
     loaded = read_corpus(tmp_path / "corpus")
     assert loaded[0].title == 'Quotes "and" <angles> & ampersands'
+
+
+def test_write_corpus_creates_directory(tmp_path: Path) -> None:
+    deep = tmp_path / "a" / "b" / "c"
+    notes = [Note(id="d", title="Deep", description="", text="t", url="u", source="test")]
+    write_corpus(notes, deep)
+    loaded = read_corpus(deep)
+    assert len(loaded) == 1
+    assert loaded[0].id == "d"
+
+
+def test_note_dataclass_fields() -> None:
+    import dataclasses
+
+    fields = {f.name for f in dataclasses.fields(Note)}
+    expected = {"id", "title", "description", "text", "url", "links", "tags", "source", "extra"}
+    assert fields == expected
+
+
+def test_read_corpus_ignores_non_jsonl(tmp_path: Path) -> None:
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "readme.txt").write_text("not jsonl")
+    (corpus / "data.csv").write_text("a,b,c")
+    loaded = read_corpus(corpus)
+    assert loaded == []

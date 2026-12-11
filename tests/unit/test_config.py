@@ -228,3 +228,72 @@ def test_load_config_n_components(tmp_path: Path) -> None:
 
     cfg = load_config(str(cfg_file))
     assert cfg.n_components == 32
+
+
+def test_load_config_source_ignore_globs(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ig",
+        "sources": [
+            {
+                "type": "repository",
+                "folders": ["/tmp"],
+                "ignore_globs": ["*.pyc", "__pycache__/**"],
+            }
+        ],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.sources[0].ignore_globs == ["*.pyc", "__pycache__/**"]
+
+
+def test_load_config_output_dir_required(tmp_path: Path) -> None:
+    import pytest
+
+    cfg_data = {
+        "name": "no-out",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    with pytest.raises(KeyError):
+        load_config(str(cfg_file))
+
+
+def test_source_config_defaults(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "src",
+        "sources": [{"type": "repository", "folders": ["/tmp/repo"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    src = cfg.sources[0]
+    assert src.folder_nodes is False
+    assert src.drop_code_blocks is True
+
+
+def test_load_config_results_dir_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "res",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.results_dir == "results"
+
+
+def test_load_config_max_articles_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "wiki",
+        "sources": [{"type": "wikipedia", "seeds_file": "seeds.txt"}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.sources[0].max_articles == 1500

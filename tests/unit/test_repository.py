@@ -143,3 +143,41 @@ class TestRepositoryIngest:
         notes = ingest_repository(source, FakeConfig())
         root = next(n for n in notes if n.title == "Root")
         assert any("docs" in link_id for link_id in root.links)
+
+    def test_binary_files_skipped(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Proj\n\nProject with binary files.\n")
+        (tmp_path / "image.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("image.png" in n.title for n in notes)
+
+    def test_deeply_nested_readme(self, tmp_path: Path) -> None:
+        deep = tmp_path / "a" / "b" / "c"
+        deep.mkdir(parents=True)
+        (deep / "README.md").write_text("# Deep\n\nDeeply nested documentation content.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert any("Deep" in n.title for n in notes)
+
+    def test_multiple_python_modules(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "alpha.py").write_text(
+            '"""Alpha module handles data validation logic."""\n\ndef validate(): pass\n'
+        )
+        (pkg / "beta.py").write_text(
+            '"""Beta module manages the output formatting."""\n\ndef format_output(): pass\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        py_notes = [n for n in notes if "python" in n.tags]
+        assert len(py_notes) >= 2
+
+    def test_drop_code_blocks_true(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text(
+            "# Project\n\nSome text here.\n\n```python\nprint('hello')\n```\n"
+        )
+        source = _make_source(str(tmp_path), drop_code_blocks=True)
+        notes = ingest_repository(source, FakeConfig())
+        assert len(notes) >= 1

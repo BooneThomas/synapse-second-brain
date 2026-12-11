@@ -87,3 +87,45 @@ class TestBlankCanvas:
             arr[i, :] = 255
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
+
+    def test_rgba_image_accepted(self) -> None:
+        arr = np.zeros((100, 100, 4), dtype=np.uint8)
+        img = Image.fromarray(arr, "RGBA")
+        assert is_blank_canvas(img.convert("RGB")) is True
+
+    def test_diagonal_gradient_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for y in range(100):
+            for x in range(100):
+                v = min(20, (x + y) // 10)
+                arr[y, x] = [v, v, v]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_checkerboard_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for y in range(100):
+            for x in range(100):
+                if (x // 10 + y // 10) % 2 == 0:
+                    arr[y, x] = [200, 200, 200]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_narrow_image_blank(self) -> None:
+        arr = np.zeros((1, 500, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_grayscale_converted(self) -> None:
+        arr = np.full((100, 100), 5, dtype=np.uint8)
+        img = Image.fromarray(arr, "L").convert("RGB")
+        assert is_blank_canvas(img) is True
+
+    def test_bright_center_circle_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for y in range(100):
+            for x in range(100):
+                if (x - 50) ** 2 + (y - 50) ** 2 < 400:
+                    arr[y, x] = [0, 200, 255]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False

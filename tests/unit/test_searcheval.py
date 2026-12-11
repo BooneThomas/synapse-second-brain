@@ -261,3 +261,55 @@ def test_tfidf_baseline_scores_sorted() -> None:
     results = tfidf_baseline_search("neural network", notes, vocab, idf, tfidf_matrix, set())
     scores = [r["score"] for r in results]
     assert scores == sorted(scores, reverse=True)
+
+
+def test_reference_search_single_note() -> None:
+    notes = [
+        Note(id="0", title="Machine Learning", description="ML", text="gradient", url=""),
+    ]
+    vocab = ["machine", "learning", "gradient"]
+    rng = np.random.RandomState(42)
+    idf = np.ones(3, dtype=np.float32)
+    components = rng.randn(2, 3).astype(np.float32)
+    node_vectors = rng.randn(1, 2).astype(np.float32)
+    node_vectors /= np.linalg.norm(node_vectors, axis=1, keepdims=True)
+    results = reference_search(
+        "machine learning", notes, vocab, idf, components, node_vectors, set()
+    )
+    assert len(results) <= 1
+
+
+def test_tfidf_baseline_deterministic() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    r1 = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    rng2 = np.random.RandomState(7)
+    tfidf_matrix2 = rng2.randn(len(notes), len(vocab)).astype(np.float32)
+    r2 = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix2, set())
+    assert r1 == r2
+
+
+def test_reference_search_whitespace_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("   \t\n  ", notes, vocab, idf, components, node_vectors, set())
+    assert results == []
+
+
+def test_tfidf_baseline_whitespace_query() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("   ", notes, vocab, idf, tfidf_matrix, set())
+    assert results == []
+
+
+def test_reference_search_all_stopwords() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    stopwords = {"the", "is", "and", "of", "in"}
+    results = reference_search("the is and", notes, vocab, idf, components, node_vectors, stopwords)
+    assert results == []

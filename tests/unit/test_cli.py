@@ -112,3 +112,32 @@ def test_ingest_missing_config() -> None:
         text=True,
     )
     assert result.returncode != 0
+
+
+def test_eval_missing_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "eval"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_serve_has_port_flag() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "serve", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "--port" in result.stdout or "port" in result.stdout.lower()
+
+
+def test_help_flag_on_all_subcommands() -> None:
+    for cmd in ["ingest", "build", "eval", "serve", "check-visual"]:
+        result = subprocess.run(
+            [sys.executable, "-m", "synapse", cmd, "--help"],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, f"{cmd} --help failed"
