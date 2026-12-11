@@ -149,6 +149,19 @@ describe('bfsPath stress', () => {
         assert.equal(path.length, 5);
     });
 
+    it('handles star graph (all nodes connected to center)', () => {
+        const nodes = [{ id: 'center' }];
+        const edges = [];
+        for (let i = 0; i < 5; i++) {
+            nodes.push({ id: `leaf${i}` });
+            edges.push({ source: 'center', target: `leaf${i}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['center'].size, 5);
+        const path = bfsPath(adj, 'leaf0', 'leaf4');
+        assert.equal(path.length, 3);
+    });
+
     it('returns null when path exceeds maxHops in chain', () => {
         const nodes = [];
         const edges = [];

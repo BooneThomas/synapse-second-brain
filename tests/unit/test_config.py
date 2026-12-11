@@ -185,6 +185,20 @@ def test_load_config_n_neighbors(tmp_path: Path) -> None:
     assert cfg.n_neighbors == 20
 
 
+def test_load_config_min_dist(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "md",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "min_dist": 0.3,
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.min_dist == 0.3
+
+
 def test_config_path_properties(tmp_path: Path) -> None:
     cfg_data = {
         "name": "paths",

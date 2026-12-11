@@ -139,3 +139,15 @@ class TestLSA:
         tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
         index = build_search_index(svd, idf, vocab, vectors)
         assert index["components"].dtype == np.float32
+
+    def test_vocab_contains_expected_terms(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        assert "neural" in vocab or "networks" in vocab
+        assert "data" in vocab
+
+    def test_different_stopwords_different_vectors(self) -> None:
+        notes = _make_notes(20)
+        _, _, v1, _, _ = fit_lsa(notes, set(), n_components=8)
+        _, _, v2, _, _ = fit_lsa(notes, {"data", "learning", "computing"}, n_components=8)
+        assert not np.array_equal(v1, v2)

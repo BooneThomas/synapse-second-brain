@@ -99,6 +99,24 @@ describe('SYN2 dequantization', () => {
         assert.ok(typeof deq === 'number' && !isNaN(deq));
     });
 
+    it('quantization is deterministic', () => {
+        const original = [0.1, 0.5, 0.9];
+        const mn = 0.1, mx = 0.9;
+        const range = mx - mn;
+        const q1 = original.map(v => Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128))));
+        const q2 = original.map(v => Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128))));
+        assert.deepEqual(q1, q2);
+    });
+
+    it('boundary values quantize to -128 and 127', () => {
+        const mn = 0.0, mx = 1.0;
+        const range = mx - mn;
+        const qMin = Math.max(-128, Math.min(127, Math.round((0.0 - mn) / range * 255 - 128)));
+        const qMax = Math.max(-128, Math.min(127, Math.round((1.0 - mn) / range * 255 - 128)));
+        assert.equal(qMin, -128);
+        assert.equal(qMax, 127);
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

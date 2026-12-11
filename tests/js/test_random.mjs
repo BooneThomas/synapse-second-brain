@@ -81,4 +81,17 @@ describe('mulberry32 distribution', () => {
         const v = rng();
         assert.ok(v >= 0 && v < 1);
     });
+
+    it('handles large seed', () => {
+        const rng = mulberry32(2147483647);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('consecutive values differ', () => {
+        const rng = mulberry32(42);
+        const a = rng();
+        const b = rng();
+        assert.notEqual(a, b);
+    });
 });

@@ -43,6 +43,16 @@ class TestHslToRgb:
         assert _hsl_to_rgb(180, 0.85, 0.62) == _hsl_to_rgb(180, 0.85, 0.62)
 
 
+    def test_hsl_full_circle(self) -> None:
+        colors = [_hsl_to_rgb(h, 1.0, 0.5) for h in range(0, 360, 30)]
+        assert len(set(colors)) == 12
+
+    def test_hsl_mid_lightness(self) -> None:
+        result = _hsl_to_rgb(180, 0.5, 0.5)
+        assert result.startswith("#")
+        assert len(result) == 7
+
+
 class TestHslToRgbHypothesis:
     @staticmethod
     def test_output_is_valid_hex() -> None:
