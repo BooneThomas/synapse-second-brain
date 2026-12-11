@@ -53,3 +53,31 @@ def test_sorted_output(tmp_path: Path) -> None:
     loaded = read_corpus(tmp_path / "corpus")
     assert loaded[0].id == "a"
     assert loaded[1].id == "b"
+
+
+def test_extra_field_roundtrip(tmp_path: Path) -> None:
+    """Extra dict field survives write/read."""
+    notes = [
+        Note(
+            id="x",
+            title="X",
+            description="",
+            text="text",
+            url="url",
+            extra={"mtime": 1700000000, "folder": "docs"},
+            source="test",
+        ),
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].extra["mtime"] == 1700000000
+    assert loaded[0].extra["folder"] == "docs"
+
+
+def test_note_defaults() -> None:
+    """Note should have sensible defaults for optional fields."""
+    note = Note(id="n", title="N", description="d", text="t", url="u")
+    assert note.links == []
+    assert note.tags == []
+    assert note.source == ""
+    assert note.extra == {}
