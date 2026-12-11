@@ -394,3 +394,60 @@ class TestLSA:
         _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
         index = build_search_index(svd, idf, vocab, vectors)
         assert index["node_vectors"].shape[0] == 15
+
+    def test_search_index_has_three_keys(self) -> None:
+        notes = _make_notes(15)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert set(index.keys()) == {"idf", "components", "node_vectors"}
+
+    def test_components_shape(self) -> None:
+        notes = _make_notes(15)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert index["components"].shape[0] <= 8
+        assert index["components"].shape[1] == len(vocab)
+
+    def test_idf_matches_vocab_length(self) -> None:
+        notes = _make_notes(15)
+        _, _, _, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        assert len(idf) == len(vocab)
+
+    def test_vectors_unit_normalized(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        norms = np.linalg.norm(vectors, axis=1)
+        for n in norms:
+            assert abs(n - 1.0) < 0.01
+
+    def test_explained_variance_sum_positive(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        total = svd.explained_variance_ratio_.sum()
+        assert total > 0
+        assert total <= 1.0
+
+    def test_distinct_notes_distinct_vectors(self) -> None:
+        notes = _make_notes(10)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert not np.allclose(vectors[0], vectors[1])
+
+    def test_document_has_title_duplicated(self) -> None:
+        from synapse.embed import _make_document
+
+        note = _make_notes(1)[0]
+        doc = _make_document(note)
+        title = note.title
+        assert doc.count(title) >= 2
+
+    def test_sublinear_tf_effect(self) -> None:
+        notes = _make_notes(15)
+        tfidf, _, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert tfidf.sublinear_tf is True
+
+    def test_max_features_respected(self) -> None:
+        notes = _make_notes(15)
+        _, _, _, vocab, _ = fit_lsa(
+            notes, set(), n_components=8, max_features=50,
+        )
+        assert len(vocab) <= 50

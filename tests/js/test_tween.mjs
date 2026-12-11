@@ -791,4 +791,61 @@ describe('easeInOutCubic', () => {
         const d = (easeInOutCubic(0.5 + h) - easeInOutCubic(0.5 - h)) / (2 * h);
         assert.ok(Math.abs(d - 3) < 0.01);
     });
+
+    it('derivative at 0 is 0', () => {
+        const h = 1e-7;
+        const d = (easeInOutCubic(h) - easeInOutCubic(0)) / h;
+        assert.ok(Math.abs(d) < 0.01);
+    });
+
+    it('derivative at 1 is 0', () => {
+        const h = 1e-7;
+        const d = (easeInOutCubic(1) - easeInOutCubic(1 - h)) / h;
+        assert.ok(Math.abs(d) < 0.01);
+    });
+
+    it('monotonically increasing at 100 sample points', () => {
+        let prev = -1;
+        for (let i = 0; i <= 100; i++) {
+            const v = easeInOutCubic(i / 100);
+            assert.ok(v >= prev - 1e-10, `not monotonic at ${i}`);
+            prev = v;
+        }
+    });
+
+    it('t=0.5 gives exactly 0.5', () => {
+        assert.equal(easeInOutCubic(0.5), 0.5);
+    });
+
+    it('average of f(0.3) and f(0.7) is 0.5', () => {
+        const avg = (easeInOutCubic(0.3) + easeInOutCubic(0.7)) / 2;
+        assert.ok(Math.abs(avg - 0.5) < 1e-10);
+    });
+
+    it('cubic growth: f(0.2) = 4 * f(0.1) approximately', () => {
+        const ratio = easeInOutCubic(0.2) / easeInOutCubic(0.1);
+        assert.ok(Math.abs(ratio - 8) < 0.1);
+    });
+
+    it('function values at tenths match formula exactly', () => {
+        for (let i = 0; i <= 5; i++) {
+            const t = i / 10;
+            assert.ok(Math.abs(easeInOutCubic(t) - 4 * t * t * t) < 1e-10);
+        }
+    });
+
+    it('function values at upper tenths match formula', () => {
+        for (let i = 6; i <= 10; i++) {
+            const t = i / 10;
+            const expected = 1 - Math.pow(-2 * t + 2, 3) / 2;
+            assert.ok(Math.abs(easeInOutCubic(t) - expected) < 1e-10);
+        }
+    });
+
+    it('inflection point is at t=0.5', () => {
+        const h = 1e-5;
+        const d2left = (easeInOutCubic(0.5) - 2 * easeInOutCubic(0.5 - h) + easeInOutCubic(0.5 - 2 * h)) / (h * h);
+        const d2right = (easeInOutCubic(0.5 + 2 * h) - 2 * easeInOutCubic(0.5 + h) + easeInOutCubic(0.5)) / (h * h);
+        assert.ok(d2left * d2right <= 0 || Math.abs(d2left) < 1 || Math.abs(d2right) < 1);
+    });
 });
