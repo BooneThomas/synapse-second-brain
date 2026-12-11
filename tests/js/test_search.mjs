@@ -361,4 +361,19 @@ describe('search formula components', () => {
         assert.ok(ranked.length <= topK);
         assert.equal(ranked.length, 3);
     });
+
+    it('top-1 is the highest scoring item', () => {
+        const scores = [0.5, 0.9, 0.1, 0.7];
+        const ranked = scores
+            .map((s, i) => ({ i, s }))
+            .sort((a, b) => b.s - a.s);
+        assert.equal(ranked[0].i, 1);
+    });
+
+    it('negative cosine similarity for opposing vectors', () => {
+        const a = [1, 1];
+        const b = [-1, -1];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.ok(dot < 0);
+    });
 });

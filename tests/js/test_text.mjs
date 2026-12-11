@@ -257,4 +257,36 @@ describe('tokenize', () => {
         const tokens = tokenize('snake_case_name', STOPS);
         assert.ok(tokens.length > 0);
     });
+
+    it('handles bullet point characters', () => {
+        const tokens = tokenize('• item one • item two', STOPS);
+        assert.ok(tokens.includes('item'));
+    });
+
+    it('handles smart single quotes', () => {
+        const tokens = tokenize('‘quoted’', STOPS);
+        assert.ok(tokens.includes('quoted'));
+    });
+
+    it('handles zero-width space', () => {
+        const tokens = tokenize('hello​world', STOPS);
+        assert.ok(tokens.length > 0);
+    });
+
+    it('mixed case accented', () => {
+        const tokens = tokenize('NAÏVE RÉSUMÉ', STOPS);
+        assert.ok(tokens.includes('naive'));
+        assert.ok(tokens.includes('resume'));
+    });
+
+    it('preserves word order', () => {
+        const tokens = tokenize('alpha beta gamma', STOPS);
+        assert.deepEqual(tokens, ['alpha', 'beta', 'gamma']);
+    });
+
+    it('handles Japanese mixed with Latin', () => {
+        const tokens = tokenize('AI 人工知能 machine', STOPS);
+        assert.ok(tokens.includes('ai'));
+        assert.ok(tokens.includes('machine'));
+    });
 });

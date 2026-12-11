@@ -241,6 +241,23 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(step - 10 / 255) < 1e-10);
     });
 
+    it('int8 range is exactly 256 values', () => {
+        const count = 127 - (-128) + 1;
+        assert.equal(count, 256);
+    });
+
+    it('quantization spread: 48-dim vector stays bounded', () => {
+        const dims = 48;
+        const mn = -1, mx = 1;
+        const range = mx - mn;
+        for (let d = 0; d < dims; d++) {
+            const val = Math.sin(d * 0.5);
+            const q = Math.max(-128, Math.min(127, Math.round((val - mn) / range * 255 - 128)));
+            const deq = (q + 128) * (range / 255) + mn;
+            assert.ok(Math.abs(deq - val) <= range / 255 + 1e-6);
+        }
+    });
+
     it('quantization is invertible within tolerance', () => {
         const mn = -3, mx = 3;
         const range = mx - mn;
