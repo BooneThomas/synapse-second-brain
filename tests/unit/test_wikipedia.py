@@ -58,3 +58,11 @@ class TestExclusionRules:
         excluded, reason = _is_excluded("  2024  ", {})
         assert excluded
         assert reason == "number"
+
+    def test_empty_title_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("", {})
+        assert not excluded
+
+    def test_history_of_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("History of artificial intelligence", {})
+        assert not excluded

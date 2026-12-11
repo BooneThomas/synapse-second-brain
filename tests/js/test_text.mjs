@@ -62,4 +62,17 @@ describe('tokenize', () => {
         const tokens = tokenize('the ﬁrst oﬃce', STOPS);
         assert.deepEqual(tokens, ['first', 'office']);
     });
+
+    it('handles hyphenated words', () => {
+        const tokens = tokenize('state-of-the-art model', STOPS);
+        assert.ok(tokens.includes('state'));
+        assert.ok(tokens.includes('art'));
+        assert.ok(tokens.includes('model'));
+    });
+
+    it('preserves alphanumeric tokens like h2o', () => {
+        const tokens = tokenize('h2o molecule', STOPS);
+        assert.ok(tokens.includes('h2o'));
+        assert.ok(tokens.includes('molecule'));
+    });
 });
