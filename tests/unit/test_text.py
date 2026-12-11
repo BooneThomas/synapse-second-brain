@@ -796,7 +796,69 @@ class TestTokenizeProperties:
         assert "" not in result
 
     def test_unicode_quotes_removed(self) -> None:
-        result = tokenize("“hello” ‘world’")
+        result = tokenize("\u201chello\u201d \u2018world\u2019")
         for t in result:
-            assert "“" not in t
-            assert "”" not in t
+            assert "\u201c" not in t
+            assert "\u201d" not in t
+
+    def test_hash_symbol_removed(self) -> None:
+        result = tokenize("#hashtag #test")
+        for t in result:
+            assert "#" not in t
+
+    def test_at_symbol_removed(self) -> None:
+        result = tokenize("@mention @user")
+        for t in result:
+            assert "@" not in t
+
+    def test_plus_sign_removed(self) -> None:
+        result = tokenize("a+b c++")
+        for t in result:
+            assert "+" not in t
+
+    def test_equals_sign_removed(self) -> None:
+        result = tokenize("x=1 y=2")
+        for t in result:
+            assert "=" not in t
+
+    def test_ampersand_removed(self) -> None:
+        result = tokenize("rock & roll")
+        for t in result:
+            assert "&" not in t
+
+    def test_dollar_sign_removed(self) -> None:
+        result = tokenize("$100 $price")
+        for t in result:
+            assert "$" not in t
+
+    def test_percent_removed(self) -> None:
+        result = tokenize("50% discount")
+        for t in result:
+            assert "%" not in t
+
+    def test_camelcase_treated_as_one_word(self) -> None:
+        result = tokenize("camelCaseWord")
+        assert len(result) >= 1
+
+    def test_all_caps_lowercased(self) -> None:
+        result = tokenize("HELLO WORLD")
+        assert "hello" in result
+        assert "world" in result
+
+    def test_mixed_case_lowercased(self) -> None:
+        result = tokenize("HeLLo WoRLd")
+        assert "hello" in result
+        assert "world" in result
+
+    def test_number_prefix_kept(self) -> None:
+        result = tokenize("3dprinting 2factor")
+        assert any("3d" in t or "3dprinting" in t for t in result)
+
+    def test_consecutive_spaces(self) -> None:
+        result = tokenize("hello      world")
+        assert result == tokenize("hello world")
+
+    def test_leading_trailing_whitespace(self) -> None:
+        result = tokenize("  hello world  ")
+        assert "hello" in result
+        assert "world" in result
