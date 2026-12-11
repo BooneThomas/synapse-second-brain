@@ -102,3 +102,17 @@ class TestEdges:
         result = compute_edges(notes)
         for i, degree in enumerate(result["degrees"]):
             assert degree == len(result["adjacency"][i])
+
+    def test_empty_corpus(self) -> None:
+        result = compute_edges([])
+        assert result["all_pairs"] == []
+        assert result["degrees"] == []
+
+    def test_no_links(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="a", url="a", source="test"),
+            Note(id="b", title="B", description="", text="b", url="b", source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+        assert all(d == 0 for d in result["degrees"])

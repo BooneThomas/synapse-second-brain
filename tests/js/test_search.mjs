@@ -88,6 +88,21 @@ describe('search formula components', () => {
         assert.ok(w2 < w3);
     });
 
+    it('cosine similarity of identical vectors is 1', () => {
+        const a = [0.5, 0.5, 0.5, 0.5];
+        const norm = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const an = a.map(v => v / norm);
+        const dot = an.reduce((s, v, i) => s + v * an[i], 0);
+        assert.ok(Math.abs(dot - 1.0) < 1e-6);
+    });
+
+    it('cosine similarity of orthogonal vectors is 0', () => {
+        const a = [1, 0];
+        const b = [0, 1];
+        const dot = a[0] * b[0] + a[1] * b[1];
+        assert.ok(Math.abs(dot) < 1e-10);
+    });
+
     it('title boost is partial for partial match', () => {
         const queryTokens = new Set(['deep', 'reinforcement', 'learning']);
         const titleTokens = new Set(['reinforcement', 'learning']);

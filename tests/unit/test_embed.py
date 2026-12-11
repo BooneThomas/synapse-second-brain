@@ -126,3 +126,16 @@ class TestLSA:
         notes = _make_notes(20)
         _, _, _, _, idf = fit_lsa(notes, set(), n_components=8)
         assert np.all(idf > 0)
+
+    def test_similar_topics_closer(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        sim_nn_ml = float(vectors[0] @ vectors[1])
+        sim_nn_db = float(vectors[0] @ vectors[2])
+        assert sim_nn_ml > sim_nn_db, "neural networks should be closer to ML than databases"
+
+    def test_search_index_components_dtype(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert index["components"].dtype == np.float32
