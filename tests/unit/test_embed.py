@@ -340,3 +340,57 @@ class TestLSA:
         index = build_search_index(svd, idf, vocab, vectors)
         assert "components" in index
         assert "idf" in index
+
+    def test_cosine_similarity_bounded(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        for i in range(len(vectors)):
+            for j in range(i + 1, min(i + 5, len(vectors))):
+                sim = float(vectors[i] @ vectors[j])
+                assert -1.01 <= sim <= 1.01
+
+    def test_variance_ratio_sums_to_at_most_one(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert svd.explained_variance_ratio_.sum() <= 1.0 + 1e-6
+
+    def test_variance_ratio_all_non_negative(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        ratios = svd.explained_variance_ratio_
+        assert all(r >= 0 for r in ratios)
+
+    def test_make_document_title_appears_twice(self) -> None:
+        note = Note(id="x", title="Neural Networks", description="", text="text", url="")
+        doc = _make_document(note)
+        assert doc.count("Neural Networks") >= 2
+
+    def test_different_component_counts(self) -> None:
+        notes = _make_notes(20)
+        _, _, v4, _, _ = fit_lsa(notes, set(), n_components=4)
+        _, _, v8, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert v4.shape[1] == 4
+        assert v8.shape[1] == 8
+
+    def test_vocab_all_lowercase(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        for word in vocab:
+            assert word == word.lower()
+
+    def test_idf_dtype_float(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, _, idf = fit_lsa(notes, set(), n_components=8)
+        assert idf.dtype in (np.float32, np.float64)
+
+    def test_minimum_notes_works(self) -> None:
+        notes = _make_notes(3)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=48)
+        assert vectors.shape[0] == 3
+        assert vectors.shape[1] <= 2
+
+    def test_search_index_node_vectors_shape(self) -> None:
+        notes = _make_notes(15)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert index["node_vectors"].shape[0] == 15

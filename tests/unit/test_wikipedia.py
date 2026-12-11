@@ -219,3 +219,50 @@ class TestExclusionRules:
     def test_title_with_special_chars(self) -> None:
         excluded, _ = _is_excluded("C++ (programming language)", {})
         assert not excluded
+
+    def test_disambiguation_with_extra_props(self) -> None:
+        excluded, reason = _is_excluded("Test", {"disambiguation": "", "wikibase_item": "Q1"})
+        assert excluded
+        assert reason == "disambiguation"
+
+    def test_list_of_with_double_space(self) -> None:
+        excluded, _ = _is_excluded("List of  algorithms", {})
+        assert excluded
+
+    def test_list_of_exact(self) -> None:
+        excluded, _ = _is_excluded("List of", {})
+        assert excluded
+
+    def test_number_leading_zeros(self) -> None:
+        excluded, reason = _is_excluded("007", {})
+        assert excluded
+        assert reason == "number"
+
+    def test_mixed_alphanumeric_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("3D printing", {})
+        assert not excluded
+
+    def test_exclusion_returns_tuple(self) -> None:
+        result = _is_excluded("Test", {})
+        assert isinstance(result, tuple)
+        assert len(result) == 2
+
+    def test_valid_title_returns_empty_reason(self) -> None:
+        _, reason = _is_excluded("Quantum mechanics", {})
+        assert reason == ""
+
+    def test_all_prefixes_excluded(self) -> None:
+        prefixes = ["List of", "Index of", "Outline of", "Timeline of", "Glossary of"]
+        for prefix in prefixes:
+            excluded, reason = _is_excluded(f"{prefix} test items", {})
+            assert excluded, f"{prefix} should be excluded"
+            assert "prefix" in reason
+
+    def test_disambiguation_takes_precedence(self) -> None:
+        excluded, reason = _is_excluded("List of things", {"disambiguation": ""})
+        assert excluded
+        assert reason == "disambiguation"
+
+    def test_number_with_plus_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("+42", {})
+        assert not excluded

@@ -288,3 +288,73 @@ class TestBlankCanvas:
         arr[:, -1] = 200
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
+
+    def test_low_std_is_blank(self) -> None:
+        rng = np.random.RandomState(42)
+        arr = np.full((100, 100, 3), 128, dtype=np.uint8)
+        noise = rng.randint(-2, 3, arr.shape).astype(np.int16)
+        arr = np.clip(arr.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_high_contrast_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[:50, :] = 0
+        arr[50:, :] = 255
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_many_scattered_bright_spots_not_blank(self) -> None:
+        arr = np.full((200, 200, 3), 10, dtype=np.uint8)
+        rng = np.random.RandomState(42)
+        for _ in range(5000):
+            x, y = rng.randint(0, 200, 2)
+            arr[y, x] = [rng.randint(100, 255)] * 3
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_returns_bool(self) -> None:
+        arr = np.zeros((10, 10, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        result = is_blank_canvas(img)
+        assert isinstance(result, bool)
+
+    def test_low_non_bg_share_is_blank(self) -> None:
+        arr = np.full((200, 200, 3), 50, dtype=np.uint8)
+        arr[0, 0] = [255, 255, 255]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_custom_bg_threshold_low(self) -> None:
+        rng = np.random.RandomState(42)
+        arr = rng.randint(0, 255, (100, 100, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img, bg_threshold=200.0) is True
+
+    def test_dark_scene_with_stars(self) -> None:
+        arr = np.full((200, 200, 3), 5, dtype=np.uint8)
+        rng = np.random.RandomState(42)
+        for _ in range(3000):
+            x, y = rng.randint(0, 200, 2)
+            brightness = rng.randint(150, 255)
+            arr[y, x] = [brightness, brightness, brightness]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_diagonal_line_thin(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for i in range(100):
+            arr[i, i] = [255, 0, 0]
+        img = Image.fromarray(arr)
+        result = is_blank_canvas(img)
+        assert isinstance(result, bool)
+
+    def test_concentric_circles_not_blank(self) -> None:
+        arr = np.zeros((200, 200, 3), dtype=np.uint8)
+        for y in range(200):
+            for x in range(200):
+                dist = ((x - 100) ** 2 + (y - 100) ** 2) ** 0.5
+                if 30 < dist < 35 or 60 < dist < 65 or 90 < dist < 95:
+                    arr[y, x] = [0, 200, 100]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False

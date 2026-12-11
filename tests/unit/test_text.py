@@ -499,3 +499,53 @@ class TestTokenizerProperty:
     def test_all_tokens_at_least_2_chars(self, text: str) -> None:
         for tok in tokenize(text):
             assert len(tok) >= 2
+
+
+class TestTokenizerUnicode:
+    def test_chinese_characters(self) -> None:
+        tokens = tokenize("hello 世界 machine learning")
+        assert "hello" in tokens
+        assert "machine" in tokens
+
+    def test_arabic_text(self) -> None:
+        tokens = tokenize("algorithm خوارزمی research")
+        assert "algorithm" in tokens
+        assert "research" in tokens
+
+    def test_cyrillic_text(self) -> None:
+        tokens = tokenize("neural сеть network")
+        assert "neural" in tokens
+        assert "network" in tokens
+
+    def test_combining_diacriticals(self) -> None:
+        tokens = tokenize("café résumé naïve")
+        assert "cafe" in tokens
+        assert "resume" in tokens
+        assert "naive" in tokens
+
+    def test_fullwidth_latin(self) -> None:
+        tokens = tokenize("ｈｅｌｌｏ world")
+        assert "world" in tokens
+
+    def test_superscript_numbers(self) -> None:
+        tokens = tokenize("x² equation")
+        assert "equation" in tokens
+
+    def test_fraction_chars(self) -> None:
+        tokens = tokenize("½ cup measurement")
+        assert "cup" in tokens
+        assert "measurement" in tokens
+
+    def test_ligature_fi(self) -> None:
+        tokens = tokenize("ﬁnding results")
+        assert "finding" in tokens
+        assert "results" in tokens
+
+    def test_zero_width_chars(self) -> None:
+        tokens = tokenize("hel​lo world")
+        assert "world" in tokens
+
+    def test_mixed_scripts_deterministic(self) -> None:
+        a = tokenize("hello 日本語 world")
+        b = tokenize("hello 日本語 world")
+        assert a == b

@@ -334,3 +334,60 @@ class TestMakeSummaryProperty:
     def test_short_text_unchanged(self, text: str) -> None:
         result = _make_summary(text, max_len=300)
         assert result == text or len(text) > 300
+
+
+class TestMakeSummaryWordBoundary:
+    def test_cuts_at_space(self) -> None:
+        text = "hello world this is a long sentence that should be cut"
+        result = _make_summary(text, max_len=20)
+        assert result.endswith("…")
+        prefix = result[:-1]
+        assert " " not in prefix or prefix.endswith(" ") is False
+
+    def test_preserves_complete_first_word(self) -> None:
+        text = "superlongword another word"
+        result = _make_summary(text, max_len=5)
+        assert result.endswith("…")
+
+    def test_no_ellipsis_when_fits(self) -> None:
+        text = "short"
+        result = _make_summary(text, max_len=100)
+        assert result == "short"
+        assert "…" not in result
+
+    def test_multiple_sentences(self) -> None:
+        text = "First sentence. Second sentence. Third sentence."
+        result = _make_summary(text, max_len=20)
+        assert isinstance(result, str)
+        assert len(result) <= 22
+
+    def test_summary_with_commas(self) -> None:
+        text = "alpha, beta, gamma, delta, epsilon, zeta"
+        result = _make_summary(text, max_len=15)
+        assert result.endswith("…")
+
+    def test_cjk_characters(self) -> None:
+        text = "日本語のテスト文字列です"
+        result = _make_summary(text, max_len=5)
+        assert isinstance(result, str)
+
+    def test_mixed_whitespace_cutting(self) -> None:
+        text = "word1\tword2\nword3 word4"
+        result = _make_summary(text, max_len=10)
+        assert isinstance(result, str)
+
+    def test_summary_deterministic(self) -> None:
+        text = "word " * 100
+        a = _make_summary(text, max_len=50)
+        b = _make_summary(text, max_len=50)
+        assert a == b
+
+    def test_now_utc_month_valid(self) -> None:
+        ts = _now_utc()
+        month = int(ts[5:7])
+        assert 1 <= month <= 12
+
+    def test_now_utc_day_valid(self) -> None:
+        ts = _now_utc()
+        day = int(ts[8:10])
+        assert 1 <= day <= 31

@@ -608,3 +608,15 @@ def test_config_stopwords_file_default(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert cfg.stopwords_file == "configs/stopwords.txt"
+
+
+def test_config_corpus_dir_is_string(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "cds",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.corpus_dir, str)

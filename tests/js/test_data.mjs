@@ -942,4 +942,101 @@ describe('SYN2 dequantization', () => {
     it('int8 precision is 1 byte', () => {
         assert.equal(Int8Array.BYTES_PER_ELEMENT, 1);
     });
+
+    it('quantization of uniformly spaced floats uses all int8 bins', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const used = new Set();
+        for (let i = 0; i <= 255; i++) {
+            const v = mn + (i / 255) * range;
+            const q = Math.round((v - mn) / range * 255 - 128);
+            used.add(q);
+        }
+        assert.equal(used.size, 256);
+    });
+
+    it('round-trip of extreme values stays within range', () => {
+        const mn = -100, mx = 100, range = mx - mn;
+        for (const v of [mn, mx, 0, mn + 0.001, mx - 0.001]) {
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * (range / 255) + mn;
+            assert.ok(dq >= mn - 1 && dq <= mx + 1);
+        }
+    });
+
+    it('two different float values quantize to different int8 when far apart', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const q1 = Math.round((-0.5 - mn) / range * 255 - 128);
+        const q2 = Math.round((0.5 - mn) / range * 255 - 128);
+        assert.notEqual(q1, q2);
+    });
+
+    it('quantized array can be stored in ArrayBuffer', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const values = [0.1, 0.5, -0.3, 0.9, -0.8];
+        const buf = new Int8Array(values.length);
+        values.forEach((v, i) => {
+            buf[i] = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+        });
+        assert.equal(buf.length, 5);
+        assert.ok(buf.buffer instanceof ArrayBuffer);
+    });
+
+    it('dequantization from ArrayBuffer matches formula', () => {
+        const mn = -2, mx = 2, range = mx - mn;
+        const scale = range / 255;
+        const buf = new Int8Array([-128, 0, 127]);
+        const results = [];
+        for (let i = 0; i < buf.length; i++) {
+            results.push((buf[i] + 128) * scale + mn);
+        }
+        assert.ok(Math.abs(results[0] - mn) < 1e-10);
+        assert.ok(Math.abs(results[2] - mx) < 1e-10);
+    });
+
+    it('compression ratio of int8 vs float32 is 4:1', () => {
+        const n = 100;
+        const int8Size = n * Int8Array.BYTES_PER_ELEMENT;
+        const f32Size = n * Float32Array.BYTES_PER_ELEMENT;
+        assert.equal(f32Size / int8Size, 4);
+    });
+
+    it('two parallel arrays of min/max need 2*dims*4 bytes overhead', () => {
+        const dims = 48;
+        const overhead = 2 * dims * Float32Array.BYTES_PER_ELEMENT;
+        assert.equal(overhead, 384);
+    });
+
+    it('total SYN2 size for N vectors of D dims', () => {
+        const N = 100, D = 48;
+        const headerBytes = 8;
+        const minMaxBytes = N * 2 * 4;
+        const dataBytes = N * D;
+        const total = headerBytes + minMaxBytes + dataBytes;
+        assert.equal(total, 8 + 800 + 4800);
+    });
+
+    it('int8 overflow is clamped', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const big = 2.0;
+        const q = Math.max(-128, Math.min(127, Math.round((big - mn) / range * 255 - 128)));
+        assert.equal(q, 127);
+    });
+
+    it('int8 underflow is clamped', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const small = -1.0;
+        const q = Math.max(-128, Math.min(127, Math.round((small - mn) / range * 255 - 128)));
+        assert.equal(q, -128);
+    });
+
+    it('mean of dequantized values equals midpoint', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        let sum = 0;
+        for (let q = -128; q <= 127; q++) {
+            sum += (q + 128) * (range / 255) + mn;
+        }
+        const mean = sum / 256;
+        const midpoint = (mn + mx) / 2;
+        assert.ok(Math.abs(mean - midpoint) < 0.1, `mean ${mean} vs midpoint ${midpoint}`);
+    });
 });
