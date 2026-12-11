@@ -1,5 +1,7 @@
 """Tests for the edge computation module."""
 
+import numpy as np
+
 from synapse.edges import compute_edges
 from synapse.notes import Note
 
@@ -44,3 +46,45 @@ class TestEdges:
         notes = _make_linked_notes()
         result = compute_edges(notes)
         assert len(result["display_pairs"]) == len(result["all_pairs"])
+
+    def test_self_link_ignored(self) -> None:
+        """A note linking to itself should not create an edge."""
+        notes = [
+            Note(
+                id="a",
+                title="A",
+                description="",
+                text="a",
+                url="a",
+                links=["a"],
+                source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+        assert result["degrees"][0] == 0
+
+    def test_unknown_link_ignored(self) -> None:
+        """Links to IDs not in the corpus should be silently ignored."""
+        notes = [
+            Note(
+                id="a",
+                title="A",
+                description="",
+                text="a",
+                url="a",
+                links=["missing"],
+                source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+
+    def test_with_node_vectors(self) -> None:
+        """When node_vectors are provided, display edge ranking uses cosine sim."""
+        notes = _make_linked_notes()
+        rng = np.random.default_rng(42)
+        vectors = rng.random((len(notes), 10)).astype(np.float32)
+        result = compute_edges(notes, node_vectors=vectors)
+        assert len(result["display_pairs"]) > 0
+        assert len(result["display_pairs"]) <= len(result["all_pairs"])

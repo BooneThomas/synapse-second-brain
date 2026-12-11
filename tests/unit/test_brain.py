@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from synapse.brain import _inside_brain
+from synapse.brain import _inside_brain, _sample_shell_points
 
 
 class TestBrainVolume:
@@ -41,3 +41,22 @@ class TestBrainVolume:
         point = np.array([30.0, -50.0, 0.0])
         inside, _ = _inside_brain(point)
         assert not inside
+
+
+class TestShellPoints:
+    def test_shape(self) -> None:
+        pts = _sample_shell_points(100)
+        assert pts.ndim == 2
+        assert pts.shape[1] == 3
+        assert pts.shape[0] > 0
+
+    def test_deterministic(self) -> None:
+        a = _sample_shell_points(50, seed=7)
+        b = _sample_shell_points(50, seed=7)
+        np.testing.assert_array_equal(a, b)
+
+    def test_points_near_brain_surface(self) -> None:
+        """Shell points should mostly be inside the brain volume."""
+        pts = _sample_shell_points(200)
+        inside_count = sum(1 for p in pts if _inside_brain(p)[0])
+        assert inside_count > 100
