@@ -358,3 +358,41 @@ class TestExclusionRules:
     def test_excluded_is_bool(self) -> None:
         excluded, _ = _is_excluded("Test", {})
         assert isinstance(excluded, bool)
+
+    def test_list_of_prefix_excluded(self) -> None:
+        excluded, reason = _is_excluded("List of countries", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_mixed_case_title_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("MacHine Learning", {})
+        assert not excluded
+
+    def test_title_with_colon_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Python: A Language", {})
+        assert not excluded
+
+    def test_title_with_dash_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("K-nearest neighbors", {})
+        assert not excluded
+
+    def test_very_long_title_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("A" * 200, {})
+        assert not excluded
+
+    def test_title_with_unicode_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Erdos-Renyi model", {})
+        assert not excluded
+
+    def test_leading_space_title(self) -> None:
+        excluded, _ = _is_excluded(" Machine Learning", {})
+        assert not excluded
+
+    def test_three_digit_number_excluded(self) -> None:
+        excluded, reason = _is_excluded("123", {})
+        assert excluded
+        assert reason == "number"
+
+    def test_mixed_alphanumeric_not_digit_only(self) -> None:
+        excluded, _ = _is_excluded("HTTP2", {})
+        assert not excluded

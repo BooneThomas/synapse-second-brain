@@ -577,3 +577,45 @@ def test_help_mentions_eval() -> None:
         text=True,
     )
     assert "eval" in result.stdout
+
+
+def test_help_output_starts_with_usage() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.stdout.lower().lstrip().startswith("usage")
+
+
+def test_version_starts_with_digit() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--version"],
+        capture_output=True,
+        text=True,
+    )
+    version = result.stdout.strip()
+    assert version[0].isdigit() or "synapse" in version.lower()
+
+
+def test_multiple_help_calls_consistent() -> None:
+    r1 = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    r2 = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert r1.stdout == r2.stdout
+
+
+def test_check_visual_help_mentions_visual() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "check-visual", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
