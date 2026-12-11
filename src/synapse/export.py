@@ -110,9 +110,12 @@ def export_package(
     with open(search_path, "wb") as f:
         f.write(b"SYN1")
         f.write(struct.pack("<III", n, n_terms, dims))
-        f.write(idf32.tobytes())
-        f.write(components.tobytes())
         f.write(vectors32.tobytes())
+        f.write(components.tobytes())
+        f.write(idf32.tobytes())
+        for term in vocab:
+            f.write(term.encode("utf-8"))
+            f.write(b"\x00")
 
     # shell.bin
     shell32 = shell_points.astype(np.float32)
@@ -156,7 +159,6 @@ def export_package(
             ),
         },
         "stopwords": stopwords,
-        "vocabulary": vocab,
     }
 
     # File sizes

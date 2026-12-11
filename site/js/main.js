@@ -15,6 +15,8 @@ import { initLabels, createClusterLabels, updateLabels, resizeLabels,
 import { setView, updateMorph, isMorphing } from './scene/view.js';
 import { search as doSearch, loadStopwords } from './search.js';
 import { buildAdjacency, bfsPath } from './graph.js';
+import { startPulse, updatePulse, isPulsing } from './pulse.js';
+import { easeInOutCubic } from './tween.js';
 
 const params = new URLSearchParams(window.location.search);
 const isTest = params.get('test') === '1';
@@ -115,6 +117,10 @@ async function init() {
     hideLoading();
     setupUI();
     setupTestHooks();
+
+    if (!isTest && !reducedMotion && graphData) {
+        startIntro();
+    }
 
     if (isTest && fixedClockTime !== null) {
         renderFrame();
@@ -685,7 +691,13 @@ function setupTestHooks() {
             }
         },
         search: (query) => doSearch(query, graphData, searchIndex),
-        pulse: () => {},
+        pulse: (query) => {
+            const results = doSearch(query, graphData, searchIndex);
+            if (results.length >= 2 && adjacency && nodesMesh) {
+                startPulse(results, graphData, adjacency, nodesMesh, camera, controls);
+            }
+            return results;
+        },
         setClock: (seconds) => {
             fixedClockTime = seconds;
             clock.elapsedTime = seconds;
@@ -697,6 +709,84 @@ function setupTestHooks() {
             fps: 0,
         }),
     };
+}
+
+function startIntro() {
+    introPlaying = true;
+
+    // Start camera far away
+    camera.position.set(0, 80, 520);
+    controls.target.set(0, 0, 0);
+
+    // Initially hide all nodes and edges
+    if (nodesMesh) {
+        const highlights = nodesMesh.geometry.getAttribute('aHighlight');
+        for (let i = 0; i < highlights.array.length; i++) highlights.array[i] = 0;
+        highlights.needsUpdate = true;
+    }
+    if (edgesMesh) {
+        edgesMesh.material.uniforms.uOpacity.value = 0;
+    }
+
+    // Shell starts visible (fades in with loading)
+    if (shellMesh) {
+        shellMesh.material.uniforms.uOpacity.value = 0.4;
+    }
+
+    const startTime = performance.now();
+    const introDuration = 3000;
+    const clusterCount = graphData?.clusters?.length || 1;
+    const clusterDelay = 120;
+
+    function introStep() {
+        const elapsed = performance.now() - startTime;
+        const t = Math.min(elapsed / introDuration, 1);
+        const ease = easeInOutCubic(t);
+
+        // Camera approach
+        camera.position.set(0, 40 + 40 * (1 - ease), 260 + 260 * (1 - ease));
+        controls.update();
+
+        // Ignite clusters one by one
+        if (nodesMesh && graphData) {
+            const highlights = nodesMesh.geometry.getAttribute('aHighlight');
+            for (let i = 0; i < graphData.nodes.length; i++) {
+                const clusterIdx = graphData.clusters.findIndex(
+                    c => c.id === graphData.nodes[i].cluster
+                );
+                const igniteTime = clusterIdx * clusterDelay;
+                const nodeT = Math.max(0, (elapsed - igniteTime) / 400);
+                highlights.array[i] = Math.min(nodeT, 1.0);
+            }
+            highlights.needsUpdate = true;
+        }
+
+        // Fade in edges
+        if (edgesMesh) {
+            edgesMesh.material.uniforms.uOpacity.value = Math.min(t * 1.5, 0.10);
+        }
+
+        if (t < 1) {
+            requestAnimationFrame(introStep);
+        } else {
+            introPlaying = false;
+            resetHighlights();
+            if (edgesMesh) edgesMesh.material.uniforms.uOpacity.value = 0.10;
+        }
+    }
+
+    // Click to skip
+    const skipHandler = () => {
+        introPlaying = false;
+        camera.position.set(0, 40, 260);
+        controls.update();
+        resetHighlights();
+        if (edgesMesh) edgesMesh.material.uniforms.uOpacity.value = 0.10;
+        document.removeEventListener('click', skipHandler);
+    };
+    document.addEventListener('click', skipHandler, { once: true });
+
+    requestAnimationFrame(introStep);
 }
 
 function renderFrame() {
@@ -724,6 +814,9 @@ function renderFrame() {
 
     // Update morph
     updateMorph(time);
+
+    // Update pulse
+    updatePulse(time);
 
     // Update labels
     updateLabels(camera, scene);

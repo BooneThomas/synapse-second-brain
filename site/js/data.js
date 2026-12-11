@@ -5,15 +5,20 @@
 export async function loadData(basePath) {
     const base = basePath.endsWith('/') ? basePath : basePath + '/';
 
-    const [graphRes, searchRes, shellRes] = await Promise.all([
+    const [graphRes, searchRes, shellRes, metaRes] = await Promise.all([
         fetch(base + 'graph.json'),
         fetch(base + 'search.bin'),
         fetch(base + 'shell.bin'),
+        fetch(base + 'meta.json'),
     ]);
 
     if (!graphRes.ok) throw new Error(`Failed to load graph.json: ${graphRes.status}`);
 
-    const graph = await graphRes.json();
+    const rawGraph = await graphRes.json();
+    const meta = metaRes.ok ? await metaRes.json() : {};
+    rawGraph.flags = meta.flags || {};
+    rawGraph.meta = meta;
+    const graph = expandGraph(rawGraph);
     const searchBuf = searchRes.ok ? await searchRes.arrayBuffer() : null;
     const shellBuf = shellRes.ok ? await shellRes.arrayBuffer() : null;
 
@@ -79,4 +84,85 @@ function parseShellBin(buf) {
     const count = view.getUint32(4, true);
     const positions = new Float32Array(buf, 8, count * 3);
     return { count, positions };
+}
+
+function expandGraph(raw) {
+    // Expand compact node format to full field names
+    const nodes = (raw.nodes || []).map((n, i) => ({
+        id: String(i),
+        title: n.t || n.title || '',
+        description: n.d || n.description || '',
+        summary: n.s || n.summary || '',
+        url: n.u || n.url || '',
+        cluster: n.c !== undefined ? n.c : (n.cluster !== undefined ? n.cluster : 0),
+        pos: n.p || n.pos || [0, 0, 0],
+        brain_pos: n.b || n.brain_pos || n.p || n.pos || [0, 0, 0],
+        edges: [],
+        source: n.source || 'wikipedia',
+    }));
+
+    // Expand clusters
+    const clusters = (raw.clusters || []).map((c, i) => ({
+        id: c.id !== undefined ? c.id : i,
+        label: c.label || `Cluster ${i}`,
+        color: c.color || '#00d4ff',
+        count: c.size || c.count || 0,
+        anchor: c.anchor || '',
+    }));
+
+    // Expand edges from flat array [i, j, i, j, ...]
+    const edges = [];
+    const edgeFlat = raw.edges || [];
+    if (Array.isArray(edgeFlat) && edgeFlat.length > 0) {
+        if (typeof edgeFlat[0] === 'number') {
+            // Flat format
+            for (let i = 0; i < edgeFlat.length; i += 2) {
+                edges.push({
+                    source: String(edgeFlat[i]),
+                    target: String(edgeFlat[i + 1]),
+                });
+            }
+        } else {
+            // Object format
+            for (const e of edgeFlat) {
+                edges.push({
+                    source: String(e.source),
+                    target: String(e.target),
+                });
+            }
+        }
+    }
+
+    // Build adjacency for node.edges
+    const adj = {};
+    for (const node of nodes) adj[node.id] = new Set();
+
+    // Use raw adjacency if available (more complete than display edges)
+    if (raw.adjacency) {
+        for (const [nodeIdx, neighbors] of Object.entries(raw.adjacency)) {
+            const id = String(nodeIdx);
+            if (!adj[id]) adj[id] = new Set();
+            for (const nIdx of neighbors) {
+                adj[id].add(String(nIdx));
+            }
+        }
+    } else {
+        for (const e of edges) {
+            if (adj[e.source]) adj[e.source].add(e.target);
+            if (adj[e.target]) adj[e.target].add(e.source);
+        }
+    }
+
+    for (const node of nodes) {
+        node.edges = Array.from(adj[node.id] || []);
+    }
+
+    // Meta for data banner
+    const meta = raw.meta || {};
+    if (raw.flags) {
+        if (raw.flags.demo_data) meta.source_type = 'demo';
+        else if (raw.flags.fixture) meta.source_type = 'fixture';
+    }
+
+    return { nodes, clusters, edges, meta };
 }

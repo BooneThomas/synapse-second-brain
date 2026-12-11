@@ -8,21 +8,34 @@ import { tokenize } from './text.js';
 let _stopwords = null;
 
 export async function loadStopwords(basePath) {
+    const base = basePath.endsWith('/') ? basePath : basePath + '/';
     try {
-        const res = await fetch(
-            (basePath.endsWith('/') ? basePath : basePath + '/') +
-            '../configs/stopwords.txt'
-        );
-        if (!res.ok) return new Set();
-        const text = await res.text();
-        _stopwords = new Set(
-            text.split('\n')
-                .map(l => l.trim().toLowerCase())
-                .filter(l => l && !l.startsWith('#'))
-        );
-    } catch {
-        _stopwords = new Set();
-    }
+        // Try meta.json first (stopwords are embedded)
+        const metaRes = await fetch(base + 'meta.json');
+        if (metaRes.ok) {
+            const meta = await metaRes.json();
+            if (meta.stopwords && meta.stopwords.length > 0) {
+                _stopwords = new Set(meta.stopwords);
+                return _stopwords;
+            }
+        }
+    } catch { /* fall through */ }
+
+    try {
+        // Fallback: load from configs/stopwords.txt
+        const res = await fetch(base + '../configs/stopwords.txt');
+        if (res.ok) {
+            const text = await res.text();
+            _stopwords = new Set(
+                text.split('\n')
+                    .map(l => l.trim().toLowerCase())
+                    .filter(l => l && !l.startsWith('#'))
+            );
+            return _stopwords;
+        }
+    } catch { /* ignore */ }
+
+    _stopwords = new Set();
     return _stopwords;
 }
 
