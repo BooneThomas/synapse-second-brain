@@ -81,7 +81,7 @@ def run_visual_check(
     screenshot_files: list[str] = []
     is_pass = True
 
-    has_data = data_path is not None
+    has_data = data_path is not None or (REPO_ROOT / "site" / "data" / "graph.json").exists()
 
     if screenshots is None:
         screenshots = [
@@ -90,7 +90,7 @@ def run_visual_check(
 
     # Actions to run before each screenshot (view switches, search, etc.)
     screenshot_actions: dict[str, list[str]] = {}
-    if has_data and screenshots is not None:
+    if has_data:
         # Build full screenshot set when we have real data
         screenshots = [
             ("00-toolchain", base_url, 1280, 800),

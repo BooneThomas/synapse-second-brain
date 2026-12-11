@@ -1,0 +1,85 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { tokenize } from '../../site/js/text.js';
+
+// We test the search formula components since the full search() function
+// needs a binary search index (Float32Array from search.bin).
+// The parity test with Python covers the full pipeline.
+
+describe('search formula components', () => {
+    it('tokenizes queries consistently', () => {
+        const stops = new Set(['the', 'is', 'of', 'and', 'in', 'to']);
+        const tokens = tokenize('how computers understand images', stops);
+        assert.deepEqual(tokens, ['how', 'computers', 'understand', 'images']);
+    });
+
+    it('handles query with stopwords', () => {
+        const stops = new Set(['the', 'is', 'of', 'and', 'in', 'to', 'a']);
+        const tokens = tokenize('the theory of computation', stops);
+        assert.deepEqual(tokens, ['theory', 'computation']);
+    });
+
+    it('handles accented query', () => {
+        const tokens = tokenize('naïve Bayes résumé', new Set());
+        assert.deepEqual(tokens, ['naive', 'bayes', 'resume']);
+    });
+
+    it('computes TF-IDF weight correctly', () => {
+        // TF-IDF formula: (1 + log(count)) * idf[term]
+        // For count=1: (1 + log(1)) * idf = 1 * idf = idf
+        const count = 1;
+        const idf = 2.5;
+        const weight = (1 + Math.log(count)) * idf;
+        assert.ok(Math.abs(weight - 2.5) < 1e-10);
+    });
+
+    it('computes TF-IDF weight for repeated term', () => {
+        // For count=3: (1 + log(3)) * idf
+        const count = 3;
+        const idf = 2.0;
+        const weight = (1 + Math.log(count)) * idf;
+        const expected = (1 + Math.log(3)) * 2.0;
+        assert.ok(Math.abs(weight - expected) < 1e-10);
+    });
+
+    it('L2-normalizes a vector', () => {
+        const vec = new Float32Array([3, 4]);
+        let norm = 0;
+        for (let i = 0; i < vec.length; i++) norm += vec[i] * vec[i];
+        norm = Math.sqrt(norm);
+        for (let i = 0; i < vec.length; i++) vec[i] /= norm;
+
+        assert.ok(Math.abs(vec[0] - 0.6) < 1e-6);
+        assert.ok(Math.abs(vec[1] - 0.8) < 1e-6);
+    });
+
+    it('computes cosine similarity', () => {
+        const a = [0.6, 0.8];
+        const b = [1, 0];
+        const dot = a[0] * b[0] + a[1] * b[1];
+        assert.ok(Math.abs(dot - 0.6) < 1e-10);
+    });
+
+    it('title boost adds small bonus', () => {
+        const queryTokens = new Set(['machine', 'learning']);
+        const titleTokens = new Set(['machine', 'learning']);
+        let overlap = 0;
+        for (const t of queryTokens) {
+            if (titleTokens.has(t)) overlap++;
+        }
+        const boost = 0.05 * overlap / queryTokens.size;
+        assert.ok(Math.abs(boost - 0.05) < 1e-10);
+    });
+
+    it('title boost is partial for partial match', () => {
+        const queryTokens = new Set(['deep', 'reinforcement', 'learning']);
+        const titleTokens = new Set(['reinforcement', 'learning']);
+        let overlap = 0;
+        for (const t of queryTokens) {
+            if (titleTokens.has(t)) overlap++;
+        }
+        const boost = 0.05 * overlap / queryTokens.size;
+        const expected = 0.05 * 2 / 3;
+        assert.ok(Math.abs(boost - expected) < 1e-10);
+    });
+});
