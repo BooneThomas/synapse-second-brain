@@ -2,7 +2,7 @@
 
 ## Current State
 - **Phase:** All phases (0-8) + all optional (X1-X5) complete
-- **Last updated:** 2026-12-11 07:55 CET
+- **Last updated:** 2026-12-11 08:10 CET
 - **Next step:** Polish and improvements until 11:30 wrap-up
 - **Lock holder:** None active
 - **Background jobs:** None
@@ -20,16 +20,19 @@
 - og.jpg updated from galaxy screenshot (65 KB)
 - CI: Python tests + ruff + mypy + JS tests
 
-## Polish (post-compaction, 07:44–07:55 CET)
-- Tests: 118 Python (was 112), 39 JS — ruff, mypy, ruff format all clean
+## Polish (post-compaction, 07:44–08:10 CET)
+- Tests: 123 Python (was 112), 41 JS — ruff, mypy, ruff format all clean
 - ARIA: search activedescendant, result IDs, noscript fallback
 - Modal: Escape key closes about modal, focus management
 - Search: "No results found" message
 - Site: manifest.json, robots.txt, theme-color meta, 404 page
+- CI: uv cache, preload hints, touch-action, WebGL context loss handling
+- About modal: dataset stats, close focus management
+- Tests: HSL edge cases (yellow/cyan/magenta), export empty text
 
 ## Project Stats
 - Python: ~2,740 lines | JS: ~2,200 lines | CSS: 678 | Tests: ~1,500 | Docs: ~2,330
-- 118 Python tests (117 unit + 1 browser parity), 39 JS tests
+- 123 Python tests (122 unit + 1 browser parity), 41 JS tests
 - 15 ADRs, 33 glossary entries
 - ruff, mypy, ruff format: all clean
 

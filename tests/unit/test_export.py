@@ -22,6 +22,9 @@ class TestMakeSummary:
         result = _make_summary(text, max_len=300)
         assert result == text
 
+    def test_empty_text(self) -> None:
+        assert _make_summary("") == ""
+
 
 class TestBinaryFormat:
     def test_search_bin_header(self) -> None:

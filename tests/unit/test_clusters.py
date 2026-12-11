@@ -19,6 +19,15 @@ class TestHslToRgb:
     def test_blue(self) -> None:
         assert _hsl_to_rgb(240, 1.0, 0.5) == "#0000ff"
 
+    def test_yellow(self) -> None:
+        assert _hsl_to_rgb(60, 1.0, 0.5) == "#ffff00"
+
+    def test_cyan(self) -> None:
+        assert _hsl_to_rgb(180, 1.0, 0.5) == "#00ffff"
+
+    def test_magenta(self) -> None:
+        assert _hsl_to_rgb(300, 1.0, 0.5) == "#ff00ff"
+
     def test_stable(self) -> None:
         """Same input always gives same output."""
         assert _hsl_to_rgb(180, 0.85, 0.62) == _hsl_to_rgb(180, 0.85, 0.62)
