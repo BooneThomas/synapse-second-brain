@@ -793,3 +793,64 @@ class TestEdges:
         ]
         result = compute_edges(notes)
         assert len(result["mutual_pairs"]) == 6
+
+    def test_no_self_loops_in_all_pairs(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for a, b in result["all_pairs"]:
+            assert a != b
+
+    def test_no_self_loops_in_mutual(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for a, b in result["mutual_pairs"]:
+            assert a != b
+
+    def test_all_pairs_contain_valid_indices(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        n = len(notes)
+        for a, b in result["all_pairs"]:
+            assert 0 <= a < n
+            assert 0 <= b < n
+
+    def test_degrees_values_are_non_negative(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for d in result["degrees"]:
+            assert d >= 0
+
+    def test_degrees_length_matches_notes(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert len(result["degrees"]) == len(notes)
+
+    def test_adjacency_length_matches_notes(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert len(result["adjacency"]) == len(notes)
+
+    def test_mutual_pairs_all_in_all_pairs(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        all_set = set(map(tuple, result["all_pairs"]))
+        for pair in result["mutual_pairs"]:
+            assert tuple(pair) in all_set
+
+    def test_empty_notes_list(self) -> None:
+        result = compute_edges([])
+        assert len(result["all_pairs"]) == 0
+        assert len(result["mutual_pairs"]) == 0
+
+    def test_single_note_no_edges(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=[], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+
+    def test_result_keys_complete(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        expected = {"all_pairs", "display_pairs", "mutual_pairs", "adjacency", "degrees"}
+        assert set(result.keys()) == expected

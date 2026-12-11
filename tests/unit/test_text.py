@@ -739,3 +739,64 @@ class TestTokenizeProperties:
         before = len(stops)
         tokenize("the quick and brown fox", stops)
         assert len(stops) == before
+
+    def test_newline_splits_tokens(self) -> None:
+        result = tokenize("hello\nworld")
+        assert "hello" in result
+        assert "world" in result
+
+    def test_tab_splits_tokens(self) -> None:
+        result = tokenize("hello\tworld")
+        assert "hello" in result
+        assert "world" in result
+
+    def test_multiple_spaces_treated_as_one(self) -> None:
+        result = tokenize("hello     world")
+        assert result == tokenize("hello world")
+
+    def test_cjk_characters_removed(self) -> None:
+        result = tokenize("日本語テスト english")
+        assert "english" in result
+
+    def test_backtick_removed(self) -> None:
+        result = tokenize("`code` snippet")
+        assert all("`" not in t for t in result)
+
+    def test_brackets_removed(self) -> None:
+        result = tokenize("[test] {value} (note)")
+        assert all(c not in t for t in result for c in "[]{}()")
+
+    def test_slash_splits_tokens(self) -> None:
+        result = tokenize("src/main/python")
+        assert "src" in result
+        assert "main" in result
+        assert "python" in result
+
+    def test_underscore_splits_tokens(self) -> None:
+        result = tokenize("hello_world_test")
+        assert "hello" in result
+        assert "world" in result
+        assert "test" in result
+
+    def test_mixed_whitespace(self) -> None:
+        result = tokenize("hello \t\n world")
+        assert "hello" in result
+        assert "world" in result
+
+    def test_returns_list_not_generator(self) -> None:
+        result = tokenize("hello world")
+        assert isinstance(result, list)
+
+    def test_all_tokens_are_strings(self) -> None:
+        for t in tokenize("hello 123 world"):
+            assert isinstance(t, str)
+
+    def test_no_empty_strings_in_output(self) -> None:
+        result = tokenize("  hello  world  ")
+        assert "" not in result
+
+    def test_unicode_quotes_removed(self) -> None:
+        result = tokenize("“hello” ‘world’")
+        for t in result:
+            assert "“" not in t
+            assert "”" not in t
