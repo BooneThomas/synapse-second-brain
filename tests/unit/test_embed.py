@@ -451,3 +451,25 @@ class TestLSA:
             notes, set(), n_components=8, max_features=50,
         )
         assert len(vocab) <= 50
+
+    def test_node_vectors_are_finite(self) -> None:
+        notes = _make_notes(10)
+        _, _, node_vectors, _, _ = fit_lsa(notes, set(), n_components=4)
+        assert np.all(np.isfinite(node_vectors))
+
+    def test_node_vectors_not_all_zero(self) -> None:
+        notes = _make_notes(10)
+        _, _, node_vectors, _, _ = fit_lsa(notes, set(), n_components=4)
+        assert np.any(node_vectors != 0)
+
+    def test_vocab_is_list_of_strings(self) -> None:
+        notes = _make_notes(10)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=4)
+        assert isinstance(vocab, list)
+        for v in vocab:
+            assert isinstance(v, str)
+
+    def test_idf_values_are_positive(self) -> None:
+        notes = _make_notes(10)
+        _, _, _, _, idf = fit_lsa(notes, set(), n_components=4)
+        assert np.all(idf > 0)

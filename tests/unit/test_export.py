@@ -391,3 +391,85 @@ class TestMakeSummaryWordBoundary:
         ts = _now_utc()
         day = int(ts[8:10])
         assert 1 <= day <= 31
+
+    def test_now_utc_has_T_separator(self) -> None:
+        ts = _now_utc()
+        assert "T" in ts
+
+    def test_now_utc_ends_with_z(self) -> None:
+        ts = _now_utc()
+        assert ts.endswith("Z")
+
+    def test_now_utc_year_starts_with_20(self) -> None:
+        ts = _now_utc()
+        assert ts.startswith("20")
+
+    def test_summary_empty_string(self) -> None:
+        assert _make_summary("") == ""
+
+    def test_summary_whitespace_only(self) -> None:
+        result = _make_summary("   ")
+        assert len(result.strip()) == 0 or result == "   "
+
+    def test_summary_max_len_1000(self) -> None:
+        text = "word " * 500
+        result = _make_summary(text, max_len=1000)
+        assert len(result) <= 1010
+
+    def test_summary_single_word(self) -> None:
+        assert _make_summary("hello") == "hello"
+
+    def test_summary_exact_max_len(self) -> None:
+        text = "a" * 50
+        result = _make_summary(text, max_len=50)
+        assert len(result) <= 55
+
+    def test_now_utc_format_matches_iso(self) -> None:
+        ts = _now_utc()
+        assert re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", ts)
+
+    def test_summary_preserves_short_text(self) -> None:
+        text = "short"
+        assert _make_summary(text, max_len=100) == text
+
+    def test_summary_unicode_handling(self) -> None:
+        text = "café résumé naïve"
+        result = _make_summary(text)
+        assert "café" in result
+
+    def test_now_utc_hour_valid(self) -> None:
+        ts = _now_utc()
+        hour = int(ts[11:13])
+        assert 0 <= hour <= 23
+
+    def test_now_utc_minute_valid(self) -> None:
+        ts = _now_utc()
+        minute = int(ts[14:16])
+        assert 0 <= minute <= 59
+
+    def test_summary_with_newlines(self) -> None:
+        text = "line one\nline two\nline three"
+        result = _make_summary(text)
+        assert isinstance(result, str)
+
+    def test_summary_returns_string(self) -> None:
+        assert isinstance(_make_summary("test"), str)
+
+    def test_now_utc_returns_string(self) -> None:
+        assert isinstance(_now_utc(), str)
+
+    def test_now_utc_length(self) -> None:
+        ts = _now_utc()
+        assert len(ts) == 20
+
+    def test_summary_no_trailing_space(self) -> None:
+        text = "word " * 10
+        result = _make_summary(text, max_len=20)
+        if result.endswith("…"):
+            assert not result[:-1].endswith(" ")
+
+    def test_multiple_now_utc_calls_same_format(self) -> None:
+        ts1 = _now_utc()
+        ts2 = _now_utc()
+        assert len(ts1) == len(ts2)
+        assert ts1[4] == "-" == ts2[4]

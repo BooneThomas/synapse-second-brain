@@ -266,3 +266,48 @@ class TestExclusionRules:
     def test_number_with_plus_not_excluded(self) -> None:
         excluded, _ = _is_excluded("+42", {})
         assert not excluded
+
+    def test_normal_title_not_excluded(self) -> None:
+        excluded, reason = _is_excluded("Machine learning", {})
+        assert not excluded
+        assert reason == ""
+
+    def test_single_word_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Algorithm", {})
+        assert not excluded
+
+    def test_number_excluded(self) -> None:
+        excluded, reason = _is_excluded("2024", {})
+        assert excluded
+        assert reason == "number"
+
+    def test_zero_excluded(self) -> None:
+        excluded, reason = _is_excluded("0", {})
+        assert excluded
+        assert reason == "number"
+
+    def test_year_excluded(self) -> None:
+        excluded, reason = _is_excluded("1999", {})
+        assert excluded
+        assert reason == "number"
+
+    def test_case_sensitive_prefix(self) -> None:
+        excluded, _ = _is_excluded("list of things", {})
+        assert not excluded
+
+    def test_disambiguation_with_prefix(self) -> None:
+        excluded, reason = _is_excluded("List of items", {"disambiguation": ""})
+        assert excluded
+        assert reason == "disambiguation"
+
+    def test_title_with_parentheses(self) -> None:
+        excluded, _ = _is_excluded("Python (programming language)", {})
+        assert not excluded
+
+    def test_empty_pageprops(self) -> None:
+        excluded, _ = _is_excluded("Normal title", {})
+        assert not excluded
+
+    def test_other_pageprops_ignored(self) -> None:
+        excluded, _ = _is_excluded("Normal title", {"wikibase_item": "Q123"})
+        assert not excluded

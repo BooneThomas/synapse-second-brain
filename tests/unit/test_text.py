@@ -664,3 +664,78 @@ class TestLoadStopwordsExtra:
         stops = load_stopwords("configs/stopwords.txt")
         for s in stops:
             assert s == s.lower()
+
+
+class TestTokenizeProperties:
+    def test_output_always_list(self) -> None:
+        assert isinstance(tokenize("hello world"), list)
+
+    def test_output_always_lowercase(self) -> None:
+        for t in tokenize("HELLO World MiXeD"):
+            assert t == t.lower()
+
+    def test_no_single_char_tokens(self) -> None:
+        for t in tokenize("a b c d e f g h"):
+            assert len(t) >= 2
+
+    def test_no_digit_only_tokens(self) -> None:
+        for t in tokenize("123 456 7 89"):
+            assert not t.isdigit()
+
+    def test_stopwords_removed(self) -> None:
+        stops = {"the", "is", "a"}
+        result = tokenize("the cat is a pet", stops)
+        for t in result:
+            assert t not in stops
+
+    def test_unicode_nfkd_decomposition(self) -> None:
+        result = tokenize("café")
+        assert "cafe" in result
+
+    def test_empty_input(self) -> None:
+        assert tokenize("") == []
+
+    def test_whitespace_only(self) -> None:
+        assert tokenize("   \t\n  ") == []
+
+    def test_idempotent_on_already_tokenized(self) -> None:
+        first = tokenize("hello world test")
+        second = tokenize(" ".join(first))
+        assert first == second
+
+    def test_order_preserved(self) -> None:
+        result = tokenize("alpha beta gamma delta")
+        assert result.index("alpha") < result.index("delta")
+
+    def test_duplicate_words_preserved(self) -> None:
+        result = tokenize("cat cat cat")
+        assert result.count("cat") == 3
+
+    def test_hyphenated_words_split(self) -> None:
+        result = tokenize("well-known state-of-the-art")
+        assert "well" in result
+        assert "known" in result
+
+    def test_numbers_mixed_with_letters_kept(self) -> None:
+        result = tokenize("h2o co2")
+        assert len(result) >= 1
+
+    def test_apostrophe_handling(self) -> None:
+        result = tokenize("don't can't won't")
+        assert len(result) >= 1
+
+    def test_no_punctuation_in_output(self) -> None:
+        import re as regex
+        for t in tokenize("hello! world? yes. no, maybe:"):
+            assert regex.fullmatch(r"[a-z0-9]+", t), f"'{t}' has punctuation"
+
+    def test_long_input(self) -> None:
+        text = "word " * 1000
+        result = tokenize(text)
+        assert len(result) == 1000
+
+    def test_stopwords_set_not_mutated(self) -> None:
+        stops = {"the", "and"}
+        before = len(stops)
+        tokenize("the quick and brown fox", stops)
+        assert len(stops) == before
