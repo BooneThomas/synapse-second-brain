@@ -219,6 +219,23 @@ describe('SYN2 dequantization', () => {
         assert.equal(q, 127);
     });
 
+    it('midpoint quantizes to approximately 0', () => {
+        const mn = -1.0, mx = 1.0;
+        const range = mx - mn;
+        const mid = 0.0;
+        const q = Math.max(-128, Math.min(127, Math.round((mid - mn) / range * 255 - 128)));
+        assert.ok(Math.abs(q) <= 1, `midpoint quantized to ${q}, expected ~0`);
+    });
+
+    it('endpoints of range give min/max int8 values', () => {
+        const mn = -5.0, mx = 5.0;
+        const range = mx - mn;
+        const qMin = Math.max(-128, Math.min(127, Math.round((mn - mn) / range * 255 - 128)));
+        const qMax = Math.max(-128, Math.min(127, Math.round((mx - mn) / range * 255 - 128)));
+        assert.equal(qMin, -128);
+        assert.equal(qMax, 127);
+    });
+
     it('monotonic values preserve order after quantization', () => {
         const original = [0.1, 0.3, 0.5, 0.7, 0.9];
         const mn = 0.1, mx = 0.9;

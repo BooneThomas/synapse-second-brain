@@ -149,4 +149,19 @@ describe('mulberry32 distribution', () => {
         const rng = createRng(42);
         assert.equal(typeof rng, 'function');
     });
+
+    it('1000 values all unique', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 1000; i++) seen.add(rng());
+        assert.equal(seen.size, 1000);
+    });
+
+    it('two createRng with same seed match', () => {
+        const a = createRng(777);
+        const b = createRng(777);
+        for (let i = 0; i < 10; i++) {
+            assert.equal(a(), b());
+        }
+    });
 });

@@ -196,4 +196,22 @@ describe('tokenize', () => {
         const tokens = tokenize('x=y', STOPS);
         assert.ok(tokens.length >= 0);
     });
+
+    it('handles pipe separator', () => {
+        const tokens = tokenize('alpha|beta', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+    });
+
+    it('handles hash/anchor', () => {
+        const tokens = tokenize('#topic #another', STOPS);
+        assert.ok(tokens.includes('topic'));
+        assert.ok(tokens.includes('another'));
+    });
+
+    it('handles at-sign', () => {
+        const tokens = tokenize('user example', STOPS);
+        assert.ok(tokens.includes('user'));
+        assert.ok(tokens.includes('example'));
+    });
 });
