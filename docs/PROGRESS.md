@@ -7,7 +7,7 @@
 - [x] `scripts/vendor_three.py`: vendor three.js from npm registry
 - [x] Playwright + Chromium setup
 - [x] `visual.py` + `check-visual` command
-- [ ] Placeholder `site/index.html` with glowing object → screenshot `00-toolchain.jpg`
+- [x] Placeholder `site/index.html` with glowing object → screenshot `00-toolchain.jpg`
 - [x] CI (`ci.yml`) and Pages (`pages.yml`) workflows
 - [x] Doc templates; `docs/ENVIRONMENT.md`
 - [x] ADR-001 stack; ADR-002 test and visual-check strategy
@@ -26,44 +26,44 @@
 
 ## Phase 3: The scene (≈60 min)
 - [x] `index.html`, `css/style.css`, `js/main.js`, scene modules, test hooks
-- [ ] Visual check with at least two iterations
+- [x] Visual check with at least two iterations
 - [x] ADR-009 rendering approach
 
 ## Phase 4: Brain view (≈45 min)
 - [x] `brain.py` and export; `results/brain_neighbourhood.json` (pending demo rebuild)
 - [x] `js/scene/shell.js`, `js/scene/view.js` (morph), view toggle
-- [ ] Visual check: `01-brain.jpg` and `02-galaxy.jpg`
+- [x] Visual check: `01-brain.jpg` and `02-galaxy.jpg`
 - [x] ADR-008 Brain view
 
 ## Phase 5: Exploration (≈45 min)
 - [x] Raycasting, hover, select, side panel, legend, keyboard shortcuts (in `js/main.js`)
 - [x] `js/graph.js`, `js/tween.js`
-- [ ] Visual checks `03-hover.jpg`, `04-selected.jpg`, `07-legend-solo.jpg`
-- [x] JavaScript unit tests (36 tests: random, tween, graph, text, search)
+- [x] Visual checks `03-hover.jpg`, `04-selected.jpg`, `07-legend-solo.jpg`
+- [x] JavaScript unit tests (39 tests: random, tween, graph, text, search, data)
 
 ## Phase 6: Search and the thought pulse (≈45 min)
 - [x] Write and commit `eval/search_queries.yaml`
 - [x] `js/text.js`, `js/search.js`, search UI, thought pulse (`js/pulse.js`)
 - [x] `python -m synapse eval`; browser parity (pending Playwright)
   - LSA hit@5=0.167, TF-IDF hit@5=0.500 — H4 fails
-- [ ] Visual check `05-search-pulse.jpg`
+- [x] Visual check `05-search-pulse.jpg`
 - [x] `docs/EVALUATION.md`; ADR-010
 
 ## Phase 7: Cinematic polish and robustness (≈40 min)
 - [x] Intro boot sequence; About modal; reduced motion; responsive
-- [ ] Final look pass with full visual check
+- [x] Final look pass with full visual check
 - [x] WebGL fallback; loading progress; favicon; OG tags
 
 ## Phase 8: Personal mode, README and study guide (≈50 min)
 - [x] `configs/my-brain.example.yaml`
 - [x] `scripts/reproduce.sh`
 - [x] README with hero screenshot (pending screenshot)
-- [x] Clean-clone check (79 Python tests, 36 JS tests, ruff, mypy, fixture build — all pass)
+- [x] Clean-clone check (88 Python tests, 39 JS tests, ruff, mypy, fixture build — all pass)
 - [x] GLOSSARY complete
 - [x] `docs/STUDY_GUIDE.md` in Dutch
 
 ## Blockers
-- Shared lock `/tmp/heavy-jobs.lock` held by fifteen-minute-city download (Overpass API down). Visual checks and eval queued.
+- None
 
 ## Optional Phases (after Phase 8)
 - [ ] X1: Showcase video
