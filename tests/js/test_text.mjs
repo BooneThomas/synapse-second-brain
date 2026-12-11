@@ -289,4 +289,49 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('ai'));
         assert.ok(tokens.includes('machine'));
     });
+
+    it('handles em dash separator', () => {
+        const tokens = tokenize('alpha—beta', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles ellipsis', () => {
+        const tokens = tokenize('wait… what', STOPS);
+        assert.ok(tokens.includes('wait'));
+        assert.ok(tokens.includes('what'));
+    });
+
+    it('handles curly braces', () => {
+        const tokens = tokenize('{key: value}', STOPS);
+        assert.ok(tokens.includes('key'));
+        assert.ok(tokens.includes('value'));
+    });
+
+    it('handles square brackets', () => {
+        const tokens = tokenize('[item1, item2]', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles angle brackets', () => {
+        const tokens = tokenize('<tag>content</tag>', STOPS);
+        assert.ok(tokens.includes('tag'));
+        assert.ok(tokens.includes('content'));
+    });
+
+    it('handles percent sign', () => {
+        const tokens = tokenize('100% accurate', STOPS);
+        assert.ok(tokens.includes('accurate'));
+    });
+
+    it('handles plus sign', () => {
+        const tokens = tokenize('C++ programming', STOPS);
+        assert.ok(tokens.includes('programming'));
+    });
+
+    it('handles ampersand', () => {
+        const tokens = tokenize('rock & roll music', STOPS);
+        assert.ok(tokens.includes('rock'));
+        assert.ok(tokens.includes('roll'));
+        assert.ok(tokens.includes('music'));
+    });
 });

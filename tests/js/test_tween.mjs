@@ -189,4 +189,30 @@ describe('easeInOutCubic', () => {
             assert.ok(Math.abs(sum - 1) < 1e-10, `f(${t}) + f(${1-t}) = ${sum}`);
         }
     });
+
+    it('value at t=0.1 matches 4*0.1^3', () => {
+        const expected = 4 * 0.1 * 0.1 * 0.1;
+        assert.ok(Math.abs(easeInOutCubic(0.1) - expected) < 1e-10);
+    });
+
+    it('second derivative changes sign at t=0.5', () => {
+        const eps = 0.01;
+        const d2Left = easeInOutCubic(0.4 + eps) - 2 * easeInOutCubic(0.4) + easeInOutCubic(0.4 - eps);
+        const d2Right = easeInOutCubic(0.6 + eps) - 2 * easeInOutCubic(0.6) + easeInOutCubic(0.6 - eps);
+        assert.ok(d2Left > 0, 'concave up before midpoint');
+        assert.ok(d2Right < 0, 'concave down after midpoint');
+    });
+
+    it('approaches 0.5 linearly near t=0.5', () => {
+        const delta = 0.001;
+        const diff = easeInOutCubic(0.5 + delta) - easeInOutCubic(0.5);
+        assert.ok(Math.abs(diff - 3 * delta) < 0.001);
+    });
+
+    it('1000 evenly-spaced values are all valid', () => {
+        for (let i = 0; i <= 1000; i++) {
+            const v = easeInOutCubic(i / 1000);
+            assert.ok(v >= -1e-10 && v <= 1 + 1e-10);
+        }
+    });
 });

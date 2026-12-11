@@ -209,3 +209,29 @@ class TestLSA:
         index = build_search_index(svd, idf, vocab, vectors)
         assert index["components"].dtype == np.float32
         assert index["idf"].dtype == np.float32
+
+    def test_idf_values_strictly_positive(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, _, idf = fit_lsa(notes, set(), n_components=8)
+        assert all(v > 0 for v in idf)
+
+    def test_vectors_no_nan(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert not np.isnan(vectors).any()
+
+    def test_vectors_no_inf(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert not np.isinf(vectors).any()
+
+    def test_different_notes_different_vectors(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert not np.allclose(vectors[0], vectors[2])
+
+    def test_search_index_components_shape(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert index["components"].shape[0] == 8

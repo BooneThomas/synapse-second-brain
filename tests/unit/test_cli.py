@@ -151,3 +151,32 @@ def test_help_flag_on_all_subcommands() -> None:
             text=True,
         )
         assert result.returncode == 0, f"{cmd} --help failed"
+
+
+def test_main_module_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "synapse" in result.stdout.lower() or "usage" in result.stdout.lower()
+
+
+def test_unknown_subcommand_fails() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "nonexistent-cmd"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_ingest_help_mentions_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "ingest", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "config" in result.stdout.lower()
