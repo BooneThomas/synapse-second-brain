@@ -359,7 +359,7 @@ class TestBlankCanvas:
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
 
-    def test_uniform_white_is_blank(self) -> None:
+    def test_all_white_pixels_is_blank(self) -> None:
         arr = np.full((100, 100, 3), 255, dtype=np.uint8)
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is True
