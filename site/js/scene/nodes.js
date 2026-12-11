@@ -29,9 +29,9 @@ void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
     // soft core + gaussian halo (wider spread for bloom pickup)
-    float core = smoothstep(0.5, 0.08, d);
-    float halo = exp(-6.0 * d * d);
-    float alpha = mix(core, halo, 0.55);
+    float core = smoothstep(0.5, 0.05, d);
+    float halo = exp(-4.5 * d * d);
+    float alpha = mix(core, halo, 0.6);
     // dim / normal / focus via highlight attribute
     float brightness = mix(0.15, 1.0, vHighlight);
     // fire flash
@@ -70,7 +70,7 @@ export function createNodes(graph) {
         colors[i * 3 + 2] = rgb[2];
 
         const degree = (node.edges || []).length;
-        sizes[i] = 2.2 + 1.6 * Math.log(1 + degree);
+        sizes[i] = 3.0 + 2.0 * Math.log(1 + degree);
         highlights[i] = 1.0;
         fires[i] = 0.0;
     }

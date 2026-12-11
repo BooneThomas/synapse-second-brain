@@ -605,7 +605,16 @@ body::after {
     .legend {
         bottom: 12px;
         left: 12px;
-        max-width: 280px;
+        right: 12px;
+        max-width: none;
+        max-height: 120px;
+        overflow-y: auto;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        font-size: 0.6rem;
+        padding: 3px 8px;
     }
 }
 

@@ -82,7 +82,7 @@ async function init() {
 
     bloomPass = new UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        1.3, 0.6, 0.06
+        1.5, 0.7, 0.04
     );
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());

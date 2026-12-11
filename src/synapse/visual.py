@@ -144,9 +144,12 @@ def run_visual_check(
                     logger.warning("synapse.ready not set after 15s for %s", name)
 
                 # Run any pre-screenshot actions
-                for action in screenshot_actions.get(name, []):
+                actions = screenshot_actions.get(name, [])
+                for action in actions:
                     page.evaluate(action)
-                    time.sleep(0.3)
+                    time.sleep(0.5)
+                if "pulse" in name:
+                    time.sleep(1.5)
 
                 # Set clock for reproducible screenshot
                 page.evaluate("window.synapse && window.synapse.setClock(2.0)")
