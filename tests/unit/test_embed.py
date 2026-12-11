@@ -91,6 +91,18 @@ class TestLSA:
         doc = _make_document(note)
         assert doc.count("Graph Theory") == 2
 
+    def test_stopwords_reduce_vocab(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab_no_sw, _ = fit_lsa(notes, set(), n_components=8)
+        _, _, _, vocab_sw, _ = fit_lsa(notes, {"data", "learning"}, n_components=8)
+        assert len(vocab_sw) < len(vocab_no_sw)
+
+    def test_explained_variance_positive(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        total_var = float(svd.explained_variance_ratio_.sum())
+        assert 0.0 < total_var <= 1.0
+
     def test_build_search_index(self) -> None:
         notes = _make_notes(20)
         tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)

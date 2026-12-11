@@ -48,3 +48,14 @@ def test_layout_deterministic(tmp_path: Path) -> None:
     pos1, _ = compute_layout(vectors, results_dir=tmp_path)
     pos2, _ = compute_layout(vectors, results_dir=tmp_path)
     np.testing.assert_array_equal(pos1, pos2)
+
+
+def test_layout_scaled_to_100(tmp_path: Path) -> None:
+    """98th percentile radius should be close to 100."""
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(100, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    radii = np.linalg.norm(positions, axis=1)
+    p98 = float(np.percentile(radii, 98))
+    assert 95.0 < p98 < 105.0
