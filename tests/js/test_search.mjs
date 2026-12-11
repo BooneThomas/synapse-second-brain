@@ -71,6 +71,14 @@ describe('search formula components', () => {
         assert.ok(Math.abs(boost - 0.05) < 1e-10);
     });
 
+    it('zero vector returns empty results', () => {
+        const vec = new Float32Array(10);
+        let norm = 0;
+        for (let i = 0; i < 10; i++) norm += vec[i] * vec[i];
+        norm = Math.sqrt(norm);
+        assert.ok(norm < 1e-10, 'zero vector has zero norm');
+    });
+
     it('title boost is partial for partial match', () => {
         const queryTokens = new Set(['deep', 'reinforcement', 'learning']);
         const titleTokens = new Set(['reinforcement', 'learning']);

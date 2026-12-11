@@ -74,6 +74,19 @@ describe('bfsPath', () => {
     });
 });
 
+describe('buildAdjacency edge cases', () => {
+    it('handles empty graph', () => {
+        const adj = buildAdjacency({ nodes: [], edges: [] });
+        assert.deepEqual(adj, {});
+    });
+
+    it('handles nodes with no edges', () => {
+        const adj = buildAdjacency({ nodes: [{ id: '0' }, { id: '1' }], edges: [] });
+        assert.equal(adj['0'].size, 0);
+        assert.equal(adj['1'].size, 0);
+    });
+});
+
 describe('getNeighbours', () => {
     it('returns neighbor node objects', () => {
         const neighbours = getNeighbours(GRAPH, '0');
