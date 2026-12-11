@@ -129,4 +129,9 @@ describe('getNeighbours', () => {
         };
         assert.deepEqual(getNeighbours(graph, '0'), []);
     });
+
+    it('returns correct number of neighbours', () => {
+        const neighbours = getNeighbours(GRAPH, '1');
+        assert.equal(neighbours.length, 3);
+    });
 });

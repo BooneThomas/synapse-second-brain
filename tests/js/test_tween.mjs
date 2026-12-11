@@ -44,4 +44,19 @@ describe('easeInOutCubic', () => {
             assert.ok(Math.abs(low + high - 1) < 1e-10, `not symmetric at t=${t}`);
         }
     });
+
+    it('outputs are bounded between 0 and 1 for inputs in [0,1]', () => {
+        for (let t = 0; t <= 1; t += 0.001) {
+            const v = easeInOutCubic(t);
+            assert.ok(v >= -1e-10 && v <= 1 + 1e-10, `out of bounds at t=${t}: ${v}`);
+        }
+    });
+
+    it('derivative is zero at endpoints', () => {
+        const eps = 1e-6;
+        const slopeStart = (easeInOutCubic(eps) - easeInOutCubic(0)) / eps;
+        const slopeEnd = (easeInOutCubic(1) - easeInOutCubic(1 - eps)) / eps;
+        assert.ok(Math.abs(slopeStart) < 0.01, `start slope too steep: ${slopeStart}`);
+        assert.ok(Math.abs(slopeEnd) < 0.01, `end slope too steep: ${slopeEnd}`);
+    });
 });
