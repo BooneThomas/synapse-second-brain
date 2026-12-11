@@ -438,21 +438,23 @@ function setupSearchUI() {
         if (e.key === 'ArrowDown' && items.length > 0) {
             e.preventDefault();
             activeIdx = Math.min(activeIdx + 1, items.length - 1);
-            items.forEach((el, i) => el.style.background =
-                i === activeIdx ? 'rgba(100, 140, 255, 0.15)' : '');
+            items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+            input.setAttribute('aria-activedescendant', `search-result-${activeIdx}`);
         } else if (e.key === 'ArrowUp' && items.length > 0) {
             e.preventDefault();
             activeIdx = Math.max(activeIdx - 1, 0);
-            items.forEach((el, i) => el.style.background =
-                i === activeIdx ? 'rgba(100, 140, 255, 0.15)' : '');
+            items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+            input.setAttribute('aria-activedescendant', `search-result-${activeIdx}`);
         } else if (e.key === 'Enter') {
             const target = activeIdx >= 0 ? items[activeIdx] : items[0];
             if (target) target.click();
             activeIdx = -1;
+            input.removeAttribute('aria-activedescendant');
         } else if (e.key === 'Escape') {
             input.blur();
             resultsEl.classList.add('hidden');
             input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
             activeIdx = -1;
         }
     });
@@ -488,10 +490,12 @@ function showSearchResults(results, container) {
         for (const c of graphData.clusters) clusterMap[c.id] = c;
     }
 
-    for (const r of results) {
+    for (let i = 0; i < results.length; i++) {
+        const r = results[i];
         const item = document.createElement('div');
         item.className = 'search-result-item';
         item.setAttribute('role', 'option');
+        item.id = `search-result-${i}`;
 
         const node = graphData?.nodes[r.index];
         const cluster = node ? clusterMap[node.cluster] : null;
