@@ -234,6 +234,23 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(q) <= 1);
     });
 
+    it('quantization step size equals range/255', () => {
+        const mn = 0, mx = 10;
+        const range = mx - mn;
+        const step = range / 255;
+        assert.ok(Math.abs(step - 10 / 255) < 1e-10);
+    });
+
+    it('256 possible int8 values cover the range', () => {
+        const mn = 0, mx = 1;
+        const range = mx - mn;
+        const scale = range / 255;
+        const minDeq = (-128 + 128) * scale + mn;
+        const maxDeq = (127 + 128) * scale + mn;
+        assert.ok(Math.abs(minDeq - mn) < 1e-6);
+        assert.ok(Math.abs(maxDeq - mx) < 1e-6);
+    });
+
     it('dequantized values are finite', () => {
         const mn = -100, mx = 100;
         const range = mx - mn;

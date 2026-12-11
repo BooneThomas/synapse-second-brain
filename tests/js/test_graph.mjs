@@ -307,4 +307,26 @@ describe('bfsPath stress', () => {
             }
         }
     });
+
+    it('path includes both endpoints', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '4');
+        assert.equal(path[0], '0');
+        assert.equal(path[path.length - 1], '4');
+    });
+
+    it('path elements are consecutive neighbours', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '4');
+        for (let i = 0; i < path.length - 1; i++) {
+            assert.ok(adj[path[i]].has(path[i + 1]), `${path[i]} should connect to ${path[i+1]}`);
+        }
+    });
+
+    it('adjacency keys match node IDs', () => {
+        const adj = buildAdjacency(GRAPH);
+        const adjKeys = Object.keys(adj).sort();
+        const nodeIds = GRAPH.nodes.map(n => n.id).sort();
+        assert.deepEqual(adjKeys, nodeIds);
+    });
 });

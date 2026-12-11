@@ -214,4 +214,31 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('user'));
         assert.ok(tokens.includes('example'));
     });
+
+    it('handles newlines in input', () => {
+        const tokens = tokenize('first\nsecond\nthird', STOPS);
+        assert.ok(tokens.includes('first'));
+        assert.ok(tokens.includes('second'));
+        assert.ok(tokens.includes('third'));
+    });
+
+    it('handles tab characters', () => {
+        const tokens = tokenize('alpha\tbeta\tgamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+    });
+
+    it('stopwords are case-insensitive', () => {
+        const tokens = tokenize('THE quick AND fast', STOPS);
+        assert.deepEqual(tokens, ['quick', 'fast']);
+    });
+
+    it('accented stopword equivalent removed', () => {
+        const tokens = tokenize('café machine learning', STOPS);
+        assert.ok(tokens.includes('cafe'));
+        assert.ok(tokens.includes('machine'));
+    });
+
+    it('returns array type', () => {
+        assert.ok(Array.isArray(tokenize('hello world', STOPS)));
+    });
 });

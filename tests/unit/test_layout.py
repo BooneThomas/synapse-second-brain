@@ -77,3 +77,20 @@ def test_layout_quality_keys(tmp_path: Path) -> None:
     assert "n_nodes" in quality
     assert "trustworthiness_10" in quality
     assert "random_baseline" in quality
+
+
+def test_layout_3d_output(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    assert positions.shape[1] == 3
+    assert positions.dtype == np.float64 or positions.dtype == np.float32
+
+
+def test_layout_trustworthiness_positive(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(50, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert quality["trustworthiness_10"] > 0

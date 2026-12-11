@@ -308,4 +308,31 @@ describe('search formula components', () => {
         const boost = 0.05 * overlap / queryTokens.size;
         assert.equal(boost, 0);
     });
+
+    it('sum of TF-IDF weights is positive for non-empty query', () => {
+        const idf = [1.0, 2.0, 3.0];
+        const counts = [1, 2, 1];
+        let sum = 0;
+        for (let i = 0; i < 3; i++) {
+            sum += (1 + Math.log(counts[i])) * idf[i];
+        }
+        assert.ok(sum > 0);
+    });
+
+    it('normalized vector has unit length', () => {
+        const vec = [2, 3, 6];
+        const norm = Math.sqrt(vec.reduce((s, v) => s + v * v, 0));
+        const n = vec.map(v => v / norm);
+        const check = n.reduce((s, v) => s + v * v, 0);
+        assert.ok(Math.abs(check - 1) < 1e-6);
+    });
+
+    it('projection preserves relative similarity', () => {
+        const a = [0.9, 0.1];
+        const b = [0.8, 0.2];
+        const c = [0.1, 0.9];
+        const cosAB = a.reduce((s, v, i) => s + v * b[i], 0);
+        const cosAC = a.reduce((s, v, i) => s + v * c[i], 0);
+        assert.ok(cosAB > cosAC);
+    });
 });

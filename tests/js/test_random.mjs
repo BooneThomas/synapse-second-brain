@@ -164,4 +164,18 @@ describe('mulberry32 distribution', () => {
             assert.equal(a(), b());
         }
     });
+
+    it('output type is always number', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 10; i++) {
+            assert.equal(typeof rng(), 'number');
+        }
+    });
+
+    it('no NaN values', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 100; i++) {
+            assert.ok(!isNaN(rng()));
+        }
+    });
 });
