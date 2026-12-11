@@ -781,3 +781,15 @@ class TestEdges:
         ]
         result = compute_edges(notes)
         assert len(result["all_pairs"]) == 6
+
+    def test_complete_graph_all_mutual(self) -> None:
+        ids = [f"k{i}" for i in range(4)]
+        notes = [
+            Note(
+                id=ids[i], title=f"K{i}", description="", text="t", url="u",
+                links=[ids[j] for j in range(4) if j != i], source="test",
+            )
+            for i in range(4)
+        ]
+        result = compute_edges(notes)
+        assert len(result["mutual_pairs"]) == 6

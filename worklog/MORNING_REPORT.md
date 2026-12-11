@@ -75,5 +75,6 @@ python -m synapse serve --data local/my-brain
 
 ## 7. Laatste commit
 
-- Hash: 83083ca
+- Hash: 10bf543
 - Alles gepusht: ja
+- Totaal tests: 899 Python + 813 JS = 1.712
