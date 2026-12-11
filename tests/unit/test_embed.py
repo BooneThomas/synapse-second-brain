@@ -307,3 +307,36 @@ class TestLSA:
         _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
         ratios = svd.explained_variance_ratio_
         assert all(r > 0 for r in ratios)
+
+    def test_vectors_l2_normalized(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        norms = np.linalg.norm(vectors, axis=1)
+        np.testing.assert_allclose(norms, 1.0, atol=1e-5)
+
+    def test_vocab_has_entries(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        assert len(vocab) > 0
+
+    def test_idf_length_matches_vocab(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        assert len(idf) == len(vocab)
+
+    def test_svd_components_shape(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        assert svd.components_.shape == (8, len(vocab))
+
+    def test_vectors_dtype_float(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert vectors.dtype in (np.float32, np.float64)
+
+    def test_search_index_has_components(self) -> None:
+        notes = _make_notes(20)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert "components" in index
+        assert "idf" in index

@@ -431,3 +431,42 @@ class TestLoadStopwordsFixture:
         result = load_stopwords(str(sw_file))
         assert "the" in result
         assert "and" in result
+
+    def test_tokenize_hyphenated_splits(self) -> None:
+        tokens = tokenize("state-of-the-art")
+        assert "state" in tokens
+        assert "art" in tokens
+
+    def test_tokenize_all_lowercase(self) -> None:
+        tokens = tokenize("HELLO WORLD TEST")
+        for t in tokens:
+            assert t == t.lower()
+
+    def test_tokenize_no_empty_strings(self) -> None:
+        tokens = tokenize("  , , ,  hello  , , ")
+        for t in tokens:
+            assert len(t) > 0
+
+    def test_tokenize_ellipsis(self) -> None:
+        tokens = tokenize("wait… what")
+        assert "wait" in tokens
+        assert "what" in tokens
+
+    def test_tokenize_em_dash(self) -> None:
+        tokens = tokenize("neural—network")
+        assert "neural" in tokens
+        assert "network" in tokens
+
+    def test_tokenize_returns_list(self) -> None:
+        assert isinstance(tokenize("hello"), list)
+
+    def test_load_stopwords_returns_set(self, tmp_path: Path) -> None:
+        sw_file = tmp_path / "sw.txt"
+        sw_file.write_text("the\nand\n")
+        result = load_stopwords(str(sw_file))
+        assert isinstance(result, set)
+
+    def test_tokenize_preserves_alphanumeric(self) -> None:
+        tokens = tokenize("h2o co2")
+        assert "h2o" in tokens
+        assert "co2" in tokens

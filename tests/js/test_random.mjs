@@ -416,4 +416,63 @@ describe('mulberry32 distribution', () => {
         for (let i = 0; i < 100; i++) sum += rng();
         assert.ok(sum > 35 && sum < 65, `sum ${sum}`);
     });
+
+    it('no value is exactly 0 or 1 in 10000 samples', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 10000; i++) {
+            const v = rng();
+            assert.notEqual(v, 0);
+            assert.notEqual(v, 1);
+        }
+    });
+
+    it('interleaving two generators is deterministic', () => {
+        const a1 = mulberry32(10);
+        const b1 = mulberry32(20);
+        const a2 = mulberry32(10);
+        const b2 = mulberry32(20);
+        for (let i = 0; i < 50; i++) {
+            assert.equal(a1(), a2());
+            assert.equal(b1(), b2());
+        }
+    });
+
+    it('createRng returns a function', () => {
+        const rng = createRng(42);
+        assert.equal(typeof rng, 'function');
+    });
+
+    it('createRng output matches mulberry32', () => {
+        const a = mulberry32(99);
+        const b = createRng(99);
+        for (let i = 0; i < 20; i++) {
+            assert.equal(a(), b());
+        }
+    });
+
+    it('values distribute across all quartiles', () => {
+        const rng = mulberry32(42);
+        const counts = [0, 0, 0, 0];
+        for (let i = 0; i < 10000; i++) {
+            const v = rng();
+            counts[Math.min(3, Math.floor(v * 4))]++;
+        }
+        for (const c of counts) {
+            assert.ok(c > 2000, `Quartile count too low: ${c}`);
+        }
+    });
+
+    it('max of 1000 values is close to 1', () => {
+        const rng = mulberry32(42);
+        let max = 0;
+        for (let i = 0; i < 1000; i++) max = Math.max(max, rng());
+        assert.ok(max > 0.99, `max ${max}`);
+    });
+
+    it('min of 1000 values is close to 0', () => {
+        const rng = mulberry32(42);
+        let min = 1;
+        for (let i = 0; i < 1000; i++) min = Math.min(min, rng());
+        assert.ok(min < 0.01, `min ${min}`);
+    });
 });

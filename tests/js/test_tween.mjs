@@ -321,4 +321,60 @@ describe('easeInOutCubic', () => {
         const slope = (easeInOutCubic(0.25 + eps) - easeInOutCubic(0.25 - eps)) / (2 * eps);
         assert.ok(Math.abs(slope - 0.75) < 0.01);
     });
+
+    it('value at t=0.1 matches cubic formula', () => {
+        const expected = 4 * 0.1 * 0.1 * 0.1;
+        assert.ok(Math.abs(easeInOutCubic(0.1) - expected) < 1e-10);
+    });
+
+    it('value at t=0.9 matches formula', () => {
+        const expected = 1 - Math.pow(-2 * 0.9 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.9) - expected) < 1e-10);
+    });
+
+    it('value at t=0.4 matches cubic formula', () => {
+        const expected = 4 * 0.4 * 0.4 * 0.4;
+        assert.ok(Math.abs(easeInOutCubic(0.4) - expected) < 1e-10);
+    });
+
+    it('value at t=0.6 matches formula', () => {
+        const expected = 1 - Math.pow(-2 * 0.6 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.6) - expected) < 1e-10);
+    });
+
+    it('difference from linear is positive at t=0.75', () => {
+        assert.ok(easeInOutCubic(0.75) > 0.75);
+    });
+
+    it('difference from linear is negative at t=0.25', () => {
+        assert.ok(easeInOutCubic(0.25) < 0.25);
+    });
+
+    it('sum of f(t) and f(1-t) equals 1 for many values', () => {
+        for (let i = 0; i <= 100; i++) {
+            const t = i / 100;
+            const sum = easeInOutCubic(t) + easeInOutCubic(1 - t);
+            assert.ok(Math.abs(sum - 1) < 1e-10, `t=${t}, sum=${sum}`);
+        }
+    });
+
+    it('second derivative changes sign at midpoint', () => {
+        const eps = 0.001;
+        const d2Left = easeInOutCubic(0.5 - eps) - 2 * easeInOutCubic(0.5) + easeInOutCubic(0.5 + eps);
+        assert.ok(Math.abs(d2Left) < 0.01);
+    });
+
+    it('returns number type', () => {
+        assert.equal(typeof easeInOutCubic(0.5), 'number');
+    });
+
+    it('monotonically increasing at fine resolution', () => {
+        let prev = easeInOutCubic(0);
+        for (let i = 1; i <= 10000; i++) {
+            const t = i / 10000;
+            const val = easeInOutCubic(t);
+            assert.ok(val >= prev - 1e-10, `Non-monotonic at t=${t}`);
+            prev = val;
+        }
+    });
 });

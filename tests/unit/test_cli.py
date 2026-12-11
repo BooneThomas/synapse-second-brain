@@ -229,3 +229,12 @@ def test_serve_help_exit_zero() -> None:
         text=True,
     )
     assert result.returncode == 0
+
+
+def test_unknown_subcommand() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "nonexistent"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
