@@ -929,4 +929,97 @@ describe('search formula components', () => {
         const boost = 0.05 * overlap / querySize;
         assert.ok(Math.abs(boost - 0.05) < 1e-10);
     });
+
+    it('cosine similarity is symmetric', () => {
+        const a = [1, 3, 5];
+        const b = [2, 4, 6];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const na = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const nb = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const cosAB = dot / (na * nb);
+        const dot2 = b.reduce((s, v, i) => s + v * a[i], 0);
+        const cosBA = dot2 / (nb * na);
+        assert.ok(Math.abs(cosAB - cosBA) < 1e-10);
+    });
+
+    it('cosine similarity is bounded [-1, 1]', () => {
+        const vectors = [
+            [1, 0, 0], [0, 1, 0], [-1, 0, 0],
+            [1, 1, 1], [-1, -1, 0],
+        ];
+        for (const a of vectors) {
+            for (const b of vectors) {
+                const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+                const na = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+                const nb = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+                if (na > 0 && nb > 0) {
+                    const cos = dot / (na * nb);
+                    assert.ok(cos >= -1 - 1e-10 && cos <= 1 + 1e-10);
+                }
+            }
+        }
+    });
+
+    it('L2 normalized vector has unit length', () => {
+        const v = [3, 4, 5];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        const normed = v.map(x => x / norm);
+        const length = Math.sqrt(normed.reduce((s, x) => s + x * x, 0));
+        assert.ok(Math.abs(length - 1) < 1e-10);
+    });
+
+    it('dot product of unit vectors equals cosine similarity', () => {
+        const a = [3, 4];
+        const b = [1, 2];
+        const na = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const nb = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const unitA = a.map(v => v / na);
+        const unitB = b.map(v => v / nb);
+        const dotUnit = unitA.reduce((s, v, i) => s + v * unitB[i], 0);
+        const dotOrig = a.reduce((s, v, i) => s + v * b[i], 0);
+        const cos = dotOrig / (na * nb);
+        assert.ok(Math.abs(dotUnit - cos) < 1e-10);
+    });
+
+    it('IDF of term in all documents is low', () => {
+        const N = 100;
+        const df = 100;
+        const idf = Math.log(1 + N / df);
+        assert.ok(idf < 1);
+    });
+
+    it('IDF of term in one document is high', () => {
+        const N = 100;
+        const df = 1;
+        const idf = Math.log(1 + N / df);
+        assert.ok(idf > 3);
+    });
+
+    it('top-k with k larger than array returns all', () => {
+        const scores = [5, 2, 8];
+        const topK = scores
+            .map((s, i) => ({ score: s, idx: i }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 10);
+        assert.equal(topK.length, 3);
+    });
+
+    it('score of zero-overlap query is zero title boost', () => {
+        const queryTokens = new Set(['quantum', 'entanglement']);
+        const title = 'machine learning basics';
+        const overlap = [...queryTokens].filter(t => title.toLowerCase().includes(t)).length;
+        const boost = 0.05 * overlap / queryTokens.size;
+        assert.equal(boost, 0);
+    });
+
+    it('accented tokenization removes diacritics', () => {
+        const a = tokenize('café résumé', new Set());
+        assert.ok(a.includes('cafe'));
+        assert.ok(a.includes('resume'));
+    });
+
+    it('mixed-language query handles gracefully', () => {
+        const tokens = tokenize('algorithm algorithme algoritme', new Set());
+        assert.equal(tokens.length, 3);
+    });
 });
