@@ -337,6 +337,19 @@ describe('bfsPath stress', () => {
         }
     });
 
+    it('leaf node has degree 1', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.equal(adj['4'].size, 1);
+    });
+
+    it('hub node has highest degree', () => {
+        const adj = buildAdjacency(GRAPH);
+        const degrees = Object.entries(adj).map(([id, s]) => ({ id, deg: s.size }));
+        const max = degrees.reduce((a, b) => a.deg > b.deg ? a : b);
+        assert.equal(max.id, '1');
+        assert.equal(max.deg, 3);
+    });
+
     it('diameter of test graph is at most 4 edges', () => {
         const adj = buildAdjacency(GRAPH);
         let maxEdges = 0;

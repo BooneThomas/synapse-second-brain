@@ -234,6 +234,22 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(q) <= 1);
     });
 
+    it('total quantization levels is 256', () => {
+        const levels = new Set();
+        for (let q = -128; q <= 127; q++) levels.add(q);
+        assert.equal(levels.size, 256);
+    });
+
+    it('dequantized values span the full range', () => {
+        const mn = -5, mx = 5;
+        const range = mx - mn;
+        const scale = range / 255;
+        const minDeq = (-128 + 128) * scale + mn;
+        const maxDeq = (127 + 128) * scale + mn;
+        assert.ok(Math.abs(minDeq - mn) < 1e-6);
+        assert.ok(Math.abs(maxDeq - mx) < 1e-6);
+    });
+
     it('quantization step size equals range/255', () => {
         const mn = 0, mx = 10;
         const range = mx - mn;
