@@ -157,3 +157,40 @@ class TestBlankCanvas:
         img = Image.fromarray(arr)
         result = is_blank_canvas(img)
         assert isinstance(result, bool)
+
+    def test_uniform_mid_grey_is_blank(self) -> None:
+        arr = np.full((100, 100, 3), 128, dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_dark_with_scattered_dots_blank(self) -> None:
+        arr = np.zeros((200, 200, 3), dtype=np.uint8)
+        arr[10, 10] = [80, 80, 80]
+        arr[50, 50] = [60, 60, 60]
+        arr[90, 90] = [70, 70, 70]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_vertical_stripe_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[:, 40:60] = 255
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_horizontal_stripe_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[40:60, :] = 255
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_returns_bool_type(self) -> None:
+        arr = np.zeros((50, 50, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        result = is_blank_canvas(img)
+        assert isinstance(result, bool)
+
+    def test_square_patch_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[20:80, 20:80] = [0, 150, 255]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False

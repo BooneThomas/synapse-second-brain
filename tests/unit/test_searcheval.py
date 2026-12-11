@@ -389,3 +389,63 @@ def test_tfidf_baseline_two_notes_sorted() -> None:
     results = tfidf_baseline_search("gradient learning", notes, vocab, idf, tfidf_matrix, set())
     scores = [r["score"] for r in results]
     assert scores == sorted(scores, reverse=True)
+
+
+def test_reference_search_scores_are_floats() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    for r in results:
+        assert isinstance(r["score"], float)
+
+
+def test_tfidf_baseline_scores_are_floats() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    for r in results:
+        assert isinstance(r["score"], float)
+
+
+def test_reference_search_case_insensitive() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    r_lower = reference_search("machine", notes, vocab, idf, components, node_vectors, set())
+    r_upper = reference_search("MACHINE", notes, vocab, idf, components, node_vectors, set())
+    assert [r["index"] for r in r_lower] == [r["index"] for r in r_upper]
+
+
+def test_reference_search_punctuation_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("!!!???", notes, vocab, idf, components, node_vectors, set())
+    assert results == []
+
+
+def test_tfidf_baseline_repeated_term() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural neural neural", notes, vocab, idf, tfidf_matrix, set())
+    assert len(results) > 0
+
+
+def test_reference_search_top_k_1() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning", notes, vocab, idf, components, node_vectors, set(), top_k=1
+    )
+    assert len(results) <= 1
+
+
+def test_reference_search_mixed_known_unknown() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning xyznonexistent999", notes, vocab, idf, components, node_vectors, set()
+    )
+    assert len(results) > 0

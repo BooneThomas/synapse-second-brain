@@ -334,4 +334,40 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('roll'));
         assert.ok(tokens.includes('music'));
     });
+
+    it('handles exclamation marks', () => {
+        const tokens = tokenize('great! amazing! wonderful!', STOPS);
+        assert.ok(tokens.includes('great'));
+        assert.ok(tokens.includes('amazing'));
+    });
+
+    it('handles question marks', () => {
+        const tokens = tokenize('what? why? how?', STOPS);
+        assert.ok(tokens.includes('what'));
+        assert.ok(tokens.includes('why'));
+        assert.ok(tokens.includes('how'));
+    });
+
+    it('handles mixed unicode scripts', () => {
+        const tokens = tokenize('hello мир world', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('handles extremely long word', () => {
+        const longWord = 'a'.repeat(500);
+        const tokens = tokenize(longWord, STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles repeated spaces between words', () => {
+        const tokens = tokenize('alpha     beta     gamma', STOPS);
+        assert.deepEqual(tokens, ['alpha', 'beta', 'gamma']);
+    });
+
+    it('handles carriage return', () => {
+        const tokens = tokenize('alpha\r\nbeta\r\n', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+    });
 });

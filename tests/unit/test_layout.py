@@ -94,3 +94,57 @@ def test_layout_trustworthiness_positive(tmp_path: Path) -> None:
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
     _, quality = compute_layout(vectors, results_dir=tmp_path)
     assert quality["trustworthiness_10"] > 0
+
+
+def test_layout_different_seeds_differ(tmp_path: Path) -> None:
+    rng1 = np.random.RandomState(42)
+    v1 = rng1.randn(30, 8).astype(np.float32)
+    v1 /= np.linalg.norm(v1, axis=1, keepdims=True)
+    rng2 = np.random.RandomState(99)
+    v2 = rng2.randn(30, 8).astype(np.float32)
+    v2 /= np.linalg.norm(v2, axis=1, keepdims=True)
+    pos1, _ = compute_layout(v1, results_dir=tmp_path)
+    pos2, _ = compute_layout(v2, results_dir=tmp_path)
+    assert not np.allclose(pos1, pos2)
+
+
+def test_layout_no_nan(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    assert not np.isnan(positions).any()
+
+
+def test_layout_no_inf(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    assert not np.isinf(positions).any()
+
+
+def test_layout_quality_n_nodes_matches(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(40, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert quality["n_nodes"] == 40
+
+
+def test_layout_positions_not_all_zero(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    assert np.any(positions != 0)
+
+
+def test_layout_spread_across_axes(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(50, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    for axis in range(3):
+        spread = positions[:, axis].max() - positions[:, axis].min()
+        assert spread > 1.0

@@ -180,3 +180,52 @@ def test_ingest_help_mentions_config() -> None:
     )
     assert result.returncode == 0
     assert "config" in result.stdout.lower()
+
+
+def test_build_help_mentions_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "config" in result.stdout.lower()
+
+
+def test_eval_help_mentions_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "eval", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "config" in result.stdout.lower()
+
+
+def test_check_visual_help_mentions_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "check-visual", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "config" in result.stdout.lower() or "check" in result.stdout.lower()
+
+
+def test_build_missing_config_stderr() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert len(result.stderr) > 0 or len(result.stdout) > 0
+
+
+def test_serve_help_exit_zero() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "serve", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0

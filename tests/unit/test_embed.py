@@ -235,3 +235,41 @@ class TestLSA:
         tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
         index = build_search_index(svd, idf, vocab, vectors)
         assert index["components"].shape[0] == 8
+
+    def test_cosine_similarity_self_is_one(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        for i in range(len(vectors)):
+            sim = float(vectors[i] @ vectors[i])
+            assert abs(sim - 1.0) < 1e-4
+
+    def test_vocab_sorted_or_consistent(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab1, _ = fit_lsa(notes, set(), n_components=8)
+        _, _, _, vocab2, _ = fit_lsa(notes, set(), n_components=8)
+        assert vocab1 == vocab2
+
+    def test_idf_rare_term_higher(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        if "data" in vocab and "qubits" in vocab:
+            idx_data = vocab.index("data")
+            idx_qubits = vocab.index("qubits")
+            assert idf[idx_qubits] > idf[idx_data]
+
+    def test_make_document_no_none_parts(self) -> None:
+        note = Note(id="x", title="T", description="D", text="B", url="")
+        doc = _make_document(note)
+        assert "None" not in doc
+
+    def test_ten_notes_produces_vectors(self) -> None:
+        notes = _make_notes(10)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert vectors.shape[0] == 10
+        assert vectors.shape[1] <= 8
+
+    def test_search_index_idf_matches_vocab_length(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert index["idf"].shape[0] == len(vocab)

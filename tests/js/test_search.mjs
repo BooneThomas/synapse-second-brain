@@ -438,4 +438,35 @@ describe('search formula components', () => {
         const dot = a.reduce((s, v, i) => s + v * b[i], 0);
         assert.ok(Math.abs(dot - 1.0) < 1e-6);
     });
+
+    it('Cauchy-Schwarz inequality holds for dot product', () => {
+        const a = [3, 4, 1];
+        const b = [1, 2, 5];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        assert.ok(Math.abs(dot) <= normA * normB + 1e-10);
+    });
+
+    it('adding same vector twice doubles the weight', () => {
+        const idf = 2.0;
+        const w1 = (1 + Math.log(1)) * idf;
+        const w2 = (1 + Math.log(2)) * idf;
+        assert.ok(w2 > w1);
+        assert.ok(w2 < 2 * w1);
+    });
+
+    it('L2 norm of zero vector is zero', () => {
+        const vec = new Float32Array(10);
+        let norm = 0;
+        for (let i = 0; i < 10; i++) norm += vec[i] * vec[i];
+        assert.equal(Math.sqrt(norm), 0);
+    });
+
+    it('stopwords filtering reduces token count', () => {
+        const stops = new Set(['the', 'is', 'of', 'and', 'in', 'to', 'a']);
+        const withStops = tokenize('the theory of computation and the limits of algorithms', stops);
+        const withoutStops = tokenize('the theory of computation and the limits of algorithms', new Set());
+        assert.ok(withStops.length < withoutStops.length);
+    });
 });

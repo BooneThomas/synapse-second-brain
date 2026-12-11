@@ -282,4 +282,23 @@ describe('mulberry32 distribution', () => {
         const mean = sum / n;
         assert.ok(Math.abs(mean - 0.5) < 0.02, `mean ${mean}`);
     });
+
+    it('min and max span most of [0,1)', () => {
+        const rng = mulberry32(42);
+        let min = 1, max = 0;
+        for (let i = 0; i < 10000; i++) {
+            const v = rng();
+            if (v < min) min = v;
+            if (v > max) max = v;
+        }
+        assert.ok(min < 0.001);
+        assert.ok(max > 0.999);
+    });
+
+    it('seed produces reproducible sequence of 5', () => {
+        const a = mulberry32(99);
+        const seq = [a(), a(), a(), a(), a()];
+        const b = mulberry32(99);
+        for (let i = 0; i < 5; i++) assert.equal(b(), seq[i]);
+    });
 });
