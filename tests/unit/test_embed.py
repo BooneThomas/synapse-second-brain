@@ -535,3 +535,54 @@ class TestLSA:
         _, _, v4, _, _ = fit_lsa(notes, set(), n_components=4)
         _, _, v6, _, _ = fit_lsa(notes, set(), n_components=6)
         assert v4.shape[1] != v6.shape[1]
+
+    def test_vocab_all_ascii(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        for w in vocab:
+            assert all(ord(c) < 128 for c in w)
+
+    def test_idf_no_inf(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, _, idf = fit_lsa(notes, set(), n_components=8)
+        assert not np.isinf(idf).any()
+
+    def test_make_document_returns_nonempty(self) -> None:
+        note = Note(id="x", title="T", description="D", text="B", url="")
+        doc = _make_document(note)
+        assert len(doc.strip()) > 0
+
+    def test_search_index_node_vectors_finite(self) -> None:
+        notes = _make_notes(20)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert np.all(np.isfinite(index["node_vectors"]))
+
+    def test_search_index_idf_positive(self) -> None:
+        notes = _make_notes(20)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert np.all(index["idf"] > 0)
+
+    def test_svd_explained_variance_all_bounded(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        ratios = svd.explained_variance_ratio_
+        for r in ratios:
+            assert 0 <= r <= 1
+
+    def test_vocab_sorted(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        assert vocab == sorted(vocab)
+
+    def test_fifteen_notes_produces_vectors(self) -> None:
+        notes = _make_notes(15)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert vectors.shape[0] == 15
+
+    def test_vectors_mean_near_zero(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        mean = np.mean(vectors)
+        assert abs(mean) < 0.5

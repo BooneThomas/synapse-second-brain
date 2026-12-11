@@ -905,3 +905,57 @@ class TestEdges:
         ]
         result = compute_edges(notes)
         assert len(result["all_pairs"]) == 0
+
+    def test_five_node_path_has_4_edges(self) -> None:
+        notes = [
+            Note(
+                id=f"n{i}", title=f"N{i}", description="", text="t", url="u",
+                links=[f"n{i + 1}"] if i < 4 else [], source="test",
+            )
+            for i in range(5)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 4
+
+    def test_bidirectional_pair_is_mutual(self) -> None:
+        notes = [
+            Note(id="x", title="X", description="", text="t", url="u", links=["y"], source="test"),
+            Note(id="y", title="Y", description="", text="t", url="u", links=["x"], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["mutual_pairs"]) == 1
+        assert len(result["all_pairs"]) == 1
+
+    def test_triangle_has_3_edges(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=["b"], source="test"),
+            Note(id="b", title="B", description="", text="t", url="u", links=["c"], source="test"),
+            Note(id="c", title="C", description="", text="t", url="u", links=["a"], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 3
+
+    def test_display_pairs_is_list(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert isinstance(result["display_pairs"], list)
+
+    def test_all_pairs_is_list(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert isinstance(result["all_pairs"], list)
+
+    def test_mutual_pairs_is_list(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert isinstance(result["mutual_pairs"], list)
+
+    def test_degrees_is_list(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert isinstance(result["degrees"], list)
+
+    def test_adjacency_is_list(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert isinstance(result["adjacency"], list)
