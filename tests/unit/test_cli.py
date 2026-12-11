@@ -27,3 +27,32 @@ def test_version() -> None:
     )
     assert result.returncode == 0
     assert "0.1.0" in result.stdout
+
+
+def test_ingest_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "ingest", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "--config" in result.stdout
+
+
+def test_build_missing_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_no_command_shows_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "ingest" in result.stdout
