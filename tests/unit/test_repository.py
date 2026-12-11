@@ -553,3 +553,28 @@ class TestRepositoryIngest:
         source = _make_source(str(tmp_path))
         notes = ingest_repository(source, FakeConfig())
         assert not any("site" in n.title.lower() for n in notes)
+
+    def test_node_modules_ignored(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot documentation.\n")
+        nm = tmp_path / "node_modules" / "pkg"
+        nm.mkdir(parents=True)
+        (nm / "README.md").write_text("# NPM Package\n\nSome npm package documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("NPM" in n.title for n in notes)
+
+    def test_multiple_python_modules(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "alpha.py").write_text(
+            '"""Alpha module handles data ingestion and parsing.\n\nMore details here."""\n'
+        )
+        (pkg / "beta.py").write_text(
+            '"""Beta module handles output formatting and display.\n\nMore details here."""\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        titles = [n.title.lower() for n in notes]
+        assert any("alpha" in t for t in titles)
+        assert any("beta" in t for t in titles)
