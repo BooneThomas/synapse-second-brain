@@ -503,3 +503,36 @@ def test_reference_search_single_token_query() -> None:
     vocab, idf, components, node_vectors = _make_vectors()
     results = reference_search("gradient", notes, vocab, idf, components, node_vectors, set())
     assert len(results) > 0
+
+
+def test_reference_search_stopwords_only() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    stops = {"the", "is", "of", "and"}
+    results = reference_search("the is of and", notes, vocab, idf, components, node_vectors, stops)
+    assert isinstance(results, list)
+
+
+def test_tfidf_baseline_returns_list() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    assert isinstance(results, list)
+
+
+def test_reference_search_scores_sorted_descending() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_reference_search_result_has_title() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    for r in results:
+        assert "title" in r

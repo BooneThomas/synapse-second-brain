@@ -199,3 +199,23 @@ class TestExclusionRules:
     def test_spaces_only_not_excluded(self) -> None:
         excluded, _ = _is_excluded("   ", {})
         assert not excluded
+
+    def test_category_colon_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Category:Science", {})
+        assert not excluded
+
+    def test_list_of_case_exact_match(self) -> None:
+        excluded, _ = _is_excluded("list of algorithms", {})
+        assert not excluded
+
+    def test_outline_of_prefix(self) -> None:
+        excluded, _ = _is_excluded("Outline of physics", {})
+        assert excluded
+
+    def test_normal_title_with_number(self) -> None:
+        excluded, _ = _is_excluded("Apollo 11", {})
+        assert not excluded
+
+    def test_title_with_special_chars(self) -> None:
+        excluded, _ = _is_excluded("C++ (programming language)", {})
+        assert not excluded

@@ -238,3 +238,90 @@ def test_unknown_subcommand() -> None:
         text=True,
     )
     assert result.returncode != 0
+
+
+def test_help_contains_description() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert len(result.stdout) > 50
+
+
+def test_version_format() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--version"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "." in result.stdout
+
+
+def test_ingest_bad_config_path() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "ingest", "--config", "/nonexistent.yaml"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_build_bad_config_path() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build", "--config", "/nonexistent.yaml"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_eval_bad_config_path() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "eval", "--config", "/nonexistent.yaml"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_help_lists_all_commands() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    for cmd in ["ingest", "build", "eval", "serve", "check-visual"]:
+        assert cmd in result.stdout, f"{cmd} not in help output"
+
+
+def test_serve_help_contains_host() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "serve", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    output = result.stdout.lower()
+    assert "host" in output or "port" in output
+
+
+def test_check_visual_help_exit_zero() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "check-visual", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_help_no_stderr() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert len(result.stderr) == 0

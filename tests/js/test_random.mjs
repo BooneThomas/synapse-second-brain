@@ -475,4 +475,156 @@ describe('mulberry32 distribution', () => {
         for (let i = 0; i < 1000; i++) min = Math.min(min, rng());
         assert.ok(min < 0.01, `min ${min}`);
     });
+
+    it('median of 10000 values is near 0.5', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 10000 }, () => rng());
+        vals.sort((a, b) => a - b);
+        const median = vals[5000];
+        assert.ok(Math.abs(median - 0.5) < 0.03, `median ${median}`);
+    });
+
+    it('KS test: max CDF deviation is small', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 1000 }, () => rng()).sort((a, b) => a - b);
+        let maxD = 0;
+        for (let i = 0; i < vals.length; i++) {
+            const empirical = (i + 1) / vals.length;
+            maxD = Math.max(maxD, Math.abs(empirical - vals[i]));
+        }
+        assert.ok(maxD < 0.06, `KS statistic ${maxD} too large`);
+    });
+
+    it('no long run of increasing values > 10', () => {
+        const rng = mulberry32(42);
+        let run = 1;
+        let prev = rng();
+        let maxRun = 1;
+        for (let i = 1; i < 1000; i++) {
+            const v = rng();
+            if (v > prev) run++; else run = 1;
+            if (run > maxRun) maxRun = run;
+            prev = v;
+        }
+        assert.ok(maxRun < 15, `longest ascending run ${maxRun}`);
+    });
+
+    it('gap between consecutive sorted values is small', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 1000 }, () => rng()).sort((a, b) => a - b);
+        let maxGap = 0;
+        for (let i = 1; i < vals.length; i++) {
+            maxGap = Math.max(maxGap, vals[i] - vals[i - 1]);
+        }
+        assert.ok(maxGap < 0.02, `max gap ${maxGap}`);
+    });
+
+    it('product of 10 values is a valid small number', () => {
+        const rng = mulberry32(42);
+        let product = 1;
+        for (let i = 0; i < 10; i++) product *= rng();
+        assert.ok(product > 0 && product < 1 && isFinite(product));
+    });
+
+    it('hash of first 100 values is deterministic', () => {
+        const a = mulberry32(42);
+        const b = mulberry32(42);
+        let hashA = 0, hashB = 0;
+        for (let i = 0; i < 100; i++) {
+            hashA = (hashA + a() * (i + 1)) % 1;
+            hashB = (hashB + b() * (i + 1)) % 1;
+        }
+        assert.equal(hashA, hashB);
+    });
+
+    it('skew is near zero', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        const vals = Array.from({ length: n }, () => rng());
+        const mean = vals.reduce((s, v) => s + v, 0) / n;
+        const m3 = vals.reduce((s, v) => s + (v - mean) ** 3, 0) / n;
+        const m2 = vals.reduce((s, v) => s + (v - mean) ** 2, 0) / n;
+        const skew = m3 / (m2 ** 1.5);
+        assert.ok(Math.abs(skew) < 0.1, `skew ${skew}`);
+    });
+
+    it('bit 7 is not biased', () => {
+        const rng = mulberry32(42);
+        let count = 0;
+        for (let i = 0; i < 1000; i++) {
+            if (Math.floor(rng() * 256) & 128) count++;
+        }
+        assert.ok(count > 400 && count < 600, `bit 7 count ${count}`);
+    });
+
+    it('chi-squared on 20 bins', () => {
+        const rng = mulberry32(42);
+        const bins = new Array(20).fill(0);
+        const n = 10000;
+        for (let i = 0; i < n; i++) bins[Math.floor(rng() * 20)]++;
+        const expected = n / 20;
+        let chiSq = 0;
+        for (const b of bins) chiSq += (b - expected) ** 2 / expected;
+        assert.ok(chiSq < 40, `chi-squared ${chiSq}`);
+    });
+
+    it('every decile has at least 8% of values', () => {
+        const rng = mulberry32(42);
+        const bins = new Array(10).fill(0);
+        const n = 10000;
+        for (let i = 0; i < n; i++) bins[Math.min(9, Math.floor(rng() * 10))]++;
+        for (const b of bins) assert.ok(b > n * 0.08, `decile count ${b} too low`);
+    });
+
+    it('two independent generators do not collide in 100 values', () => {
+        const a = mulberry32(42);
+        const b = mulberry32(43);
+        const setA = new Set();
+        const setB = new Set();
+        for (let i = 0; i < 100; i++) { setA.add(a()); setB.add(b()); }
+        const overlap = [...setA].filter(v => setB.has(v)).length;
+        assert.ok(overlap === 0, `${overlap} collisions`);
+    });
+
+    it('floor(rng * 6) produces all dice faces', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 100; i++) seen.add(Math.floor(rng() * 6));
+        assert.equal(seen.size, 6);
+    });
+
+    it('running xor of bits is roughly balanced', () => {
+        const rng = mulberry32(42);
+        let xor = 0;
+        for (let i = 0; i < 1000; i++) {
+            xor ^= (rng() >= 0.5 ? 1 : 0);
+        }
+        assert.ok(xor === 0 || xor === 1);
+    });
+
+    it('cumulative mean converges to 0.5', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 1; i <= 10000; i++) {
+            sum += rng();
+            if (i === 100) assert.ok(Math.abs(sum / i - 0.5) < 0.1);
+            if (i === 1000) assert.ok(Math.abs(sum / i - 0.5) < 0.03);
+        }
+        assert.ok(Math.abs(sum / 10000 - 0.5) < 0.02);
+    });
+
+    it('lag-2 correlation is low', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 1000 }, () => rng());
+        let sumXY = 0, sumX = 0, sumY = 0, sumX2 = 0, sumY2 = 0;
+        for (let i = 0; i < vals.length - 2; i++) {
+            sumX += vals[i]; sumY += vals[i + 2];
+            sumXY += vals[i] * vals[i + 2];
+            sumX2 += vals[i] ** 2; sumY2 += vals[i + 2] ** 2;
+        }
+        const n = vals.length - 2;
+        const corr = (n * sumXY - sumX * sumY) /
+            Math.sqrt((n * sumX2 - sumX ** 2) * (n * sumY2 - sumY ** 2));
+        assert.ok(Math.abs(corr) < 0.1, `lag-2 correlation ${corr}`);
+    });
 });

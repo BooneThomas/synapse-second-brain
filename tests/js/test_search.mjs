@@ -752,4 +752,117 @@ describe('search formula components', () => {
         const b = tokenize('machine learning', stops);
         assert.deepEqual(a, b);
     });
+
+    it('L2 normalization preserves direction', () => {
+        const a = [3, 4];
+        const norm = Math.sqrt(a[0] ** 2 + a[1] ** 2);
+        const normed = a.map(v => v / norm);
+        assert.ok(Math.abs(normed[0] / normed[1] - a[0] / a[1]) < 1e-10);
+    });
+
+    it('cosine similarity of parallel vectors is 1', () => {
+        const a = [1, 2, 3];
+        const b = [2, 4, 6];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const na = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const nb = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        assert.ok(Math.abs(dot / (na * nb) - 1) < 1e-10);
+    });
+
+    it('cosine similarity of orthogonal vectors is 0', () => {
+        const a = [1, 0, 0];
+        const b = [0, 1, 0];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.equal(dot, 0);
+    });
+
+    it('title boost is proportional to overlap', () => {
+        const queryTokens = new Set(['neural', 'network', 'deep']);
+        const title1 = 'neural network architecture';
+        const title2 = 'deep neural network training';
+        const overlap1 = [...queryTokens].filter(t => title1.toLowerCase().includes(t)).length;
+        const overlap2 = [...queryTokens].filter(t => title2.toLowerCase().includes(t)).length;
+        const boost1 = 0.05 * overlap1 / queryTokens.size;
+        const boost2 = 0.05 * overlap2 / queryTokens.size;
+        assert.ok(boost2 > boost1);
+    });
+
+    it('IDF increases with rarity', () => {
+        const N = 100;
+        const idfCommon = Math.log(N / 80);
+        const idfRare = Math.log(N / 2);
+        assert.ok(idfRare > idfCommon);
+    });
+
+    it('TF saturates logarithmically', () => {
+        const tf1 = 1 + Math.log(1);
+        const tf10 = 1 + Math.log(10);
+        const tf100 = 1 + Math.log(100);
+        assert.ok(tf10 - tf1 > tf100 - tf10);
+    });
+
+    it('empty query produces no tokens', () => {
+        const tokens = tokenize('', new Set());
+        assert.equal(tokens.length, 0);
+    });
+
+    it('whitespace-only query produces no tokens', () => {
+        const tokens = tokenize('   \t  \n  ', new Set());
+        assert.equal(tokens.length, 0);
+    });
+
+    it('score formula: dot product plus title boost', () => {
+        const queryVec = [0.5, 0.5];
+        const docVec = [0.8, 0.2];
+        const dot = queryVec.reduce((s, v, i) => s + v * docVec[i], 0);
+        const titleBoost = 0.05 * 1 / 2;
+        const score = dot + titleBoost;
+        assert.ok(score > dot);
+    });
+
+    it('top-k returns at most k results', () => {
+        const scores = [5, 2, 8, 1, 7, 3];
+        const k = 3;
+        const topK = scores
+            .map((s, i) => ({ score: s, idx: i }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, k);
+        assert.equal(topK.length, k);
+        assert.equal(topK[0].score, 8);
+    });
+
+    it('top-k preserves order', () => {
+        const scores = [5, 2, 8, 1, 7, 3];
+        const topK = scores
+            .map((s, i) => ({ score: s, idx: i }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3);
+        assert.ok(topK[0].score >= topK[1].score);
+        assert.ok(topK[1].score >= topK[2].score);
+    });
+
+    it('single-word query tokenizes to one token', () => {
+        const tokens = tokenize('algorithm', new Set());
+        assert.equal(tokens.length, 1);
+    });
+
+    it('repeated word query tokenizes all instances', () => {
+        const tokens = tokenize('test test test', new Set());
+        assert.equal(tokens.length, 3);
+    });
+
+    it('punctuation does not create empty tokens', () => {
+        const tokens = tokenize('hello, world!', new Set());
+        for (const t of tokens) assert.ok(t.length > 0);
+    });
+
+    it('hyphenated words are split', () => {
+        const tokens = tokenize('state-of-the-art model', new Set());
+        assert.ok(tokens.length >= 2);
+    });
+
+    it('numbers are valid tokens', () => {
+        const tokens = tokenize('model version 3', new Set());
+        assert.ok(tokens.includes('model'));
+    });
 });

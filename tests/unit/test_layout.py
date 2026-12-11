@@ -148,3 +148,113 @@ def test_layout_spread_across_axes(tmp_path: Path) -> None:
     for axis in range(3):
         spread = positions[:, axis].max() - positions[:, axis].min()
         assert spread > 1.0
+
+
+def test_layout_small_input(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(5, 4).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert positions.shape == (5, 3)
+    assert quality["n_nodes"] == 5
+
+
+def test_layout_quality_json_valid(tmp_path: Path) -> None:
+    import json
+
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    compute_layout(vectors, results_dir=tmp_path)
+    with open(tmp_path / "layout_quality.json") as f:
+        data = json.load(f)
+    assert isinstance(data, dict)
+    assert "method" in data
+    assert "trustworthiness_10" in data
+
+
+def test_layout_method_valid(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert quality["method"] in ("umap", "tsne")
+
+
+def test_layout_positions_dtype(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    assert positions.dtype == np.float64
+
+
+def test_layout_custom_n_neighbors(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(40, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, quality = compute_layout(vectors, n_neighbors=5, results_dir=tmp_path)
+    assert positions.shape == (40, 3)
+    assert quality["n_nodes"] == 40
+
+
+def test_layout_custom_min_dist(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, min_dist=0.5, results_dir=tmp_path)
+    assert positions.shape == (30, 3)
+
+
+def test_layout_centroid_near_zero(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(60, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    centroid = positions.mean(axis=0)
+    for c in centroid:
+        assert abs(c) < 2.0
+
+
+def test_layout_trustworthiness_between_0_and_1(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(50, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert 0.0 <= quality["trustworthiness_10"] <= 1.0
+
+
+def test_layout_random_baseline_between_0_and_1(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(50, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert 0.0 <= quality["random_baseline"] <= 1.0
+
+
+def test_layout_positions_rounded(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    for row in positions:
+        for v in row:
+            assert round(v, 2) == v
+
+
+def test_layout_max_radius_bounded(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(50, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    radii = np.linalg.norm(positions, axis=1)
+    assert radii.max() < 300.0
+
+
+def test_layout_min_radius_non_negative(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    radii = np.linalg.norm(positions, axis=1)
+    assert all(r >= 0 for r in radii)

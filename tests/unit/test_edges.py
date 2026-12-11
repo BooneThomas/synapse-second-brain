@@ -415,3 +415,75 @@ class TestEdges:
         result = compute_edges(notes)
         assert len(result["all_pairs"]) == 0
         assert all(d == 0 for d in result["degrees"])
+
+    def test_duplicate_links_handled(self) -> None:
+        notes = [
+            Note(
+                id="a", title="A", description="", text="t", url="u",
+                links=["b", "b", "b"], source="test",
+            ),
+            Note(id="b", title="B", description="", text="t", url="u", links=[], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 1
+        assert result["degrees"][0] == 1
+
+    def test_mutual_pairs_subset_of_all(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        all_set = set(result["all_pairs"])
+        for pair in result["mutual_pairs"]:
+            assert tuple(pair) in all_set
+
+    def test_degree_sum_equals_twice_edges(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert sum(result["degrees"]) == 2 * len(result["all_pairs"])
+
+    def test_ring_topology(self) -> None:
+        n = 8
+        ids = [f"n{i}" for i in range(n)]
+        notes = [
+            Note(
+                id=ids[i], title=f"N{i}", description="", text="t", url="u",
+                links=[ids[(i + 1) % n], ids[(i - 1) % n]], source="test",
+            )
+            for i in range(n)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == n
+        assert all(d == 2 for d in result["degrees"])
+
+    def test_display_pairs_not_empty_when_edges_exist(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert len(result["display_pairs"]) > 0
+
+    def test_adjacency_contains_integers(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for adj_list in result["adjacency"]:
+            for idx in adj_list:
+                assert isinstance(idx, int)
+
+    def test_degrees_all_non_negative(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for d in result["degrees"]:
+            assert d >= 0
+
+    def test_all_pairs_indices_in_range(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        n = len(notes)
+        for a, b in result["all_pairs"]:
+            assert 0 <= a < n
+            assert 0 <= b < n
+
+    def test_vectors_dont_change_pair_count(self) -> None:
+        notes = _make_linked_notes()
+        rng = np.random.default_rng(42)
+        vectors = rng.random((len(notes), 10)).astype(np.float32)
+        result_no_vec = compute_edges(notes)
+        result_vec = compute_edges(notes, node_vectors=vectors)
+        assert len(result_no_vec["all_pairs"]) == len(result_vec["all_pairs"])

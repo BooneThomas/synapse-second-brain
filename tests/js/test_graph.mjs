@@ -704,4 +704,150 @@ describe('bfsPath stress', () => {
         const path = bfsPath(adj, '0', '9', 3);
         assert.equal(path, null);
     });
+
+    it('bipartite graph has correct degree', () => {
+        const nodes = [
+            { id: 'a1' }, { id: 'a2' },
+            { id: 'b1' }, { id: 'b2' }, { id: 'b3' },
+        ];
+        const edges = [
+            { source: 'a1', target: 'b1' }, { source: 'a1', target: 'b2' }, { source: 'a1', target: 'b3' },
+            { source: 'a2', target: 'b1' }, { source: 'a2', target: 'b2' }, { source: 'a2', target: 'b3' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['a1'].size, 3);
+        assert.equal(adj['b1'].size, 2);
+    });
+
+    it('star graph: all spokes at distance 1 from center', () => {
+        const nodes = [{ id: 'c' }];
+        const edges = [];
+        for (let i = 0; i < 10; i++) {
+            nodes.push({ id: `s${i}` });
+            edges.push({ source: 'c', target: `s${i}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        for (let i = 0; i < 10; i++) {
+            const path = bfsPath(adj, 'c', `s${i}`, 1);
+            assert.ok(path !== null);
+            assert.equal(path.length, 2);
+        }
+    });
+
+    it('star graph: spoke-to-spoke is 2 hops', () => {
+        const nodes = [{ id: 'c' }];
+        const edges = [];
+        for (let i = 0; i < 5; i++) {
+            nodes.push({ id: `s${i}` });
+            edges.push({ source: 'c', target: `s${i}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, 's0', 's4', 3);
+        assert.ok(path !== null);
+        assert.equal(path.length, 3);
+    });
+
+    it('path graph: maxHops exactly reachable', () => {
+        const nodes = Array.from({ length: 5 }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, 4).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '4', 4);
+        assert.ok(path !== null);
+        assert.equal(path.length, 5);
+    });
+
+    it('path graph: maxHops one short fails', () => {
+        const nodes = Array.from({ length: 5 }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, 4).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '4', 3);
+        assert.equal(path, null);
+    });
+
+    it('duplicate edges do not increase degree', () => {
+        const graph = {
+            nodes: [{ id: 'a' }, { id: 'b' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'a', target: 'b' },
+            ],
+        };
+        const adj = buildAdjacency(graph);
+        assert.equal(adj['a'].size, 1);
+    });
+
+    it('buildAdjacency with string IDs containing dashes', () => {
+        const graph = {
+            nodes: [{ id: 'node-1' }, { id: 'node-2' }],
+            edges: [{ source: 'node-1', target: 'node-2' }],
+        };
+        const adj = buildAdjacency(graph);
+        assert.ok(adj['node-1'].has('node-2'));
+    });
+
+    it('BFS returns null for non-existent node', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', 'nonexistent', 10);
+        assert.equal(path, null);
+    });
+
+    it('getNeighbours for non-existent node returns empty', () => {
+        const result = getNeighbours(GRAPH, 'nonexistent');
+        assert.deepEqual(result, []);
+    });
+
+    it('two triangles sharing an edge', () => {
+        const graph = {
+            nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'b', target: 'c' },
+                { source: 'a', target: 'c' },
+                { source: 'b', target: 'd' },
+                { source: 'c', target: 'd' },
+            ],
+        };
+        const adj = buildAdjacency(graph);
+        assert.equal(adj['b'].size, 3);
+        assert.equal(adj['a'].size, 2);
+        const path = bfsPath(adj, 'a', 'd');
+        assert.ok(path.length <= 3);
+    });
+
+    it('adjacency is undirected: edge order does not matter', () => {
+        const g1 = { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ source: 'a', target: 'b' }] };
+        const g2 = { nodes: [{ id: 'a' }, { id: 'b' }], edges: [{ source: 'b', target: 'a' }] };
+        const adj1 = buildAdjacency(g1);
+        const adj2 = buildAdjacency(g2);
+        assert.ok(adj1['a'].has('b'));
+        assert.ok(adj2['a'].has('b'));
+        assert.ok(adj1['b'].has('a'));
+        assert.ok(adj2['b'].has('a'));
+    });
+
+    it('large ring graph: all nodes reachable', () => {
+        const n = 50;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.map((_, i) => ({ source: `${i}`, target: `${(i + 1) % n}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '25', n);
+        assert.ok(path !== null);
+        assert.ok(path.length <= 26);
+    });
+
+    it('grid graph has correct degrees', () => {
+        const nodes = [];
+        const edges = [];
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+                nodes.push({ id: `${r}-${c}` });
+                if (c < 2) edges.push({ source: `${r}-${c}`, target: `${r}-${c + 1}` });
+                if (r < 2) edges.push({ source: `${r}-${c}`, target: `${r + 1}-${c}` });
+            }
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['0-0'].size, 2);
+        assert.equal(adj['1-1'].size, 4);
+        assert.equal(adj['2-2'].size, 2);
+    });
 });

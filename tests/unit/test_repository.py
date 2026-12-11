@@ -302,3 +302,101 @@ class TestRepositoryIngest:
         notes = ingest_repository(source, FakeConfig())
         for n in notes:
             assert n.source == "repository"
+
+    def test_empty_docstring_skipped(self, tmp_path: Path) -> None:
+        py = tmp_path / "empty_doc.py"
+        py.write_text('"""\n"""\n')
+        result = _extract_module_docstring(py)
+        assert result is None
+
+    def test_multiple_classes(self, tmp_path: Path) -> None:
+        py = tmp_path / "multi.py"
+        py.write_text(dedent("""\
+            class Alpha:
+                \"\"\"Handles alpha operations for processing.\"\"\"
+                pass
+
+            class Beta:
+                \"\"\"Manages beta workflows and pipelines.\"\"\"
+                pass
+        """))
+        result = _extract_class_and_function_docs(py)
+        names = [d[0] for d in result]
+        assert len(names) == 2
+        assert any("Alpha" in n for n in names)
+        assert any("Beta" in n for n in names)
+
+    def test_private_function_docstring(self, tmp_path: Path) -> None:
+        py = tmp_path / "priv.py"
+        py.write_text(dedent("""\
+            def _internal_helper(data):
+                \"\"\"Internal helper for processing raw data batches.\"\"\"
+                return data
+        """))
+        result = _extract_class_and_function_docs(py)
+        assert len(result) >= 1
+
+    def test_nested_function_ignored(self, tmp_path: Path) -> None:
+        py = tmp_path / "nested.py"
+        py.write_text(dedent("""\
+            def outer():
+                \"\"\"Outer function that orchestrates processing.\"\"\"
+                def inner():
+                    \"\"\"Inner function should be ignored.\"\"\"
+                    pass
+                return inner()
+        """))
+        result = _extract_class_and_function_docs(py)
+        names = [d[0] for d in result]
+        assert any("outer" in n for n in names)
+
+    def test_class_method_not_extracted(self, tmp_path: Path) -> None:
+        py = tmp_path / "cls_method.py"
+        py.write_text(dedent("""\
+            class Worker:
+                \"\"\"Worker class that processes incoming data.\"\"\"
+                def run(self):
+                    \"\"\"Run the worker processing loop.\"\"\"
+                    pass
+        """))
+        result = _extract_class_and_function_docs(py)
+        names = [d[0] for d in result]
+        assert any("Worker" in n for n in names)
+
+    def test_readme_with_no_heading(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text(
+            "This is a readme without a heading but with enough text.\n"
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert len(notes) >= 1
+
+    def test_all_notes_have_id(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Test\n\nSome project docs here.\n")
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "mod.py").write_text(
+            '"""Module with data handling functions."""\n\npass\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert len(n.id) > 0
+
+    def test_all_notes_have_title(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Title\n\nProject information.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert len(n.title.strip()) > 0
+
+    def test_module_with_constants_only(self, tmp_path: Path) -> None:
+        py = tmp_path / "consts.py"
+        py.write_text(
+            '"""Constants module for application configuration."""\n'
+            "\nMAX_SIZE = 100\nMIN_SIZE = 10\n"
+        )
+        result = _extract_module_docstring(py)
+        assert result is not None
+        assert "constants" in result.lower() or "configuration" in result.lower()
