@@ -632,3 +632,45 @@ class TestRepositoryIngest:
         notes = ingest_repository(source, FakeConfig())
         for n in notes:
             assert isinstance(n.tags, list)
+
+    def test_notes_have_extra_dict(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert isinstance(n.extra, dict)
+
+    def test_readme_title_extracted(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# My Project\n\nDescription here.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert any("My Project" in n.title for n in notes)
+
+    def test_module_docstring_with_paragraphs(self, tmp_path: Path) -> None:
+        py = tmp_path / "multiline.py"
+        py.write_text(
+            '"""This is a multiline docstring.\n\nIt has paragraphs."""\n'
+        )
+        result = _extract_module_docstring(py)
+        assert result is not None
+
+    def test_function_short_docstring_ignored(self, tmp_path: Path) -> None:
+        py = tmp_path / "short_fn.py"
+        py.write_text('def foo():\n    """X."""\n    pass\n')
+        result = _extract_class_and_function_docs(py)
+        assert len(result) == 0
+
+    def test_empty_py_file(self, tmp_path: Path) -> None:
+        py = tmp_path / "empty.py"
+        py.write_text("")
+        result = _extract_module_docstring(py)
+        assert result is None
+
+    def test_init_file_with_docstring(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text(
+            '"""Package init with meaningful documentation for testing."""\n'
+        )
+        result = _extract_module_docstring(pkg / "__init__.py")
+        assert result is not None
