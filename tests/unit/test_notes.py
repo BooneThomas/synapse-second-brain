@@ -545,3 +545,55 @@ def test_corpus_roundtrip_preserves_ids(tmp_path: Path) -> None:
     loaded_ids = {n.id for n in loaded}
     for n in notes:
         assert n.id in loaded_ids
+
+
+def test_note_links_default_is_list() -> None:
+    note = Note(id="x", title="T", description="d", text="t", url="u")
+    assert isinstance(note.links, list) and len(note.links) == 0
+
+
+def test_note_tags_default_is_list() -> None:
+    note = Note(id="x", title="T", description="d", text="t", url="u")
+    assert isinstance(note.tags, list) and len(note.tags) == 0
+
+
+def test_note_extra_default_is_dict() -> None:
+    note = Note(id="x", title="T", description="d", text="t", url="u")
+    assert isinstance(note.extra, dict) and len(note.extra) == 0
+
+
+def test_note_default_source_empty_string() -> None:
+    note = Note(id="x", title="T", description="d", text="t", url="u")
+    assert note.source == ""
+
+
+def test_corpus_roundtrip_preserves_tag_list(tmp_path: Path) -> None:
+    notes = [Note(
+        id="1", title="T", description="d",
+        text="t", url="u", source="test", tags=["a", "b"],
+    )]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].tags == ["a", "b"]
+
+
+def test_corpus_roundtrip_preserves_extra_dict(tmp_path: Path) -> None:
+    notes = [Note(
+        id="1", title="T", description="d",
+        text="t", url="u", source="test", extra={"key": "val"},
+    )]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].extra == {"key": "val"}
+
+
+def test_corpus_read_empty_directory(tmp_path: Path) -> None:
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    loaded = read_corpus(empty)
+    assert loaded == []
+
+
+def test_corpus_read_nonexistent_path(tmp_path: Path) -> None:
+    loaded = read_corpus(tmp_path / "nonexistent")
+    assert loaded == []

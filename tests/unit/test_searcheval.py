@@ -595,3 +595,100 @@ def test_tfidf_baseline_case_insensitive() -> None:
     r1 = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
     r2 = tfidf_baseline_search("NEURAL", notes, vocab, idf, tfidf_matrix, set())
     assert [r["index"] for r in r1] == [r["index"] for r in r2]
+
+
+def test_reference_search_multi_word_scores_sorted() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning gradient", notes, vocab, idf,
+        components, node_vectors, set(),
+    )
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_tfidf_baseline_scores_sorted_random_matrix() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search(
+        "learning", notes, vocab, idf, tfidf_matrix, set(),
+    )
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_reference_search_all_tokens_stopwords() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    stops = {
+        "machine", "learning", "neural", "network",
+        "language", "gradient", "deep", "reward", "agent", "policy",
+    }
+    results = reference_search(
+        "machine learning", notes, vocab, idf,
+        components, node_vectors, stops,
+    )
+    assert results == []
+
+
+def test_reference_search_four_token_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "machine learning neural network",
+        notes, vocab, idf, components, node_vectors, set(),
+    )
+    assert len(results) > 0
+    for r in results:
+        assert "title" in r and "score" in r and "index" in r
+
+
+def test_reference_search_title_overlap_found() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    r_exact = reference_search(
+        "machine learning", notes, vocab, idf,
+        components, node_vectors, set(),
+    )
+    ml_score = next(
+        (r["score"] for r in r_exact if r["title"] == "Machine Learning"),
+        None,
+    )
+    assert ml_score is not None
+
+
+def test_tfidf_returns_at_most_n_notes() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search(
+        "learning", notes, vocab, idf, tfidf_matrix, set(), top_k=10,
+    )
+    assert len(results) <= len(notes)
+
+
+def test_reference_search_reproducible() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    r1 = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    r2 = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    assert [r["index"] for r in r1] == [r["index"] for r in r2]
+    assert [r["score"] for r in r1] == [r["score"] for r in r2]
+
+
+def test_reference_search_single_result() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning", notes, vocab, idf,
+        components, node_vectors, set(), top_k=1,
+    )
+    assert len(results) == 1

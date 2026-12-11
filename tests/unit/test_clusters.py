@@ -389,3 +389,82 @@ class TestHslToRgbAdditional:
         for entry in result["grid"]:
             assert "k" in entry
             assert "silhouette" in entry
+
+    def test_hsl_orange(self) -> None:
+        result = _hsl_to_rgb(30, 1.0, 0.5)
+        assert result.startswith("#")
+        r = int(result[1:3], 16)
+        g = int(result[3:5], 16)
+        assert r > g
+
+    def test_hsl_purple(self) -> None:
+        result = _hsl_to_rgb(270, 1.0, 0.5)
+        assert result.startswith("#")
+        r = int(result[1:3], 16)
+        b = int(result[5:7], 16)
+        assert b > r
+
+    def test_hsl_full_circle_distinct_hues(self) -> None:
+        colors = set()
+        for h in range(0, 360, 30):
+            colors.add(_hsl_to_rgb(h, 0.8, 0.5))
+        assert len(colors) == 12
+
+    def test_hsl_saturation_zero_is_grey(self) -> None:
+        result = _hsl_to_rgb(0, 0.0, 0.5)
+        r = int(result[1:3], 16)
+        g = int(result[3:5], 16)
+        b = int(result[5:7], 16)
+        assert abs(r - g) <= 1 and abs(g - b) <= 1
+
+    def test_cluster_labels_are_strings(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=30, centers=2, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(30, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"word{i}", url="", source="test")
+            for i in range(30)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 3), results_dir=tmp_path)
+        for c in result["clusters"]:
+            assert isinstance(c["label"], str)
+            assert isinstance(c["color"], str)
+            assert c["color"].startswith("#")
+
+    def test_cluster_sizes_sum_to_total(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=30, centers=2, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(30, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"word{i}", url="", source="test")
+            for i in range(30)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 3), results_dir=tmp_path)
+        total = sum(c["size"] for c in result["clusters"])
+        assert total == 30
+
+    def test_cluster_silhouette_above_random(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=40, centers=3, n_features=5, random_state=42)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(42).randn(40, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"word{i}", url="", source="test")
+            for i in range(40)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 5), results_dir=tmp_path)
+        assert result["silhouette"] > result["random_silhouette"]
+
+    def test_cluster_grid_csv_exists(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=30, centers=2, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(30, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"word{i}", url="", source="test")
+            for i in range(30)
+        ]
+        compute_clusters(X, positions, notes, k_range=(2, 3), results_dir=tmp_path)
+        assert (tmp_path / "clusters_grid.csv").exists()

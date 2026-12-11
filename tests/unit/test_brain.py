@@ -363,3 +363,46 @@ class TestBrainPointsProperties:
         assert _inside_ellipsoid(np.array([0.0, 4.0, 0.0]), center, radii) is True
         assert _inside_ellipsoid(np.array([0.0, 0.0, 2.5]), center, radii) is True
         assert _inside_ellipsoid(np.array([0.0, 6.0, 0.0]), center, radii) is False
+
+    def test_shell_points_no_inf(self) -> None:
+        pts = _sample_shell_points(50, seed=42)
+        assert not np.isinf(pts).any()
+
+    def test_brain_points_no_inf(self) -> None:
+        pts = _sample_brain_points(50, seed=42)
+        assert not np.isinf(pts).any()
+
+    def test_shell_different_seeds_differ(self) -> None:
+        pts1 = _sample_shell_points(50, seed=1)
+        pts2 = _sample_shell_points(50, seed=99)
+        assert len(pts1) != len(pts2) or not np.allclose(pts1, pts2)
+
+    def test_brain_different_seeds_differ(self) -> None:
+        pts1 = _sample_brain_points(50, seed=1)
+        pts2 = _sample_brain_points(50, seed=99)
+        assert len(pts1) != len(pts2) or not np.allclose(pts1, pts2)
+
+    def test_shell_deterministic(self) -> None:
+        pts1 = _sample_shell_points(50, seed=42)
+        pts2 = _sample_shell_points(50, seed=42)
+        np.testing.assert_array_equal(pts1, pts2)
+
+    def test_brain_deterministic(self) -> None:
+        pts1 = _sample_brain_points(50, seed=42)
+        pts2 = _sample_brain_points(50, seed=42)
+        np.testing.assert_array_equal(pts1, pts2)
+
+    def test_ellipsoid_center_is_inside(self) -> None:
+        center = np.array([5.0, 5.0, 5.0])
+        radii = np.array([1.0, 1.0, 1.0])
+        assert _inside_ellipsoid(center, center, radii) is True
+
+    def test_ellipsoid_on_boundary(self) -> None:
+        center = np.zeros(3)
+        radii = np.array([10.0, 10.0, 10.0])
+        assert _inside_ellipsoid(np.array([10.0, 0.0, 0.0]), center, radii) is True
+
+    def test_ellipsoid_just_outside(self) -> None:
+        center = np.zeros(3)
+        radii = np.array([10.0, 10.0, 10.0])
+        assert _inside_ellipsoid(np.array([10.1, 0.0, 0.0]), center, radii) is False

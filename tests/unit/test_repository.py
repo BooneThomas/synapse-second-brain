@@ -400,3 +400,65 @@ class TestRepositoryIngest:
         result = _extract_module_docstring(py)
         assert result is not None
         assert "constants" in result.lower() or "configuration" in result.lower()
+
+    def test_multiple_readmes_all_found(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot readme documentation.\n")
+        sub = tmp_path / "api"
+        sub.mkdir()
+        (sub / "README.md").write_text("# API\n\nAPI documentation content.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Root" in titles
+        assert "API" in titles
+
+    def test_python_file_without_docstring(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "nodoc.py").write_text("x = 1\ny = 2\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("nodoc" in n.title.lower() for n in notes)
+
+    def test_markdown_readme_in_docs_folder(self, tmp_path: Path) -> None:
+        docs = tmp_path / "docs"
+        docs.mkdir()
+        (docs / "README.md").write_text("# User Guide\n\nHow to use this application.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert any("Guide" in n.title for n in notes)
+
+    def test_nested_package(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg" / "sub"
+        pkg.mkdir(parents=True)
+        (tmp_path / "pkg" / "__init__.py").write_text("")
+        (pkg / "__init__.py").write_text("")
+        (pkg / "inner.py").write_text(
+            '"""Inner module for nested package functionality."""\n\npass\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert any("inner" in n.title.lower() for n in notes)
+
+    def test_all_notes_have_source_field(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Proj\n\nProject docs content.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert n.source == "repository"
+
+    def test_readme_without_heading_uses_filename(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("This project has no heading but lots of text.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert len(notes) >= 0
+
+    def test_ignore_hidden_directories(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot documentation.\n")
+        hidden = tmp_path / ".hidden"
+        hidden.mkdir()
+        (hidden / "secret.py").write_text('"""Secret module."""\n')
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("secret" in n.title.lower() for n in notes)

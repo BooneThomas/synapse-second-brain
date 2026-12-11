@@ -299,3 +299,51 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         titles = [n.title for n in notes]
         assert len(titles) == len(set(titles))
+
+    def test_solar_system_has_many_links(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        solar = next(n for n in notes if n.title == "Solar System")
+        assert len(solar.links) >= 3
+
+    def test_all_sources_are_markdown_string(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert note.source == "markdown"
+
+    def test_no_empty_titles(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.title.strip()) > 0
+
+    def test_earth_has_tags(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        earth = next(n for n in notes if n.title == "Earth")
+        assert len(earth.tags) > 0
+
+    def test_all_ids_are_nonempty_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.id, str) and len(note.id) > 0
+
+    def test_inner_planets_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Inner Planets" in titles
+
+    def test_outer_planets_or_gas_giant_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert any("Outer" in t or "Jupiter" in t or "Saturn" in t for t in titles)
+
+    def test_all_extra_dicts_are_dicts(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.extra, dict)
