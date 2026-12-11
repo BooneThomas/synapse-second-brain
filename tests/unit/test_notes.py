@@ -104,6 +104,34 @@ def test_multiple_source_files(tmp_path: Path) -> None:
     assert "b:1" in ids
 
 
+def test_write_read_preserves_all_fields(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="full",
+            title="Full Note",
+            description="Has everything",
+            text="Body text here",
+            url="https://example.com",
+            links=["other"],
+            tags=["tag1", "tag2"],
+            source="test",
+            extra={"key": "value"},
+        ),
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    n = loaded[0]
+    assert n.id == "full"
+    assert n.title == "Full Note"
+    assert n.description == "Has everything"
+    assert n.text == "Body text here"
+    assert n.url == "https://example.com"
+    assert n.links == ["other"]
+    assert n.tags == ["tag1", "tag2"]
+    assert n.source == "test"
+    assert n.extra == {"key": "value"}
+
+
 def test_note_defaults() -> None:
     """Note should have sensible defaults for optional fields."""
     note = Note(id="n", title="N", description="d", text="t", url="u")
