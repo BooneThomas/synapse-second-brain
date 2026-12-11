@@ -28,6 +28,15 @@ describe('mulberry32', () => {
         }
         assert.ok(same < 5, 'too many collisions between different seeds');
     });
+
+    it('mean is approximately 0.5', () => {
+        const rng = mulberry32(99);
+        let sum = 0;
+        const n = 10000;
+        for (let i = 0; i < n; i++) sum += rng();
+        const mean = sum / n;
+        assert.ok(Math.abs(mean - 0.5) < 0.02, `mean ${mean} too far from 0.5`);
+    });
 });
 
 describe('createRng', () => {
