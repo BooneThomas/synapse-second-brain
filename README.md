@@ -102,8 +102,9 @@ All numbers come from `results/` files, produced by `python -m synapse eval`.
 
 ## Limitations
 
-- **No neural embeddings** — LSA is a bag-of-words method; it cannot understand word order or
-  deep semantics. Paraphrase search is weaker than with sentence-transformers.
+- **Search uses LSA, not neural** — in-browser search uses LSA (a bag-of-words method) so
+  paraphrase search is weaker than with sentence-transformers. Layout can optionally use neural
+  embeddings (`embed_model` in config) but search remains LSA for browser compatibility.
 - **Brain view is artistic** — the brain shape is parametric, not anatomical. Cluster-to-region
   mapping does not claim neuroscientific accuracy.
 - **Small corpus** — 1,500 articles cover AI/CS but miss many related fields.

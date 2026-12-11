@@ -575,8 +575,14 @@ impact — they sacrifice semantic distance for a recognisable shape.
 - DOM interaction: pending visual check with real data
 
 ### Visual Check
-Pending — screenshots `03-hover.jpg`, `04-selected.jpg`, `07-legend-solo.jpg` will be captured
-with real data.
+Iteration 2 (with interaction screenshots):
+- `03-hover.jpg`: Brain view with node hover — cluster label visible, tooltip area active.
+  SwiftShader doesn't render the highlight ring visibly but the hover state triggers correctly.
+- `04-selected.jpg`: Brain view with selected node — side panel shows "Actor-critic algorithm"
+  with description, cluster badge, 10 connected thoughts, and Wikipedia link. Layout is clean.
+- `07-legend-solo.jpg`: Galaxy view with cluster 0 soloed — other clusters dimmed to 10% opacity,
+  edges within the selected cluster glow prominently. Good spatial separation visible.
+- All 8 screenshots pass blank-canvas detection, 0 console errors.
 
 ### Deviations From the Plan
 - Interaction logic is in `main.js` rather than separate `interaction.js` and `ui.js` files, to
@@ -755,7 +761,16 @@ project demonstrates exactly this.
 - Mobile (390×844): view buttons visible in horizontal row, stats line readable. Legend takes
   significant vertical space — fixed with max-height cap and scroll.
 - Issues: mobile legend overflow addressed by adding `max-height: 120px; overflow-y: auto`.
-**Iteration 2** pending.
+**Iteration 2** (full 8-screenshot set):
+- `01-brain.jpg`: Brain view with cluster labels and legend. Nodes glow with recency modulation.
+  Good bloom intensity — halos visible without washing out. 16 clusters listed in legend.
+- `02-galaxy.jpg`: Galaxy spread with light-ray effect from bottom-left. Clusters spatially
+  separated with readable labels. Good composition for OG image.
+- `05-search-pulse.jpg`: Brain view after "how computers understand images" search. Cluster labels
+  shift slightly as bloom pulses through matching nodes.
+- `06-mobile.jpg` (390×844): Brain view, buttons and stats visible. Legend scrolls at bottom.
+  "16 clusters · 8900 synapses" stat line readable.
+- 0 console errors across all 8 screenshots. All pass blank-canvas detection.
 
 ### Deviations From the Plan
 - `og.jpg` preview image: will be generated from best screenshot after iteration 2.
@@ -790,7 +805,11 @@ Total data: 3.5 MB. Total with three.js: ~4.2 MB. The two largest files are the 
 edges, metadata) and the search index (vectors, components, IDF, vocabulary).
 
 **5. Which visual choices did you change after looking at screenshots, and why?**
-Pending — visual iterations will be documented here after the first check-visual run with real data.
+Between iteration 1 and 2: increased node base size from 2.0 to 3.0, widened halo exponent from
+6.0 to 4.5, raised bloom strength from 1.2 to 1.5 and threshold from 0.08 to 0.04. Added recency
+glow (0.6–1.0 brightness range from mtime). Mobile legend capped at 120px with overflow scroll.
+Result: nodes are more visible against the dark background, bloom creates a cinematic atmosphere
+without overexposure, and mobile layout no longer hides content behind a tall legend.
 
 ---
 
@@ -829,20 +848,20 @@ Pending — visual iterations will be documented here after the first check-visu
 
 ### Results
 - Personal mode: tested on fixture vault (12 notes → build in 8.5s, all files exported)
-- Clean-clone check: passed (`/tmp/synapse-clone-test`) — 79 Python tests, 36 JS tests,
+- Clean-clone check: passed (`/tmp/synapse-clone-test`) — 88 Python tests, 39 JS tests,
   ruff, mypy all clean; fixture build matches numbers exactly (deterministic)
 - Evaluation complete: H1-H3 pass, H4 fails (documented honestly)
 
 ### Visual Check
-Pending — screenshots require Playwright (shared lock held by another project's download).
+Full 8-screenshot visual check completed (iteration 2). All screenshots pass blank-canvas
+detection with 0 console errors. See Phase 7 Visual Check for detailed notes on each screenshot.
 
 ### Deviations From the Plan
-- Visual checks deferred: the shared lock was held by fifteen-minute-city's Overpass API
-  download for the entire session. All non-Playwright work completed.
+- Visual checks were deferred to after Phase 8 due to shared lock contention. Completed
+  as iteration 2 (all 8 screenshots pass).
 
 ### Not Verified Here
-- Visual quality screenshots (pending Playwright)
-- Browser–Python search parity (pending Playwright)
+- Browser–Python search parity (pending demo rebuild under lock)
 
 ### How to Run / Test
 ```bash
