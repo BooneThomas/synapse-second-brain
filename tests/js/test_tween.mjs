@@ -1007,4 +1007,73 @@ describe('easeInOutCubic', () => {
             assert.ok(easeInOutCubic(i / 1000) >= 0.0);
         }
     });
+
+    it('t=0.25 value using first-half formula', () => {
+        const expected = 4 * Math.pow(0.25, 3);
+        assert.ok(Math.abs(easeInOutCubic(0.25) - expected) < 1e-10);
+    });
+
+    it('t=0.75 value using second-half formula', () => {
+        const expected = 1 - Math.pow(-2 * 0.75 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.75) - expected) < 1e-10);
+    });
+
+    it('derivative at 0 is 0 (slow start)', () => {
+        const h = 1e-6;
+        const deriv = (easeInOutCubic(h) - easeInOutCubic(0)) / h;
+        assert.ok(Math.abs(deriv) < 0.01, `derivative ${deriv}`);
+    });
+
+    it('derivative at 1 is 0 (slow end)', () => {
+        const h = 1e-6;
+        const deriv = (easeInOutCubic(1) - easeInOutCubic(1 - h)) / h;
+        assert.ok(Math.abs(deriv) < 0.01, `derivative ${deriv}`);
+    });
+
+    it('easeInOutCubic is concave up in first quarter', () => {
+        const a = easeInOutCubic(0.1);
+        const b = easeInOutCubic(0.2);
+        const c = easeInOutCubic(0.3);
+        assert.ok(b - a < c - b);
+    });
+
+    it('easeInOutCubic is concave down in last quarter', () => {
+        const a = easeInOutCubic(0.7);
+        const b = easeInOutCubic(0.8);
+        const c = easeInOutCubic(0.9);
+        assert.ok(b - a > c - b);
+    });
+
+    it('sum of f(t) and f(1-t) always equals 1', () => {
+        for (let i = 0; i <= 100; i++) {
+            const t = i / 100;
+            const sum = easeInOutCubic(t) + easeInOutCubic(1 - t);
+            assert.ok(Math.abs(sum - 1) < 1e-10, `sum ${sum} at t=${t}`);
+        }
+    });
+
+    it('easeInOutCubic(0.4) < 0.5', () => {
+        assert.ok(easeInOutCubic(0.4) < 0.5);
+    });
+
+    it('easeInOutCubic(0.6) > 0.5', () => {
+        assert.ok(easeInOutCubic(0.6) > 0.5);
+    });
+
+    it('monotonically increasing for 200 points', () => {
+        let prev = easeInOutCubic(0);
+        for (let i = 1; i <= 200; i++) {
+            const val = easeInOutCubic(i / 200);
+            assert.ok(val >= prev, `not monotonic at ${i / 200}`);
+            prev = val;
+        }
+    });
+
+    it('easeInOutCubic(0.01) is very small', () => {
+        assert.ok(easeInOutCubic(0.01) < 0.001);
+    });
+
+    it('easeInOutCubic(0.99) is very close to 1', () => {
+        assert.ok(easeInOutCubic(0.99) > 0.999);
+    });
 });
