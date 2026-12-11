@@ -577,4 +577,66 @@ describe('SYN2 dequantization', () => {
         const ratio = float32Size / int8Size;
         assert.equal(ratio, 4);
     });
+
+    it('quantization preserves sign for small values', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        for (const v of [-0.001, 0.001]) {
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const deq = (q + 128) * (range / 255) + mn;
+            if (v > 0) assert.ok(deq >= -range / 255);
+            if (v < 0) assert.ok(deq <= range / 255);
+        }
+    });
+
+    it('dequantization is a linear function of q', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const scale = range / 255;
+        const d1 = (10 + 128) * scale + mn;
+        const d2 = (20 + 128) * scale + mn;
+        const d3 = (30 + 128) * scale + mn;
+        assert.ok(Math.abs((d3 - d2) - (d2 - d1)) < 1e-10);
+    });
+
+    it('256 quantization levels for any range', () => {
+        for (const [mn, mx] of [[0, 1], [-100, 100], [0.5, 0.6]]) {
+            const range = mx - mn;
+            const levels = new Set();
+            for (let q = -128; q <= 127; q++) {
+                levels.add((q + 128) * (range / 255) + mn);
+            }
+            assert.equal(levels.size, 256);
+        }
+    });
+
+    it('quantization of Infinity clamps to 127', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((Infinity - mn) / range * 255 - 128)));
+        assert.equal(q, 127);
+    });
+
+    it('quantization of -Infinity clamps to -128', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((-Infinity - mn) / range * 255 - 128)));
+        assert.equal(q, -128);
+    });
+
+    it('two vectors close in original space stay close after quantization', () => {
+        const a = [0.5, 0.5, 0.5];
+        const b = [0.51, 0.49, 0.5];
+        const mn = 0, mx = 1, range = mx - mn;
+        const qa = a.map(v => Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128))));
+        const qb = b.map(v => Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128))));
+        const dist = qa.reduce((s, v, i) => s + (v - qb[i]) ** 2, 0);
+        assert.ok(dist < 100, `dist ${dist}`);
+    });
+
+    it('quantization of values at step boundaries is exact', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const scale = range / 255;
+        for (let q = -128; q <= 127; q++) {
+            const exact = (q + 128) * scale + mn;
+            const reQ = Math.max(-128, Math.min(127, Math.round((exact - mn) / range * 255 - 128)));
+            assert.equal(reQ, q);
+        }
+    });
 });

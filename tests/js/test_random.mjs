@@ -342,4 +342,39 @@ describe('mulberry32 distribution', () => {
             prev = v;
         }
     });
+
+    it('interleaving two generators preserves determinism', () => {
+        const a1 = mulberry32(42);
+        const b1 = mulberry32(99);
+        const a2 = mulberry32(42);
+        const b2 = mulberry32(99);
+        for (let i = 0; i < 50; i++) {
+            assert.equal(a1(), a2());
+            assert.equal(b1(), b2());
+        }
+    });
+
+    it('sum of squares is roughly 1/3', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        let sumSq = 0;
+        for (let i = 0; i < n; i++) sumSq += rng() ** 2;
+        const avg = sumSq / n;
+        assert.ok(Math.abs(avg - 1 / 3) < 0.02, `avg sq ${avg}`);
+    });
+
+    it('no value equals exactly 0 or 1 in 10000 samples', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 10000; i++) {
+            const v = rng();
+            assert.notEqual(v, 0);
+            assert.notEqual(v, 1);
+        }
+    });
+
+    it('createRng returns same type as mulberry32', () => {
+        const a = typeof mulberry32(1);
+        const b = typeof createRng(1);
+        assert.equal(a, b);
+    });
 });
