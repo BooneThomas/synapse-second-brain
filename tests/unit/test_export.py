@@ -473,3 +473,46 @@ class TestMakeSummaryWordBoundary:
         ts2 = _now_utc()
         assert len(ts1) == len(ts2)
         assert ts1[4] == "-" == ts2[4]
+
+    def test_summary_with_em_dash(self) -> None:
+        result = _make_summary("hello — world — test")
+        assert isinstance(result, str)
+
+    def test_summary_with_ellipsis_char(self) -> None:
+        result = _make_summary("hello… world")
+        assert isinstance(result, str)
+
+    def test_summary_all_newlines(self) -> None:
+        result = _make_summary("\n" * 50)
+        assert isinstance(result, str)
+
+    def test_summary_mixed_unicode_and_ascii(self) -> None:
+        result = _make_summary("hello café world résumé test", max_len=15)
+        assert isinstance(result, str)
+
+    def test_now_utc_second_valid(self) -> None:
+        ts = _now_utc()
+        sec = int(ts[17:19])
+        assert 0 <= sec <= 59
+
+    def test_summary_len_exactly_one(self) -> None:
+        result = _make_summary("x")
+        assert result == "x"
+
+    def test_summary_two_chars(self) -> None:
+        result = _make_summary("ab")
+        assert result == "ab"
+
+    def test_summary_three_chars(self) -> None:
+        result = _make_summary("abc")
+        assert result == "abc"
+
+    def test_now_utc_dash_positions(self) -> None:
+        ts = _now_utc()
+        assert ts[4] == "-"
+        assert ts[7] == "-"
+
+    def test_now_utc_colon_positions(self) -> None:
+        ts = _now_utc()
+        assert ts[13] == ":"
+        assert ts[16] == ":"
