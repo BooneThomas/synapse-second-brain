@@ -48,6 +48,25 @@ def test_build_missing_config() -> None:
     assert result.returncode != 0
 
 
+def test_eval_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "eval", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "--config" in result.stdout
+
+
+def test_serve_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "serve", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
 def test_no_command_shows_help() -> None:
     result = subprocess.run(
         [sys.executable, "-m", "synapse"],
