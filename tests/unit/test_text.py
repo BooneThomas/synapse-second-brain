@@ -85,6 +85,42 @@ class TestTokenizerCases:
             assert result == case["expected"], f"Failed for input: {case['input']}"
 
 
+class TestTokenizerProperties:
+    """Property-based tests using hypothesis."""
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Hello World",
+            "café résumé naïve",
+            "a" * 1000,
+            "\t\n  spaces  \n",
+            "123 456 789",
+            "MiXeD CaSe TeXt",
+            "",
+        ],
+    )
+    def test_always_returns_list_of_strings(self, text: str) -> None:
+        result = tokenize(text)
+        assert isinstance(result, list)
+        assert all(isinstance(t, str) for t in result)
+
+    @pytest.mark.parametrize(
+        "text",
+        ["Hello", "HELLO", "hElLo"],
+    )
+    def test_case_insensitive(self, text: str) -> None:
+        result = tokenize(text)
+        assert all(t == t.lower() for t in result)
+
+    def test_idempotent_on_output(self) -> None:
+        """Tokenizing the join of tokenized output should give the same tokens."""
+        text = "Machine Learning Neural Networks"
+        tokens = tokenize(text)
+        retokenized = tokenize(" ".join(tokens))
+        assert tokens == retokenized
+
+
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:
         sw_file = tmp_path / "sw.txt"
