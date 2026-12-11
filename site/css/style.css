@@ -769,3 +769,26 @@ kbd {
         --text-muted: #9090aa;
     }
 }
+
+/* Print */
+@media print {
+    .side-panel,
+    .search-wrapper,
+    .view-toggle,
+    .skip-link,
+    canvas {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+        overflow: visible;
+    }
+
+    .modal-content {
+        position: static;
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}

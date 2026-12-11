@@ -132,3 +132,20 @@ class TestBinaryFormat:
         quantized = np.round((col - mn) / rng_val * 255 - 128).astype(np.int8)
         dequantized = (quantized.astype(np.float32) + 128) * (rng_val / 255) + mn
         assert all(np.isfinite(dequantized))
+
+
+class TestMakeSummaryEdgeCases:
+    def test_multiple_spaces(self) -> None:
+        result = _make_summary("a   b   c   d")
+        assert "a" in result
+
+    def test_very_long_word_at_boundary(self) -> None:
+        text = "short " + "x" * 300
+        result = _make_summary(text, max_len=10)
+        assert result.endswith("…")
+
+    def test_exactly_max_len(self) -> None:
+        text = "a" * 300
+        result = _make_summary(text, max_len=300)
+        assert result == text
+        assert not result.endswith("…")

@@ -79,3 +79,20 @@ class TestExclusionRules:
         excluded, reason = _is_excluded("Test (disambiguation)", {"disambiguation": ""})
         assert excluded
         assert reason == "disambiguation"
+
+    def test_category_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Category:Machine learning", {})
+        assert not excluded
+
+    def test_draft_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Draft:Neural network", {})
+        assert not excluded
+
+    def test_number_with_decimal_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("3.14", {})
+        assert not excluded
+
+    def test_large_year_number(self) -> None:
+        excluded, reason = _is_excluded("1999", {})
+        assert excluded
+        assert reason == "number"
