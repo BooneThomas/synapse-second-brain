@@ -244,6 +244,10 @@ body::after {
     color: var(--accent-cyan);
 }
 
+.view-btn:active {
+    transform: scale(0.95);
+}
+
 .icon-btn {
     padding: 8px 12px;
     background: var(--bg-panel);
@@ -260,6 +264,10 @@ body::after {
 .icon-btn:hover {
     border-color: var(--accent-cyan);
     color: var(--text-primary);
+}
+
+.icon-btn:active {
+    transform: scale(0.95);
 }
 
 /* Side panel */
@@ -526,6 +534,7 @@ body::after {
     overflow-y: auto;
     padding: 32px;
     position: relative;
+    box-shadow: 0 16px 64px rgba(0, 0, 0, 0.5);
 }
 
 .modal-content h2 {
