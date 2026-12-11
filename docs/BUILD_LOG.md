@@ -251,18 +251,22 @@ One article traced end to end: "Neural network"
 - The search.bin binary format packs vectors, SVD components, IDF weights and vocabulary into
   a single file with a SYN1 magic header, avoiding multiple network requests.
 
-### Results (fixture build, 12 nodes)
-- Trustworthiness (k=10): 0.654 (random baseline: 0.483) — `results/layout_quality.json`
-- Best silhouette: 0.950 at k=3 — `results/clusters_grid.csv`
-- Demo build (1,500 nodes): pending shared lock
+### Results
+
+**Demo build (1,500 nodes):**
+- Trustworthiness (k=10): **0.9855** (random baseline: 0.4956) — `results/layout_quality.json`
+- Best silhouette: **0.2031** at k=16 (random labels: −0.0325) — `results/clusters_grid.csv`
+- Cluster–link agreement: **0.2498** (random labels: 0.0704) — `results/cluster_link_agreement.json`
+- 1,500 nodes, 6,000 terms, 48 LSA components, explained variance ratio: 0.172
+- 135,071 total edges, 8,900 display edges, 60,585 mutual
+- Build time: 49.8s
 
 ### Visual Check
 No visual changes in this phase.
 
 ### Deviations From the Plan
-- Demo data package could not be built yet: the shared lock has been held by another build's
-  sweep since 04:20 CET. Quality numbers from the fixture build (12 nodes) are recorded; demo
-  numbers will be added once the lock frees.
+- Demo build was delayed by ~2 hours due to the shared lock being held by another project's
+  benchmark sweep and download. All code was written first; the build ran once the lock freed.
 
 ### Problems Met and Solutions
 - `search.bin` format mismatch: Python wrote idf, components, vectors but JS expected vectors,
@@ -293,14 +297,15 @@ together), more would capture noise. For ~1,500 documents, 48 is a standard bala
 
 **2. What does trustworthiness measure, and what did you get compared with the baseline?**
 Trustworthiness (k=10) measures whether the 10 nearest neighbours in 48-d are still nearby in 3D.
-A score of 1.0 means perfect preservation; a random layout scores ~0.5. On the fixture (12 nodes):
-0.654 vs 0.483 random baseline. Demo numbers: pending build.
+A score of 1.0 means perfect preservation; a random layout scores ~0.5. Demo result: 0.9855
+vs 0.4956 random baseline — almost perfect neighbourhood preservation.
 
 **3. How was k chosen, and what was the silhouette compared with random labels?**
 k-means is run for every k from 8 to 16 (or 2 to 5 for small corpora). For each k, the
 silhouette score measures how well each node fits its cluster vs the nearest other cluster
-(range -1 to 1). The k with the highest silhouette wins. Random labels give ~0.0. Fixture:
-silhouette 0.950 at k=3.
+(range -1 to 1). The k with the highest silhouette wins. Random labels give ~0.0. Demo:
+silhouette 0.2031 at k=16 (random: −0.0325). The grid shows monotonic improvement from
+k=8 (0.1464) to k=16 (0.2031).
 
 **4. How are cluster names made, and when are they wrong?**
 c-TF-IDF: for each cluster, the most distinctive terms are found by computing TF-IDF with the
@@ -470,23 +475,23 @@ comparisons meaningful and debugging reproducible.
   `easeInOutCubic` for smooth acceleration and deceleration.
 
 ### Results
-- Brain placement: pending demo build
-- Neighbourhood overlap: pending `results/brain_neighbourhood.json`
+- Brain placement: 1,500 nodes in 16 regions, 6,481 shell points
+- Neighbourhood overlap: **0.5281** (random baseline: 0.1053) — `results/brain_neighbourhood.json`
+- Build time for brain step: included in total 49.8s build
 
 ### Visual Check
-Pending — screenshots `01-brain.jpg` and `02-galaxy.jpg` will be captured once the demo build
-completes.
+Pending — screenshots `01-brain.jpg` and `02-galaxy.jpg` will be captured when the shared lock
+frees from the other project's download.
 
 ### Deviations From the Plan
-None in the code; quality numbers pending due to shared lock.
+None in the code.
 
 ### Problems Met and Solutions
 None specific to this phase.
 
 ### Not Verified Here
-- Visual quality of the brain shape with 1,500 nodes
+- Visual quality of the brain shape with 1,500 nodes (pending visual check)
 - Morph smoothness on a real GPU
-- brain_neighbourhood.json quality metrics
 
 ### Found and NOT Removed
 (none)

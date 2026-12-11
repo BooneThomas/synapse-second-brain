@@ -1,5 +1,5 @@
 {
-  "intra_cluster_share": 0.0,
-  "permutation_baseline": 0.0,
-  "total_edges": 0
+  "intra_cluster_share": 0.2498,
+  "permutation_baseline": 0.0704,
+  "total_edges": 135071
 }

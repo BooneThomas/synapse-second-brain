@@ -462,8 +462,13 @@ function showSearchResults(results, container) {
         const label = document.createElement('span');
         label.textContent = r.title;
 
+        const score = document.createElement('span');
+        score.className = 'search-result-score';
+        score.textContent = r.score.toFixed(2);
+
         item.appendChild(dot);
         item.appendChild(label);
+        item.appendChild(score);
 
         item.addEventListener('click', () => {
             if (node) selectNode(node);

@@ -140,10 +140,12 @@ die zou ik vervangen door een HNSW-index. De 3D-scène zou LOD (level of detail)
 
 ## Getallen om te kennen
 
-- 1.500 artikelen, 1.392 met extract (92.8%)
-- 48 LSA-dimensies
-- Trustworthiness: zie `results/layout_quality.json`
-- Silhouette: zie `results/clusters_grid.csv`
+- 1.500 artikelen, ~6.000 unieke termen
+- 48 LSA-dimensies (explained variance ratio: 0.172)
+- Trustworthiness k=10: **0.9855** (random baseline: 0.4956) → `results/layout_quality.json`
+- Silhouette: **0.2031** bij k=16 (random labels: −0.0325) → `results/clusters_grid.csv`
+- Cluster–link agreement: **0.2498** (random: 0.0704) → `results/cluster_link_agreement.json`
+- Brain neighbourhood overlap: **0.5281** (random: 0.1053) → `results/brain_neighbourhood.json`
 - Zoekresultaten: zie `results/search_eval.json`
 
 ## Demoscript

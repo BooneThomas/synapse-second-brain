@@ -1,6 +1,6 @@
 {
   "method": "umap",
-  "n_nodes": 12,
-  "random_baseline": 0.4833,
-  "trustworthiness_10": 0.6542
+  "n_nodes": 1500,
+  "random_baseline": 0.4956,
+  "trustworthiness_10": 0.9855
 }

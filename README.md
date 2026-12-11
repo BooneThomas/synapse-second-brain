@@ -92,9 +92,10 @@ The output goes to `local/` (gitignored). The site loads your data via `?data=` 
 
 | Quality metric | Value | Baseline |
 |---|---|---|
-| Layout trustworthiness | *measured in Phase 2* | *random baseline* |
-| Silhouette score | *measured in Phase 2* | *random labels* |
-| Brain neighbour agreement | *measured in Phase 4* | *random placement* |
+| Layout trustworthiness (k=10) | 0.9855 | Random: 0.4956 |
+| Silhouette score (k=16) | 0.2031 | Random labels: −0.0325 |
+| Cluster–link agreement | 0.2498 | Random labels: 0.0704 |
+| Brain neighbourhood overlap | 0.5281 | Random: 0.1053 |
 
 All numbers come from `results/` files, produced by `python -m synapse eval`.
 

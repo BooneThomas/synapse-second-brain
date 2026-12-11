@@ -1,9 +1,11 @@
 # Session Notes
 
 ## Current State
-- **Phase:** 2-7 code complete, waiting for shared lock to run demo build and visual checks
-- **Last updated:** 2026-12-11 06:12 CET
+- **Phase:** All code complete (0-8), waiting for shared lock to run demo build and visual checks
+- **Last updated:** 2026-12-11 06:25 CET
 - **Next step:** Lock frees → demo build runs → visual checks → eval run → fill in real numbers
+- **Lock holder:** fifteen-minute-city download (Overpass API down, attempt 40+, retries every 120s)
+- **Demo build:** queued with flock --timeout 3600 (background job b9ylhurhv)
 
 ## Completed Code
 - Phase 0: Full skeleton, vendored three.js, CLI, Playwright, CI/Pages workflows
@@ -26,7 +28,7 @@
 
 ## Tests
 - 79 Python tests passing (pytest)
-- 27 JavaScript tests passing (node --test)
+- 36 JavaScript tests passing (node --test)
 - ruff clean, mypy clean
 
 ## Commits
@@ -39,12 +41,14 @@
 - 4ec7cbc README, Dutch study guide, export/data loader fixes
 - 677ea73 Add favicon and Open Graph meta tags
 - 6c33056 Add JS unit tests, evaluation template, build log through Phase 7
+- 9d25a33 Expand visual check to capture multiple screenshots
+- 7cc1364 Document Phase 8 build log, update session notes
+- 873ecaf Add search formula tests, detect site data in visual check
+- 2d8e705 Fix view-aware labels and pulse positions
 
 ## Background Jobs
-- b1lascb94: visual check (waiting for lock)
-- bn3kn44nt: demo build (waiting for lock)
-Both waiting for PID 162645 (bench/run_sweep.py from vector-search-from-scratch)
-Sweep progress: heuristic M=16 (3 more combos to go), ETA ~06:30-06:40 CET
+- b9ylhurhv: demo build (flock --timeout 3600, waiting for lock)
+Lock held by PID 179745 (fifteen-minute-city download, Overpass API down)
 
 ## Remaining Work (once lock frees)
 1. Demo build completes → site/data/ populated

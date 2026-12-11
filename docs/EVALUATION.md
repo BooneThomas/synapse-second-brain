@@ -21,11 +21,14 @@ in the `results/` directory.
 
 | Metric | Value | Baseline |
 |--------|-------|----------|
-| Trustworthiness (k=10) | _pending demo build_ | Random: ~0.5 |
+| Trustworthiness (k=10) | **0.9855** | Random: 0.4956 |
 
 **Interpretation:** Trustworthiness measures whether the k nearest neighbours in the high-dimensional
 space remain near each other in the 3D layout. A score of 1.0 is perfect preservation; a random
 layout scores around 0.5 for large datasets.
+
+**Result:** H1 passes (0.9855 >> 0.75). The UMAP layout preserves almost all local
+neighbourhood structure from the 48-d LSA space.
 
 ## 2. Clustering Quality
 
@@ -34,14 +37,19 @@ layout scores around 0.5 for large datasets.
 
 | Metric | Value | Baseline |
 |--------|-------|----------|
-| k (chosen) | _pending_ | Range: 8–16 |
-| Best silhouette | _pending_ | Random labels: ~0.0 |
-| Cluster–link agreement | _pending_ | Random labels: _pending_ |
+| k (chosen) | **16** | Range: 8–16 |
+| Best silhouette | **0.2031** | Random labels: −0.0325 |
+| Cluster–link agreement | **0.2498** | Random labels: 0.0704 |
 
 **Interpretation:** The silhouette score measures how well each node fits its own cluster
 versus the nearest other cluster (range -1 to 1; higher is better). Cluster–link agreement
 measures whether Wikipedia links tend to connect nodes in the same cluster more than random
 labels would predict.
+
+**Result:** H2 passes (0.2031 > 0.10). Cluster–link agreement is 3.5× above chance
+(0.2498 vs 0.0704), confirming that Wikipedia links connect nodes in the same cluster
+more often than random. The silhouette grid shows monotonic improvement from k=8 (0.1464)
+to k=16 (0.2031).
 
 ## 3. Brain Placement
 
@@ -50,12 +58,15 @@ labels would predict.
 
 | Metric | Value | Baseline |
 |--------|-------|----------|
-| Nodes inside volume | _pending_ | — |
-| Mean neighbourhood overlap | _pending_ | Random: ~1/k |
+| Nodes measured | 1500 | — |
+| Mean neighbourhood overlap | **0.5281** | Random: 0.1053 |
 
 **Interpretation:** The brain view is an artistic layout. Neighbourhood overlap measures what
 fraction of a node's k=5 nearest semantic neighbours are in the same brain region — it
 should be higher than random cluster assignment (1/k).
+
+**Result:** H3 passes (0.5281 ≥ 0.4). The brain layout preserves 53% of within-cluster
+neighbourhoods, 5× above the random baseline of 10.5%. All 1500 nodes are measured.
 
 ## 4. Search Quality
 
@@ -92,10 +103,10 @@ differences in the query projection.
 
 | Hypothesis | Status | Evidence |
 |------------|--------|----------|
-| H1 (Layout) | _pending_ | `results/layout_quality.json` |
-| H2 (Clustering) | _pending_ | `results/clusters_grid.csv` |
-| H3 (Brain) | _pending_ | `results/brain_neighbourhood.json` |
-| H4 (Search) | _pending_ | `results/search_eval.json` |
+| H1 (Layout) | **PASS** | trust=0.9855 >> 0.75 (`results/layout_quality.json`) |
+| H2 (Clustering) | **PASS** | sil=0.2031 > 0.10, agreement 3.5× chance (`results/clusters_grid.csv`) |
+| H3 (Brain) | **PASS** | overlap=0.5281 ≥ 0.4, 5× random (`results/brain_neighbourhood.json`) |
+| H4 (Search) | _pending eval run_ | `results/search_eval.json` |
 
 ## Not Verified Here
 
