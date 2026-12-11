@@ -462,3 +462,94 @@ class TestRepositoryIngest:
         source = _make_source(str(tmp_path))
         notes = ingest_repository(source, FakeConfig())
         assert not any("secret" in n.title.lower() for n in notes)
+
+    def test_class_docstring_extraction(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "models.py").write_text(dedent("""\
+            \"\"\"Models module for the application.\"\"\"
+
+            class UserManager:
+                \"\"\"Manage user accounts including creation, deletion and updates.\"\"\"
+                pass
+        """))
+        result = _extract_class_and_function_docs(pkg / "models.py")
+        assert any("UserManager" in name for name, _ in result)
+
+    def test_function_docstring_extraction(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "utils.py").write_text(dedent("""\
+            \"\"\"Utility functions for data processing.\"\"\"
+
+            def process_data(data: list) -> list:
+                \"\"\"Process the input data by filtering and transforming values.\"\"\"
+                return data
+        """))
+        result = _extract_class_and_function_docs(pkg / "utils.py")
+        assert any("process_data" in name for name, _ in result)
+
+    def test_short_docstring_ignored(self, tmp_path: Path) -> None:
+        py = tmp_path / "short.py"
+        py.write_text('"""Short."""\n')
+        result = _extract_module_docstring(py)
+        assert result is None
+
+    def test_syntax_error_returns_none(self, tmp_path: Path) -> None:
+        py = tmp_path / "broken.py"
+        py.write_text("def f(:\n  pass\n")
+        result = _extract_module_docstring(py)
+        assert result is None
+
+    def test_syntax_error_class_extraction(self, tmp_path: Path) -> None:
+        py = tmp_path / "broken.py"
+        py.write_text("def f(:\n  pass\n")
+        result = _extract_class_and_function_docs(py)
+        assert result == []
+
+    def test_empty_folder_produces_no_notes(self, tmp_path: Path) -> None:
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert notes == []
+
+    def test_note_ids_are_unique(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot documentation content.\n")
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "mod.py").write_text(
+            '"""Module with detailed documentation for testing.\n\nThis is long enough."""\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        ids = [n.id for n in notes]
+        assert len(ids) == len(set(ids))
+
+    def test_note_text_is_nonempty(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Content\n\nSome meaningful documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert len(n.text.strip()) > 0
+
+    def test_pycache_ignored(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot documentation.\n")
+        cache = tmp_path / "__pycache__"
+        cache.mkdir()
+        (cache / "mod.cpython-312.pyc").write_bytes(b"\x00")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("pycache" in n.title.lower() for n in notes)
+
+    def test_venv_python_files_ignored(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot documentation.\n")
+        venv = tmp_path / "venv" / "lib"
+        venv.mkdir(parents=True)
+        (venv / "site.py").write_text(
+            '"""Site module that should be ignored by venv glob rule."""\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("site" in n.title.lower() for n in notes)
