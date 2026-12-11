@@ -42,7 +42,7 @@
 
 ## Project Stats
 - Python: ~2,740 lines | JS: ~2,200 lines | CSS: ~770 | Tests: ~7,000+ | Docs: ~2,330
-- 823 Python tests, 755 JS tests (1,578 total)
+- 846 Python tests, 813 JS tests (1,659 total)
 - 15 ADRs, 33 glossary entries
 - ruff, mypy, ruff format: all clean
 

@@ -970,4 +970,76 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('machine'));
         assert.ok(tokens.includes('learning'));
     });
+
+    it('tab-separated tokens split correctly', () => {
+        const tokens = tokenize('alpha\tbeta\tgamma', new Set());
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('gamma'));
+    });
+
+    it('newline-separated tokens split correctly', () => {
+        const tokens = tokenize('first\nsecond\nthird', new Set());
+        assert.ok(tokens.includes('first'));
+        assert.ok(tokens.includes('third'));
+    });
+
+    it('repeated word appears once per occurrence', () => {
+        const tokens = tokenize('cat cat cat', new Set());
+        assert.equal(tokens.filter(t => t === 'cat').length, 3);
+    });
+
+    it('mixed separators produce same tokens', () => {
+        const a = tokenize('hello world', new Set());
+        const b = tokenize('hello\tworld', new Set());
+        assert.deepEqual(a, b);
+    });
+
+    it('stopword at start is removed', () => {
+        const stops = new Set(['the']);
+        const tokens = tokenize('the quick brown fox', stops);
+        assert.ok(!tokens.includes('the'));
+        assert.ok(tokens.includes('quick'));
+    });
+
+    it('stopword at end is removed', () => {
+        const stops = new Set(['the']);
+        const tokens = tokenize('beyond the', stops);
+        assert.ok(!tokens.includes('the'));
+    });
+
+    it('single letter tokens are filtered', () => {
+        const tokens = tokenize('a b c data', new Set());
+        assert.ok(!tokens.includes('a'));
+        assert.ok(!tokens.includes('b'));
+    });
+
+    it('handles pipe-separated text', () => {
+        const tokens = tokenize('alpha|beta|gamma', new Set());
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles semicolons', () => {
+        const tokens = tokenize('first; second; third', new Set());
+        assert.ok(tokens.includes('first'));
+    });
+
+    it('question marks are stripped', () => {
+        const tokens = tokenize('what? why? how?', new Set());
+        for (const t of tokens) assert.ok(!t.includes('?'));
+    });
+
+    it('exclamation marks are stripped', () => {
+        const tokens = tokenize('great! amazing! wow!', new Set());
+        for (const t of tokens) assert.ok(!t.includes('!'));
+    });
+
+    it('commas are stripped', () => {
+        const tokens = tokenize('red, green, blue', new Set());
+        for (const t of tokens) assert.ok(!t.includes(','));
+    });
+
+    it('periods at end of words are stripped', () => {
+        const tokens = tokenize('sentence. another.', new Set());
+        for (const t of tokens) assert.ok(!t.includes('.'));
+    });
 });

@@ -786,9 +786,9 @@ describe('easeInOutCubic', () => {
         assert.ok(easeInOutCubic(0.9) > 0.98);
     });
 
-    it('derivative at 0.5 equals 1.5', () => {
+    it('derivative at 0.5 equals 3', () => {
         const h = 1e-7;
         const d = (easeInOutCubic(0.5 + h) - easeInOutCubic(0.5 - h)) / (2 * h);
-        assert.ok(Math.abs(d - 1.5) < 0.01);
+        assert.ok(Math.abs(d - 3) < 0.01);
     });
 });
