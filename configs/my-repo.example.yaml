@@ -1,0 +1,28 @@
+name: "My Repository"
+sources:
+  - type: repository
+    folders:
+      - ~/projects/my-project      # path to your code repository
+    ignore_globs:
+      - ".git/**"
+      - "node_modules/**"
+      - ".venv/**"
+      - "venv/**"
+      - "__pycache__/**"
+      - "**/__pycache__/**"
+      - "dist/**"
+      - "build/**"
+      - ".tox/**"
+      - ".mypy_cache/**"
+      - ".pytest_cache/**"
+      - "*.egg-info/**"
+    folder_nodes: true              # create hub nodes for folders
+    drop_code_blocks: true          # strip code blocks from READMEs
+output_dir: local/my-repo
+corpus_dir: local/my-repo/corpus
+cache_dir: local/my-repo/cache
+n_components: 48
+n_neighbors: 15
+min_dist: 0.15
+k_range: [4, 12]
+stopwords_file: configs/stopwords.txt

@@ -1,0 +1,116 @@
+"""Tests for the repository source."""
+
+from pathlib import Path
+from textwrap import dedent
+
+from synapse.config import SourceConfig
+from synapse.sources.repository import (
+    _extract_class_and_function_docs,
+    _extract_module_docstring,
+    ingest_repository,
+)
+
+
+class FakeConfig:
+    corpus_path = Path("/tmp/test-corpus")
+    cache_path = Path("/tmp/test-cache")
+
+
+def _make_source(folder: str, **kwargs: object) -> SourceConfig:
+    return SourceConfig(
+        type="repository",
+        folders=[folder],
+        folder_nodes=kwargs.get("folder_nodes", False),
+        drop_code_blocks=kwargs.get("drop_code_blocks", True),
+        ignore_globs=kwargs.get("ignore_globs", []),
+    )
+
+
+class TestExtractDocstring:
+    def test_module_docstring(self, tmp_path: Path) -> None:
+        py = tmp_path / "example.py"
+        py.write_text('"""This is a module that does something important."""\n\nx = 1\n')
+        result = _extract_module_docstring(py)
+        assert result == "This is a module that does something important."
+
+    def test_short_docstring_ignored(self, tmp_path: Path) -> None:
+        py = tmp_path / "short.py"
+        py.write_text('"""Short."""\n')
+        result = _extract_module_docstring(py)
+        assert result is None
+
+    def test_syntax_error(self, tmp_path: Path) -> None:
+        py = tmp_path / "broken.py"
+        py.write_text("def f(:\n    pass\n")
+        result = _extract_module_docstring(py)
+        assert result is None
+
+    def test_class_and_function_docs(self, tmp_path: Path) -> None:
+        py = tmp_path / "funcs.py"
+        py.write_text(dedent("""\
+            def compute_stuff(x, y):
+                \"\"\"Compute the weighted combination of x and y with special handling.\"\"\"
+                return x + y
+
+            class DataProcessor:
+                \"\"\"Process data from multiple sources into a unified format.\"\"\"
+                pass
+        """))
+        docs = _extract_class_and_function_docs(py)
+        assert len(docs) == 2
+        names = [d[0] for d in docs]
+        assert "function compute_stuff" in names
+        assert "class DataProcessor" in names
+
+
+class TestRepositoryIngest:
+    def test_readme_ingestion(self, tmp_path: Path) -> None:
+        readme = tmp_path / "README.md"
+        readme.write_text("# My Project\n\nThis is a test project with some content.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert any(n.title == "My Project" for n in notes)
+        assert any("readme" in n.tags for n in notes)
+
+    def test_python_module_notes(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "mylib"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "core.py").write_text(
+            '"""Core module that handles the main processing pipeline."""\n\ndef run(): pass\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        module_notes = [n for n in notes if "python" in n.tags]
+        assert len(module_notes) >= 1
+        assert any("core" in n.title.lower() for n in module_notes)
+
+    def test_ignore_globs(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot readme with enough content.\n")
+        nm = tmp_path / "node_modules" / "pkg"
+        nm.mkdir(parents=True)
+        (nm / "README.md").write_text("# Pkg\n\nShould be ignored because node_modules.\n")
+        source = _make_source(str(tmp_path), ignore_globs=["node_modules/**"])
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("node_modules" in n.extra.get("path", "") for n in notes)
+
+    def test_folder_nodes(self, tmp_path: Path) -> None:
+        sub = tmp_path / "subdir"
+        sub.mkdir()
+        (sub / "mod.py").write_text(
+            '"""A substantial module with enough content for docstring extraction."""\n\npass\n'
+        )
+        source = _make_source(str(tmp_path), folder_nodes=True)
+        notes = ingest_repository(source, FakeConfig())
+        folder_notes = [n for n in notes if "folder" in n.tags]
+        assert len(folder_notes) >= 1
+
+    def test_nested_readmes_linked(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot project documentation here.\n")
+        sub = tmp_path / "docs"
+        sub.mkdir()
+        (sub / "README.md").write_text("# Docs\n\nDocumentation section with details.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        root = next(n for n in notes if n.title == "Root")
+        assert any("docs" in link_id for link_id in root.links)

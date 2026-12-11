@@ -16,3 +16,4 @@ Decisions not settled by the plan, made during the build. Each links to its ADR.
 | 10 | Search + binary format | Custom SYN1 binary with in-browser cosine | JSON index / server search | [ADR-010](decisions/ADR-010-search-binary.md) | Medium (change format + loader) |
 | 11 | Personal mode | Output to gitignored `local/` | Separate repo / encrypted data | [ADR-011](decisions/ADR-011-personal-mode.md) | Low (change output path) |
 | 12 | Search index size | Int8 quantization (SYN2) | Keep float32 (SYN1) | [ADR-012](decisions/ADR-012-int8-quantization.md) | Low (change magic back to SYN1) |
+| 13 | Repository preset | Dedicated source with AST docstring extraction | Reuse Markdown source | [ADR-013](decisions/ADR-013-repository-preset.md) | Low (swap source type) |
