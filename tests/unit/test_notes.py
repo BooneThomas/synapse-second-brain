@@ -499,3 +499,49 @@ def test_note_extra_dict_preserved(tmp_path: Path) -> None:
     write_corpus(notes, tmp_path / "corpus")
     loaded = read_corpus(tmp_path / "corpus")
     assert loaded[0].extra == {"key": "value"}
+
+
+def test_note_description_preserved() -> None:
+    n = Note(id="x", title="T", description="A long description", text="t", url="u", source="s")
+    assert n.description == "A long description"
+
+
+def test_note_text_preserved() -> None:
+    n = Note(id="x", title="T", description="d", text="Hello world body", url="u", source="s")
+    assert n.text == "Hello world body"
+
+
+def test_note_links_list() -> None:
+    n = Note(
+        id="x", title="T", description="d", text="t",
+        url="u", links=["a", "b", "c"], source="s",
+    )
+    assert len(n.links) == 3
+    assert "b" in n.links
+
+
+def test_note_tags_list() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u", tags=["ml", "ai"], source="s")
+    assert len(n.tags) == 2
+
+
+def test_corpus_roundtrip_preserves_count(tmp_path: Path) -> None:
+    notes = [
+        Note(id=f"n:{i}", title=f"T{i}", description="d", text="t", url="u", source="test")
+        for i in range(10)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded) == 10
+
+
+def test_corpus_roundtrip_preserves_ids(tmp_path: Path) -> None:
+    notes = [
+        Note(id=f"id-{i}", title=f"T{i}", description="d", text="t", url="u", source="test")
+        for i in range(5)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    loaded_ids = {n.id for n in loaded}
+    for n in notes:
+        assert n.id in loaded_ids

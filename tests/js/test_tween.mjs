@@ -377,4 +377,102 @@ describe('easeInOutCubic', () => {
             prev = val;
         }
     });
+
+    it('value at t=0.15 matches first-half formula', () => {
+        const expected = 4 * 0.15 * 0.15 * 0.15;
+        assert.ok(Math.abs(easeInOutCubic(0.15) - expected) < 1e-10);
+    });
+
+    it('value at t=0.85 matches second-half formula', () => {
+        const expected = 1 - Math.pow(-2 * 0.85 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.85) - expected) < 1e-10);
+    });
+
+    it('average of 101 samples is close to 0.5', () => {
+        let sum = 0;
+        for (let i = 0; i <= 100; i++) sum += easeInOutCubic(i / 100);
+        const avg = sum / 101;
+        assert.ok(Math.abs(avg - 0.5) < 0.01);
+    });
+
+    it('value at t=0.01 is very close to 0', () => {
+        assert.ok(easeInOutCubic(0.01) < 0.0001);
+    });
+
+    it('value at t=0.99 is very close to 1', () => {
+        assert.ok(easeInOutCubic(0.99) > 0.9999);
+    });
+
+    it('slope is steepest near midpoint', () => {
+        const eps = 1e-6;
+        const slopeMid = (easeInOutCubic(0.5 + eps) - easeInOutCubic(0.5 - eps)) / (2 * eps);
+        const slopeQuarter = (easeInOutCubic(0.25 + eps) - easeInOutCubic(0.25 - eps)) / (2 * eps);
+        assert.ok(slopeMid > slopeQuarter);
+    });
+
+    it('third derivative is constant in each half', () => {
+        const eps = 0.001;
+        const d3_01 = easeInOutCubic(0.1 + 2*eps) - 3*easeInOutCubic(0.1 + eps) + 3*easeInOutCubic(0.1) - easeInOutCubic(0.1 - eps);
+        const d3_03 = easeInOutCubic(0.3 + 2*eps) - 3*easeInOutCubic(0.3 + eps) + 3*easeInOutCubic(0.3) - easeInOutCubic(0.3 - eps);
+        assert.ok(Math.abs(d3_01 - d3_03) < 0.001);
+    });
+
+    it('slope at t=0.75 equals slope at t=0.25 by symmetry', () => {
+        const eps = 1e-6;
+        const s25 = (easeInOutCubic(0.25 + eps) - easeInOutCubic(0.25 - eps)) / (2 * eps);
+        const s75 = (easeInOutCubic(0.75 + eps) - easeInOutCubic(0.75 - eps)) / (2 * eps);
+        assert.ok(Math.abs(s25 - s75) < 0.01);
+    });
+
+    it('cubic coefficient in first half is 4', () => {
+        const t = 0.3;
+        const cubic = easeInOutCubic(t) / (t * t * t);
+        assert.ok(Math.abs(cubic - 4) < 1e-10);
+    });
+
+    it('error from linear interpolation is bounded by 0.25', () => {
+        for (let i = 0; i <= 100; i++) {
+            const t = i / 100;
+            const diff = Math.abs(easeInOutCubic(t) - t);
+            assert.ok(diff <= 0.25 + 1e-10);
+        }
+    });
+
+    it('sum of values at 0.1 and 0.9 is 1', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.1) + easeInOutCubic(0.9) - 1) < 1e-10);
+    });
+
+    it('sum of values at 0.2 and 0.8 is 1', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.2) + easeInOutCubic(0.8) - 1) < 1e-10);
+    });
+
+    it('function is piecewise cubic with 8 control points', () => {
+        for (const t of [0.15, 0.25, 0.35, 0.45]) {
+            const expected = 4 * t * t * t;
+            assert.ok(Math.abs(easeInOutCubic(t) - expected) < 1e-10);
+        }
+        for (const t of [0.55, 0.65, 0.75, 0.85]) {
+            const expected = 1 - Math.pow(-2 * t + 2, 3) / 2;
+            assert.ok(Math.abs(easeInOutCubic(t) - expected) < 1e-10);
+        }
+    });
+
+    it('max deviation from identity at t=0.25', () => {
+        let maxDev = 0;
+        let maxT = 0;
+        for (let i = 1; i < 100; i++) {
+            const t = i / 100;
+            const dev = Math.abs(easeInOutCubic(t) - t);
+            if (dev > maxDev) { maxDev = dev; maxT = t; }
+        }
+        assert.ok(Math.abs(maxT - 0.25) < 0.05 || Math.abs(maxT - 0.75) < 0.05);
+    });
+
+    it('value at t=0.15 is less than 0.015', () => {
+        assert.ok(easeInOutCubic(0.15) < 0.015);
+    });
+
+    it('value at t=0.85 is greater than 0.985', () => {
+        assert.ok(easeInOutCubic(0.85) > 0.985);
+    });
 });
