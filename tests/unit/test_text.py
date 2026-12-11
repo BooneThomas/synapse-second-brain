@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from synapse.text import load_stopwords, tokenize
 
@@ -470,3 +472,30 @@ class TestLoadStopwordsFixture:
         tokens = tokenize("h2o co2")
         assert "h2o" in tokens
         assert "co2" in tokens
+
+
+class TestTokenizerProperty:
+    @given(text=st.text(min_size=0, max_size=200))
+    def test_never_crashes(self, text: str) -> None:
+        result = tokenize(text)
+        assert isinstance(result, list)
+
+    @given(text=st.text(min_size=0, max_size=200))
+    def test_all_tokens_are_strings(self, text: str) -> None:
+        for tok in tokenize(text):
+            assert isinstance(tok, str)
+
+    @given(text=st.text(min_size=0, max_size=200))
+    def test_all_tokens_lowercase(self, text: str) -> None:
+        for tok in tokenize(text):
+            assert tok == tok.lower()
+
+    @given(text=st.text(min_size=0, max_size=200))
+    def test_no_empty_tokens(self, text: str) -> None:
+        for tok in tokenize(text):
+            assert len(tok) > 0
+
+    @given(text=st.text(min_size=0, max_size=200))
+    def test_all_tokens_at_least_2_chars(self, text: str) -> None:
+        for tok in tokenize(text):
+            assert len(tok) >= 2
