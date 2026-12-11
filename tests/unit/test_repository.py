@@ -107,6 +107,19 @@ class TestRepositoryIngest:
         folder_notes = [n for n in notes if "folder" in n.tags]
         assert len(folder_notes) >= 1
 
+    def test_all_ids_unique(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot readme documentation.\n")
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "core.py").write_text(
+            '"""Core module with substantial documentation content here."""\n\npass\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        ids = [n.id for n in notes]
+        assert len(ids) == len(set(ids))
+
     def test_nested_readmes_linked(self, tmp_path: Path) -> None:
         (tmp_path / "README.md").write_text("# Root\n\nRoot project documentation here.\n")
         sub = tmp_path / "docs"

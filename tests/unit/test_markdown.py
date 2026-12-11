@@ -97,3 +97,9 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         for note in notes:
             assert note.source == "markdown"
+
+    def test_all_ids_unique(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        ids = [n.id for n in notes]
+        assert len(ids) == len(set(ids))
