@@ -75,4 +75,15 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('h2o'));
         assert.ok(tokens.includes('molecule'));
     });
+
+    it('handles repeated punctuation', () => {
+        const tokens = tokenize('hello!!! world...', STOPS);
+        assert.deepEqual(tokens, ['hello', 'world']);
+    });
+
+    it('handles unicode quotation marks', () => {
+        const tokens = tokenize('“smart quotes”', STOPS);
+        assert.ok(tokens.includes('smart'));
+        assert.ok(tokens.includes('quotes'));
+    });
 });

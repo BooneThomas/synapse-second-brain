@@ -199,6 +199,17 @@ class TestTokenizerRobustness:
         assert "hello" in tokens
         assert "world" in tokens
 
+    def test_tabs_and_newlines(self) -> None:
+        tokens = tokenize("hello\tworld\nfoo")
+        assert "hello" in tokens
+        assert "world" in tokens
+        assert "foo" in tokens
+
+    def test_repeated_punctuation(self) -> None:
+        tokens = tokenize("hello!!! world...")
+        assert "hello" in tokens
+        assert "world" in tokens
+
 
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:
