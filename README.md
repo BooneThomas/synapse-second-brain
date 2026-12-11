@@ -54,6 +54,8 @@ cd synapse-second-brain
 uv venv --python 3.12 .venv
 source .venv/bin/activate
 uv pip install -e ".[dev]"
+# Optional: install neural embeddings support
+# uv pip install -e ".[neural]"
 
 # Build the demo (requires cached corpus from ingest)
 python -m synapse ingest --config configs/demo-wikipedia.yaml
