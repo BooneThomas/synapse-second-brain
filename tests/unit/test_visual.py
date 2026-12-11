@@ -252,3 +252,39 @@ class TestBlankCanvas:
         arr[99, 99] = [255, 255, 0]
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is True
+
+    def test_gradient_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for i in range(100):
+            arr[i, :] = i * 2
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_single_pixel_blank(self) -> None:
+        arr = np.zeros((1, 1, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        result = is_blank_canvas(img)
+        assert isinstance(result, bool)
+
+    def test_all_white_is_blank(self) -> None:
+        arr = np.full((100, 100, 3), 255, dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_checkerboard_pattern_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for i in range(100):
+            for j in range(100):
+                if (i + j) % 2 == 0:
+                    arr[i, j] = 200
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_border_only_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[0, :] = 200
+        arr[-1, :] = 200
+        arr[:, 0] = 200
+        arr[:, -1] = 200
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False

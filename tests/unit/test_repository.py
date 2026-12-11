@@ -254,3 +254,51 @@ class TestRepositoryIngest:
         result = _extract_module_docstring(py)
         assert result is not None
         assert "data processing" in result.lower()
+
+    def test_function_with_decorator(self, tmp_path: Path) -> None:
+        py = tmp_path / "deco.py"
+        py.write_text(dedent("""\
+            import functools
+
+            @functools.cache
+            def expensive_calculation(value):
+                \"\"\"Run an expensive computation with caching.\"\"\"
+                return value * 2
+        """))
+        result = _extract_class_and_function_docs(py)
+        assert any(
+            "expensive" in name.lower() or "expensive" in doc.lower()
+            for name, doc in result
+        )
+
+    def test_class_docstring_extracted(self, tmp_path: Path) -> None:
+        py = tmp_path / "cls.py"
+        py.write_text(dedent("""\
+            class DataProcessor:
+                \"\"\"Process incoming data streams efficiently.\"\"\"
+                pass
+        """))
+        result = _extract_class_and_function_docs(py)
+        assert any("data" in name.lower() or "data" in doc.lower() for name, doc in result)
+
+    def test_ignore_globs_filter(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Keep\n\nUseful content here.\n")
+        (tmp_path / "generated.py").write_text('"""Generated file, ignore this."""\n')
+        source = _make_source(str(tmp_path), ignore_globs=["*.py"])
+        notes = ingest_repository(source, FakeConfig())
+        assert all("generated" not in n.title.lower() for n in notes)
+
+    def test_note_ids_unique(self, tmp_path: Path) -> None:
+        (tmp_path / "alpha.py").write_text('"""Alpha module for data handling."""\n')
+        (tmp_path / "beta.py").write_text('"""Beta module for processing."""\n')
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        ids = [n.id for n in notes]
+        assert len(ids) == len(set(ids))
+
+    def test_source_field_is_repository(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Readme\n\nSome project info.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert n.source == "repository"

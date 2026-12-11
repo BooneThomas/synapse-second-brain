@@ -2,7 +2,7 @@
 
 ## Current State
 - **Phase:** All phases (0-8) + all optional (X1-X5) complete
-- **Last updated:** 2026-12-11 09:40 CET
+- **Last updated:** 2026-12-11 09:55 CET
 - **Next step:** Polish and improvements until 11:30 wrap-up
 - **Lock holder:** None active
 - **Background jobs:** None
@@ -41,14 +41,14 @@
 - CSS: modal backdrop blur+glow, high-contrast media query (prefers-contrast: more)
 
 ## Project Stats
-- Python: ~2,740 lines | JS: ~2,200 lines | CSS: ~770 | Tests: ~2,500 | Docs: ~2,330
-- 376 Python tests (375 unit + 1 browser parity), 200 JS tests (576 total)
+- Python: ~2,740 lines | JS: ~2,200 lines | CSS: ~770 | Tests: ~5,500 | Docs: ~2,330
+- 576 Python tests (575 unit + 1 browser parity), 449 JS tests (1,025 total)
 - 15 ADRs, 33 glossary entries
 - ruff, mypy, ruff format: all clean
 
 ## Push Status
-- Last push: 86b7a7e (all pushed to origin main)
-- Last push time: 09:40 CET
+- Last push: 9c973b9 (all pushed to origin main)
+- Last push time: 09:55 CET
 
 ## Wrap-up Checklist (from 11:30)
 1. Green state check

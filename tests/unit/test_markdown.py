@@ -234,3 +234,38 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         earth = next(n for n in notes if n.title == "Earth")
         assert len(earth.text) > 50
+
+    def test_jupiter_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Jupiter" in titles
+
+    def test_saturn_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Saturn" in titles
+
+    def test_note_ids_unique(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        ids = [n.id for n in notes]
+        assert len(ids) == len(set(ids))
+
+    def test_all_notes_have_nonempty_text(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.text.strip()) > 0
+
+    def test_source_field_is_markdown(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert note.source == "markdown"
+
+    def test_note_count_reasonable(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        assert len(notes) >= 5
