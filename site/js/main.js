@@ -166,7 +166,7 @@ function buildScene() {
     const statsEl = document.getElementById('stats-line');
     if (statsEl) {
         statsEl.textContent =
-            `${graphData.nodes.length} thoughts · ${graphData.edges.length} connections`;
+            `${graphData.nodes.length} thoughts · ${graphData.clusters.length} clusters · ${graphData.edges.length} synapses`;
     }
 
     // Show legend
