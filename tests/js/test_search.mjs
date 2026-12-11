@@ -648,4 +648,45 @@ describe('search formula components', () => {
         const sorted = [...items].sort((a, b) => b.s - a.s);
         assert.equal(sorted.length, 3);
     });
+
+    it('sum of TF-IDF for single-term query is just IDF', () => {
+        const idf = 3.5;
+        const count = 1;
+        const weight = (1 + Math.log(count)) * idf;
+        assert.ok(Math.abs(weight - idf) < 1e-10);
+    });
+
+    it('vector addition increases norm', () => {
+        const a = [1, 0, 0];
+        const b = [0, 1, 0];
+        const sum = a.map((v, i) => v + b[i]);
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normSum = Math.sqrt(sum.reduce((s, v) => s + v * v, 0));
+        assert.ok(normSum >= normA);
+    });
+
+    it('cosine similarity with scaled vector is same', () => {
+        const a = [1, 2, 3];
+        const b = [4, 5, 6];
+        const b10 = b.map(v => v * 10);
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const normB10 = Math.sqrt(b10.reduce((s, v) => s + v * v, 0));
+        const cos1 = a.reduce((s, v, i) => s + v * b[i], 0) / (normA * normB);
+        const cos2 = a.reduce((s, v, i) => s + v * b10[i], 0) / (normA * normB10);
+        assert.ok(Math.abs(cos1 - cos2) < 1e-6);
+    });
+
+    it('top-8 returns fewer than 8 when only 3 items', () => {
+        const scores = [0.5, 0.9, 0.1];
+        const top8 = [...scores].sort((a, b) => b - a).slice(0, 8);
+        assert.equal(top8.length, 3);
+    });
+
+    it('IDF of term in every document is 0', () => {
+        const N = 100;
+        const df = 100;
+        const idf = Math.log(N / df);
+        assert.ok(Math.abs(idf) < 1e-10);
+    });
 });
