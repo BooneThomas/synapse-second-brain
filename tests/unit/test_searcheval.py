@@ -211,6 +211,22 @@ def test_reference_search_deterministic() -> None:
     assert r1 == r2
 
 
+def test_reference_search_results_have_index() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning gradient",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        set(),
+    )
+    for r in results:
+        assert 0 <= r["index"] < len(notes)
+
+
 def test_tfidf_baseline_scores_sorted() -> None:
     notes = _make_notes()
     vocab, idf, _, _ = _make_vectors()
