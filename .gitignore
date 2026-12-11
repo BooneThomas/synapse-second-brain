@@ -34,6 +34,7 @@ htmlcov/
 
 # Personal config
 configs/my-brain.yaml
+configs/my-repo.yaml
 
 # OS
 .DS_Store
