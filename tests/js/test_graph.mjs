@@ -227,4 +227,21 @@ describe('bfsPath stress', () => {
         assert.deepEqual(bfsPath(adj, '0', '0', 0), ['0']);
         assert.equal(bfsPath(adj, '0', '1', 0), null);
     });
+
+    it('maxHops 1 finds direct neighbors only', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.deepEqual(bfsPath(adj, '0', '1', 1), ['0', '1']);
+        assert.equal(bfsPath(adj, '0', '3', 1), null);
+    });
+
+    it('buildAdjacency handles duplicate edges', () => {
+        const adj = buildAdjacency({
+            nodes: [{ id: '0' }, { id: '1' }],
+            edges: [
+                { source: '0', target: '1' },
+                { source: '0', target: '1' },
+            ],
+        });
+        assert.equal(adj['0'].size, 1);
+    });
 });

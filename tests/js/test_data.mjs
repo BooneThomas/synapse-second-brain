@@ -183,6 +183,21 @@ describe('SYN2 dequantization', () => {
         assert.equal(quantized[1], 127);
     });
 
+    it('all-zero array quantizes without NaN', () => {
+        const mn = 0, mx = 0;
+        const range = mx - mn < 1e-10 ? 1.0 : mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        const scale = range / 255;
+        const deq = (q + 128) * scale + mn;
+        assert.ok(!isNaN(deq));
+    });
+
+    it('small range (1e-6) uses fallback', () => {
+        const mn = 1.0, mx = 1.0 + 1e-12;
+        const range = mx - mn < 1e-10 ? 1.0 : mx - mn;
+        assert.equal(range, 1.0);
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

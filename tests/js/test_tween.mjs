@@ -105,4 +105,22 @@ describe('easeInOutCubic', () => {
         const right = easeInOutCubic(0.5 + eps);
         assert.ok(Math.abs(left - right) < 1e-6);
     });
+
+    it('integrates to approximately 0.5 over [0,1]', () => {
+        let sum = 0;
+        const n = 1000;
+        for (let i = 0; i < n; i++) {
+            sum += easeInOutCubic(i / n);
+        }
+        const integral = sum / n;
+        assert.ok(Math.abs(integral - 0.5) < 0.01, `integral ${integral} not ~0.5`);
+    });
+
+    it('value at t=0.25 is less than 0.25', () => {
+        assert.ok(easeInOutCubic(0.25) < 0.25);
+    });
+
+    it('value at t=0.75 is greater than 0.75', () => {
+        assert.ok(easeInOutCubic(0.75) > 0.75);
+    });
 });
