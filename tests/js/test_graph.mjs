@@ -1376,4 +1376,72 @@ describe('bfsPath stress', () => {
             assert.ok(v instanceof Set);
         }
     });
+
+    it('star graph center reaches all in 1 hop', () => {
+        const n = 8;
+        const nodes = [{ id: 'hub' }, ...Array.from({ length: n }, (_, i) => ({ id: `${i}` }))];
+        const edges = Array.from({ length: n }, (_, i) => ({ source: 'hub', target: `${i}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        for (let i = 0; i < n; i++) {
+            const p = bfsPath(adj, 'hub', `${i}`, 1);
+            assert.notEqual(p, null);
+            assert.equal(p.length, 2);
+        }
+    });
+
+    it('star graph leaves need 2 hops between them', () => {
+        const n = 5;
+        const nodes = [{ id: 'hub' }, ...Array.from({ length: n }, (_, i) => ({ id: `${i}` }))];
+        const edges = Array.from({ length: n }, (_, i) => ({ source: 'hub', target: `${i}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const p = bfsPath(adj, '0', '1', 10);
+        assert.notEqual(p, null);
+        assert.equal(p.length, 3);
+    });
+
+    it('complete bipartite K3,3 has diameter 2', () => {
+        const left = [0, 1, 2].map(i => ({ id: `L${i}` }));
+        const right = [0, 1, 2].map(i => ({ id: `R${i}` }));
+        const edges = [];
+        for (const l of left) for (const r of right)
+            edges.push({ source: l.id, target: r.id });
+        const adj = buildAdjacency({ nodes: [...left, ...right], edges });
+        const p = bfsPath(adj, 'L0', 'L1', 10);
+        assert.notEqual(p, null);
+        assert.equal(p.length, 3);
+    });
+
+    it('adjacency is symmetric for undirected edges', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const [node, neighbors] of Object.entries(adj)) {
+            for (const n of neighbors) {
+                assert.ok(adj[n].has(node), `${n} should have ${node}`);
+            }
+        }
+    });
+
+    it('node with no edges has empty adjacency set', () => {
+        const graph = {
+            nodes: [{ id: 'a' }, { id: 'b' }],
+            edges: [],
+        };
+        const adj = buildAdjacency(graph);
+        assert.equal(adj['a'].size, 0);
+        assert.equal(adj['b'].size, 0);
+    });
+
+    it('BFS returns shortest path in grid-like graph', () => {
+        const nodes = [];
+        const edges = [];
+        for (let r = 0; r < 3; r++)
+            for (let c = 0; c < 3; c++) {
+                nodes.push({ id: `${r}_${c}` });
+                if (c < 2) edges.push({ source: `${r}_${c}`, target: `${r}_${c + 1}` });
+                if (r < 2) edges.push({ source: `${r}_${c}`, target: `${r + 1}_${c}` });
+            }
+        const adj = buildAdjacency({ nodes, edges });
+        const p = bfsPath(adj, '0_0', '2_2', 10);
+        assert.notEqual(p, null);
+        assert.equal(p.length, 5);
+    });
 });

@@ -1225,4 +1225,98 @@ describe('mulberry32 distribution', () => {
             assert.ok(sorted[i] <= sorted[i + 1]);
         }
     });
+
+    it('sum of 1000 values is near 500', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 1000; i++) sum += rng();
+        assert.ok(Math.abs(sum - 500) < 50);
+    });
+
+    it('max of 1000 values is above 0.99', () => {
+        const rng = mulberry32(42);
+        let max = 0;
+        for (let i = 0; i < 1000; i++) { const v = rng(); if (v > max) max = v; }
+        assert.ok(max > 0.99);
+    });
+
+    it('min of 1000 values is below 0.01', () => {
+        const rng = mulberry32(42);
+        let min = 1;
+        for (let i = 0; i < 1000; i++) { const v = rng(); if (v < min) min = v; }
+        assert.ok(min < 0.01);
+    });
+
+    it('mean of squared values near 1/3', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 10000; i++) { const v = rng(); sum += v * v; }
+        assert.ok(Math.abs(sum / 10000 - 1 / 3) < 0.02);
+    });
+
+    it('floor(rng*6) gives all dice outcomes', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 100; i++) seen.add(Math.floor(rng() * 6));
+        assert.equal(seen.size, 6);
+    });
+
+    it('seed 0 produces valid output', () => {
+        const rng = mulberry32(0);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('seed MAX_SAFE_INTEGER produces valid output', () => {
+        const rng = mulberry32(Number.MAX_SAFE_INTEGER);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('negative seed produces valid output', () => {
+        const rng = mulberry32(-1);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('cumulative distribution roughly linear', () => {
+        const rng = mulberry32(42);
+        const n = 5000;
+        let below25 = 0, below50 = 0, below75 = 0;
+        for (let i = 0; i < n; i++) {
+            const v = rng();
+            if (v < 0.25) below25++;
+            if (v < 0.50) below50++;
+            if (v < 0.75) below75++;
+        }
+        assert.ok(Math.abs(below25 / n - 0.25) < 0.03);
+        assert.ok(Math.abs(below50 / n - 0.50) < 0.03);
+        assert.ok(Math.abs(below75 / n - 0.75) < 0.03);
+    });
+
+    it('two consecutive values are not equal', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 1000; i++) {
+            const a = rng(), b = rng();
+            assert.notEqual(a, b);
+        }
+    });
+
+    it('period is at least 10000', () => {
+        const rng = mulberry32(42);
+        const first = rng();
+        for (let i = 1; i < 10000; i++) {
+            if (rng() === first) {
+                assert.fail('period too short at ' + i);
+            }
+        }
+    });
+
+    it('createRng with same seed matches mulberry32', () => {
+        const a = createRng(99);
+        const b = mulberry32(99);
+        for (let i = 0; i < 100; i++) {
+            assert.equal(a(), b());
+        }
+    });
 });

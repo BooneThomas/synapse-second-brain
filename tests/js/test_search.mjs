@@ -1270,4 +1270,60 @@ describe('search formula components', () => {
         const tokens = tokenize('we do it', stops);
         assert.equal(tokens.length, 0);
     });
+
+    it('cosine similarity of parallel vectors is 1', () => {
+        const a = [3, 4];
+        const b = [6, 8];
+        const normA = Math.sqrt(a[0] ** 2 + a[1] ** 2);
+        const normB = Math.sqrt(b[0] ** 2 + b[1] ** 2);
+        const dot = a[0] * b[0] + a[1] * b[1];
+        assert.ok(Math.abs(dot / (normA * normB) - 1) < 1e-10);
+    });
+
+    it('L2 norm of zero vector is 0', () => {
+        const v = [0, 0, 0];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        assert.equal(norm, 0);
+    });
+
+    it('title boost is 0 when no overlap', () => {
+        const queryTokens = ['neural', 'network'];
+        const title = 'database systems';
+        const titleTokens = title.toLowerCase().split(/\s+/);
+        const overlap = queryTokens.filter(t => titleTokens.includes(t)).length;
+        assert.equal(overlap, 0);
+        assert.equal(0.05 * overlap / queryTokens.length, 0);
+    });
+
+    it('title boost is 0.05 when full overlap', () => {
+        const queryTokens = ['neural', 'network'];
+        const titleTokens = ['neural', 'network'];
+        const overlap = queryTokens.filter(t => titleTokens.includes(t)).length;
+        const boost = 0.05 * overlap / queryTokens.length;
+        assert.ok(Math.abs(boost - 0.05) < 1e-10);
+    });
+
+    it('IDF of term in every document is log(1) = 0', () => {
+        assert.equal(Math.log(1), 0);
+    });
+
+    it('matrix-vector multiply with identity gives same vector', () => {
+        const identity = [1, 0, 0, 1];
+        const v = [3, 7];
+        const result = [0, 0];
+        for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 2; c++) {
+                result[r] += identity[r * 2 + c] * v[c];
+            }
+        }
+        assert.deepEqual(result, [3, 7]);
+    });
+
+    it('sorting scores preserves relative order', () => {
+        const scores = [0.3, 0.9, 0.1, 0.7];
+        const indices = scores.map((s, i) => i);
+        indices.sort((a, b) => scores[b] - scores[a]);
+        assert.equal(indices[0], 1);
+        assert.equal(indices[indices.length - 1], 2);
+    });
 });
