@@ -665,4 +665,93 @@ describe('mulberry32 distribution', () => {
             assert.ok(isFinite(product));
         }
     });
+
+    it('floor(rng * 2) produces both 0 and 1', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 20; i++) seen.add(Math.floor(rng() * 2));
+        assert.equal(seen.size, 2);
+    });
+
+    it('kurtosis is near 1.8 for uniform distribution', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        const vals = Array.from({ length: n }, () => rng());
+        const mean = vals.reduce((s, v) => s + v, 0) / n;
+        const m2 = vals.reduce((s, v) => s + (v - mean) ** 2, 0) / n;
+        const m4 = vals.reduce((s, v) => s + (v - mean) ** 4, 0) / n;
+        const kurt = m4 / (m2 * m2);
+        assert.ok(Math.abs(kurt - 1.8) < 0.2, `kurtosis ${kurt}`);
+    });
+
+    it('proportion above 0.5 is near 50%', () => {
+        const rng = mulberry32(42);
+        let above = 0;
+        const n = 10000;
+        for (let i = 0; i < n; i++) if (rng() > 0.5) above++;
+        assert.ok(Math.abs(above / n - 0.5) < 0.02);
+    });
+
+    it('mean absolute deviation is near 0.25', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        const vals = Array.from({ length: n }, () => rng());
+        const mean = vals.reduce((s, v) => s + v, 0) / n;
+        const mad = vals.reduce((s, v) => s + Math.abs(v - mean), 0) / n;
+        assert.ok(Math.abs(mad - 0.25) < 0.02, `MAD ${mad}`);
+    });
+
+    it('no three consecutive equal values in 10000', () => {
+        const rng = mulberry32(42);
+        let prev1 = rng(), prev2 = rng();
+        for (let i = 2; i < 10000; i++) {
+            const v = rng();
+            assert.ok(!(v === prev1 && v === prev2));
+            prev2 = prev1;
+            prev1 = v;
+        }
+    });
+
+    it('bit 3 is unbiased', () => {
+        const rng = mulberry32(42);
+        let count = 0;
+        for (let i = 0; i < 1000; i++) {
+            if (Math.floor(rng() * 256) & 8) count++;
+        }
+        assert.ok(count > 400 && count < 600, `bit 3 count ${count}`);
+    });
+
+    it('resetting with same seed reproduces after burn-in', () => {
+        const a = mulberry32(42);
+        for (let i = 0; i < 500; i++) a();
+        const after = [a(), a(), a()];
+        const b = mulberry32(42);
+        for (let i = 0; i < 500; i++) b();
+        assert.deepEqual([b(), b(), b()], after);
+    });
+
+    it('even and odd draws have similar means', () => {
+        const rng = mulberry32(42);
+        let evenSum = 0, oddSum = 0;
+        for (let i = 0; i < 200; i++) {
+            const v = rng();
+            if (i % 2 === 0) evenSum += v; else oddSum += v;
+        }
+        assert.ok(Math.abs(evenSum / 100 - oddSum / 100) < 0.1);
+    });
+
+    it('floor(rng * 100) produces at least 80 unique in 500 draws', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 500; i++) seen.add(Math.floor(rng() * 100));
+        assert.ok(seen.size >= 80);
+    });
+
+    it('two adjacent seeds differ at every position', () => {
+        const a = mulberry32(1000);
+        const b = mulberry32(1001);
+        let diffs = 0;
+        for (let i = 0; i < 10; i++) if (a() !== b()) diffs++;
+        assert.equal(diffs, 10);
+    });
 });

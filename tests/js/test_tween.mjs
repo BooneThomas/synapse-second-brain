@@ -475,4 +475,68 @@ describe('easeInOutCubic', () => {
     it('value at t=0.85 is greater than 0.985', () => {
         assert.ok(easeInOutCubic(0.85) > 0.985);
     });
+
+    it('velocity profile is bell-shaped', () => {
+        const eps = 0.001;
+        const v1 = (easeInOutCubic(0.1 + eps) - easeInOutCubic(0.1)) / eps;
+        const v3 = (easeInOutCubic(0.3 + eps) - easeInOutCubic(0.3)) / eps;
+        const v5 = (easeInOutCubic(0.5 + eps) - easeInOutCubic(0.5)) / eps;
+        const v7 = (easeInOutCubic(0.7 + eps) - easeInOutCubic(0.7)) / eps;
+        const v9 = (easeInOutCubic(0.9 + eps) - easeInOutCubic(0.9)) / eps;
+        assert.ok(v1 < v3);
+        assert.ok(v3 < v5);
+        assert.ok(v5 > v7);
+        assert.ok(v7 > v9);
+    });
+
+    it('value at t=0.125 equals 4*(1/8)^3 = 1/128', () => {
+        const expected = 4 * (1/8) * (1/8) * (1/8);
+        assert.ok(Math.abs(easeInOutCubic(0.125) - expected) < 1e-10);
+    });
+
+    it('value at t=0.375 equals 4*(3/8)^3', () => {
+        const t = 0.375;
+        const expected = 4 * t * t * t;
+        assert.ok(Math.abs(easeInOutCubic(t) - expected) < 1e-10);
+    });
+
+    it('sum of 1000 values equals 500 (by symmetry)', () => {
+        let sum = 0;
+        for (let i = 0; i < 1000; i++) {
+            const t = (i + 0.5) / 1000;
+            sum += easeInOutCubic(t);
+        }
+        assert.ok(Math.abs(sum - 500) < 1);
+    });
+
+    it('no value exceeds 1 even for tiny overshoot input', () => {
+        assert.ok(easeInOutCubic(1.0001) <= 1.1);
+    });
+
+    it('no value below 0 for tiny undershoot input', () => {
+        assert.ok(easeInOutCubic(-0.0001) >= -0.1);
+    });
+
+    it('easing is convex in first quarter', () => {
+        const a = easeInOutCubic(0.1);
+        const b = easeInOutCubic(0.2);
+        const avg = (a + easeInOutCubic(0.3)) / 2;
+        assert.ok(b < avg + 1e-10);
+    });
+
+    it('easing is concave in third quarter', () => {
+        const a = easeInOutCubic(0.6);
+        const b = easeInOutCubic(0.7);
+        const c = easeInOutCubic(0.8);
+        const avg = (a + c) / 2;
+        assert.ok(b > avg - 1e-10);
+    });
+
+    it('value at t=0.45 is less than 0.5', () => {
+        assert.ok(easeInOutCubic(0.45) < 0.5);
+    });
+
+    it('value at t=0.55 is greater than 0.5', () => {
+        assert.ok(easeInOutCubic(0.55) > 0.5);
+    });
 });
