@@ -1,0 +1,46 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { tokenize } from '../../site/js/text.js';
+
+const STOPS = new Set(['the', 'is', 'of', 'and', 'in', 'to', 'for', 'with', 'on', 'at']);
+
+describe('tokenize', () => {
+    it('lowercases and splits on non-alphanumeric', () => {
+        const tokens = tokenize('Hello World!', STOPS);
+        assert.deepEqual(tokens, ['hello', 'world']);
+    });
+
+    it('drops short tokens (< 2 chars)', () => {
+        const tokens = tokenize('I am a test', STOPS);
+        assert.deepEqual(tokens, ['am', 'test']);
+    });
+
+    it('drops pure digit tokens', () => {
+        const tokens = tokenize('version 42 release', STOPS);
+        assert.deepEqual(tokens, ['version', 'release']);
+    });
+
+    it('drops stopwords', () => {
+        const tokens = tokenize('the cat is on the mat', STOPS);
+        assert.deepEqual(tokens, ['cat', 'mat']);
+    });
+
+    it('handles NFKD normalization (accents)', () => {
+        const tokens = tokenize('café résumé naïve', STOPS);
+        assert.deepEqual(tokens, ['cafe', 'resume', 'naive']);
+    });
+
+    it('handles empty input', () => {
+        assert.deepEqual(tokenize('', STOPS), []);
+    });
+
+    it('keeps alphanumeric mixed tokens', () => {
+        const tokens = tokenize('h2o co2 abc123', STOPS);
+        assert.deepEqual(tokens, ['h2o', 'co2', 'abc123']);
+    });
+
+    it('works without stopwords set', () => {
+        const tokens = tokenize('the quick fox');
+        assert.deepEqual(tokens, ['the', 'quick', 'fox']);
+    });
+});

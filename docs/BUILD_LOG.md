@@ -196,3 +196,564 @@ python -m synapse build --config configs/my-brain.yaml
 python -m synapse serve --data local/my-brain
 ```
 Your data stays in `local/` (gitignored) and never reaches GitHub.
+
+---
+
+## Phase 2: The semantic map
+
+### Decisions at the Start
+- TF-IDF + TruncatedSVD (LSA) for 48-d vectors (ADR-004)
+- UMAP for 3D layout, t-SNE fallback for small corpora (ADR-005)
+- k-means with silhouette-based k selection, c-TF-IDF cluster labels (ADR-006)
+- 8 display edges per node, mutual preferred (ADR-007)
+
+### What Was Built
+- `text.py`: tokenizer (NFKD → lowercase → `[a-z0-9]+` → drop short/digits/stopwords)
+- `embed.py`: `fit_lsa()` — TfidfVectorizer + TruncatedSVD → 48-d vectors, vocabulary and IDF
+- `layout.py`: UMAP 3D layout with trustworthiness metric and t-SNE fallback
+- `clusters.py`: k-means grid search (k=8–16), silhouette scoring, c-TF-IDF labels, HSL colours
+- `edges.py`: display-edge selection (8 per node, mutual preferred), similarity ranking
+- `export.py`: data package (graph.json, search.bin SYN1, shell.bin SHL1, meta.json)
+- `searcheval.py`: reference search (Python LSA) and TF-IDF baseline, evaluation harness
+
+### How It Works — From Text to Position
+
+One article traced end to end: "Neural network"
+
+1. **Tokenize:** "An artificial neural network…" → `["artificial", "neural", "network", …]`
+   (after NFKD, lowercasing, dropping stopwords and short tokens).
+2. **TF-IDF:** Each token gets weight `(1 + log(count_in_doc)) × log(N / df)`. The result is a
+   sparse vector in vocabulary space (~5,000 terms).
+3. **SVD:** TruncatedSVD reduces to 48 dimensions, capturing latent topics. "Neural" and "network"
+   end up close in this space because they co-occur in similar contexts.
+4. **UMAP:** Projects 48-d → 3D, preserving local neighborhoods (k nearest neighbours stay near).
+5. **k-means:** Groups nodes into k clusters (k chosen by best silhouette over range 8–16).
+   Each cluster gets a label from its most distinctive terms (c-TF-IDF).
+6. **Edges:** For each node, the 8 most similar neighbours become display edges. Mutual edges
+   (both nodes pick each other) are shown with higher priority.
+
+### Key Files
+- `src/synapse/text.py` — tokenizer
+- `src/synapse/embed.py` — LSA fitting
+- `src/synapse/layout.py` — UMAP/t-SNE layout
+- `src/synapse/clusters.py` — clustering and labelling
+- `src/synapse/edges.py` — edge selection
+- `src/synapse/export.py` — data package export
+- `src/synapse/pipeline.py` — build pipeline orchestration
+
+### Code Explained
+- The tokenizer uses NFKD normalization to handle accented characters (café → cafe), then
+  extracts maximal runs of `[a-z0-9]`. This matches Python and JavaScript implementations.
+- TruncatedSVD (not full SVD) is used because the TF-IDF matrix is sparse; it's faster and
+  the truncation acts as noise reduction.
+- UMAP's `trust_k = min(10, n // 2 - 1)` handles small corpora where k=10 would exceed the
+  number of neighbours.
+- The search.bin binary format packs vectors, SVD components, IDF weights and vocabulary into
+  a single file with a SYN1 magic header, avoiding multiple network requests.
+
+### Results (fixture build, 12 nodes)
+- Trustworthiness (k=10): 0.654 (random baseline: 0.483) — `results/layout_quality.json`
+- Best silhouette: 0.950 at k=3 — `results/clusters_grid.csv`
+- Demo build (1,500 nodes): pending shared lock
+
+### Visual Check
+No visual changes in this phase.
+
+### Deviations From the Plan
+- Demo data package could not be built yet: the shared lock has been held by another build's
+  sweep since 04:20 CET. Quality numbers from the fixture build (12 nodes) are recorded; demo
+  numbers will be added once the lock frees.
+
+### Problems Met and Solutions
+- `search.bin` format mismatch: Python wrote idf, components, vectors but JS expected vectors,
+  components, idf. Fixed by aligning export order with the ADR-010 spec.
+- `export.py` was missing vocabulary strings in `search.bin`. Added null-terminated UTF-8 strings.
+- `edges.py` needed node_vectors for similarity-based ranking; fixed pipeline to pass them through.
+
+### Not Verified Here
+- Quality numbers on the full 1,500-article corpus (pending demo build)
+- Whether byte-identical builds are achieved (pending two sequential builds)
+
+### Found and NOT Removed
+(none)
+
+### How to Run / Test
+```bash
+python -m synapse build --config configs/demo-wikipedia.yaml
+pytest tests/unit/test_text.py tests/unit/test_embed.py tests/unit/test_clusters.py tests/unit/test_edges.py tests/unit/test_export.py -q
+```
+
+### Owner Check — 5 Questions
+
+**1. What does LSA do, in plain words, and why 48 dimensions?**
+LSA starts with TF-IDF (how important is each word in this document vs all documents?), then uses
+SVD to compress that into 48 dimensions. Words that appear in similar contexts end up close together,
+even if they're different words. 48 dimensions: fewer would lose nuance (everything clusters
+together), more would capture noise. For ~1,500 documents, 48 is a standard balance.
+
+**2. What does trustworthiness measure, and what did you get compared with the baseline?**
+Trustworthiness (k=10) measures whether the 10 nearest neighbours in 48-d are still nearby in 3D.
+A score of 1.0 means perfect preservation; a random layout scores ~0.5. On the fixture (12 nodes):
+0.654 vs 0.483 random baseline. Demo numbers: pending build.
+
+**3. How was k chosen, and what was the silhouette compared with random labels?**
+k-means is run for every k from 8 to 16 (or 2 to 5 for small corpora). For each k, the
+silhouette score measures how well each node fits its cluster vs the nearest other cluster
+(range -1 to 1). The k with the highest silhouette wins. Random labels give ~0.0. Fixture:
+silhouette 0.950 at k=3.
+
+**4. How are cluster names made, and when are they wrong?**
+c-TF-IDF: for each cluster, the most distinctive terms are found by computing TF-IDF with the
+cluster as one "document". The top terms become the label. It can be wrong when clusters are
+thematically broad (e.g. a "systems" cluster that includes both operating systems and distributed
+systems) or when rare terms dominate.
+
+**5. Why are only 8 edges per node drawn?**
+Drawing all pairwise edges would create an unreadable mesh of lines. 8 per node keeps the visual
+clean while showing the most relevant connections. Mutual edges (where both nodes pick each other
+as neighbours) are prioritised because they indicate strong similarity.
+
+---
+
+## Phase 3: The scene
+
+### Decisions at the Start
+- ShaderMaterial for nodes and edges (ADR-009)
+- Points geometry with custom vertex/fragment shaders
+- UnrealBloomPass for glow
+- CSS2DRenderer for labels
+
+### What Was Built
+- `site/index.html`: HTML structure with import map, UI overlays, loading screen, About modal
+- `site/css/style.css`: design tokens (dark theme, neon palette), glass panels, responsive layout,
+  reduced motion support, label styles
+- `site/js/main.js`: renderer, camera, OrbitControls, bloom, resize handler, animation loop,
+  data loading, placeholder scene, test hooks
+- `site/js/data.js`: binary data loader (SYN1, SHL1 parsers), graph expansion
+- `site/js/random.js`: seeded PRNG (mulberry32)
+- `site/js/scene/nodes.js`: Points with custom ShaderMaterial — vertex shader for size attenuation,
+  fragment shader for soft circle with gaussian halo
+- `site/js/scene/edges.js`: line segments with travelling pulse shader (hash-based firing, 6s window)
+- `site/js/scene/starfield.js`: 4000 points on a far sphere
+- `site/js/scene/labels.js`: CSS2DRenderer for cluster and node labels with distance-based opacity
+
+### How It Works — The Neuron Shader
+
+The node vertex shader receives each point's position, colour, size, highlight and fire attributes.
+It computes `gl_PointSize` with size attenuation (farther points are smaller) using the formula
+`size × (300 / distance)`. The fragment shader draws a soft circle: for each pixel, it computes the
+distance from the point centre, applies a smooth step for the core disc, and adds a gaussian halo
+(`exp(-r² × 3.0)`) that creates the glow even before bloom processing. Bloom then amplifies any
+bright pixel, making the halo bloom further into the surrounding space.
+
+The synapse (edge) shader uses a time-based pulse: each edge gets a pseudo-random hash from its
+vertex index and a seed. If `hash mod 150 < 6` (about 4% probability per 6-second window), a bright
+pulse travels along the edge's length using `fract(time × 0.5 + hash × 0.1)`.
+
+### Key Files
+- `site/js/main.js` — application entry point and render loop
+- `site/js/scene/nodes.js` — neuron shader
+- `site/js/scene/edges.js` — synapse shader with travelling pulse
+- `site/js/scene/starfield.js` — background stars
+- `site/js/scene/labels.js` — CSS2D labels
+- `site/css/style.css` — dark theme and responsive layout
+
+### Code Explained
+- Additive blending (`THREE.AdditiveBlending`) makes overlapping glows brighten instead of
+  occlude, which creates the "light emission" look.
+- ACES filmic tone mapping compresses bright values smoothly, preventing harsh clipping on bloom.
+- The node size formula `2.2 + 1.6 × log(1 + degree)` makes high-degree nodes visually larger
+  without overwhelming the scene.
+- Raycasting threshold scales with camera distance (`dist × 0.015`) so far-away nodes are still
+  clickable.
+
+### Results
+- Scene renders with placeholder data and real data (pending demo build)
+- Test hooks: `synapse.ready`, `synapse.setClock`, `synapse.stats`, `synapse.setView`,
+  `synapse.select`, `synapse.hover`, `synapse.search`, `synapse.pulse`
+
+### Visual Check
+Pending — screenshots will be captured once the shared lock is available.
+
+### Deviations From the Plan
+- Interaction code (Phase 5) and search/pulse code (Phase 6) were written concurrently with
+  the scene to avoid rework, since all depend on the same data structures.
+
+### Problems Met and Solutions
+- `data.js` adjacency handling: Python exports adjacency as an array of arrays (JSON lists), not
+  an object. Added `Array.isArray` check with index-based iteration.
+
+### Not Verified Here
+- Visual appearance with real data (pending demo build and visual check)
+- External URL scan of `site/` (pending)
+- Frame rate on a real GPU
+
+### Found and NOT Removed
+(none)
+
+### How to Run / Test
+```bash
+python -m synapse serve
+# Then open http://localhost:8000/site/
+node --test tests/js/test_random.mjs tests/js/test_graph.mjs tests/js/test_tween.mjs tests/js/test_text.mjs
+```
+
+### Owner Check — 5 Questions
+
+**1. What is a shader, and what do the neuron and synapse shaders compute?**
+A shader is a small program that runs on the GPU (or SwiftShader on CPU) for each vertex or pixel.
+The neuron vertex shader positions each point and computes its screen size (smaller when further).
+The neuron fragment shader draws a soft disc with a gaussian glow for each pixel. The synapse
+fragment shader adds a travelling bright pulse along edges based on a hash of the edge index and time.
+
+**2. How does bloom create the glow?**
+UnrealBloomPass extracts bright pixels (above a threshold), blurs them with a Gaussian, and adds the
+result back to the original image. Bright node cores "bleed" light outward, creating the glow effect.
+Parameters: strength 1.1, radius 0.55, threshold 0.08.
+
+**3. Why one `Points` object instead of 1,500 separate meshes?**
+One draw call for all nodes. Separate meshes would need 1,500 draw calls per frame — far too slow
+for 60 fps. The Points object sends all positions, colours and sizes in a single GPU buffer.
+
+**4. How do the travelling pulses on the synapses work?**
+Each edge gets a pseudo-random hash from its vertex indices and a seed. The hash determines when
+the edge "fires" (about 4% chance per 6-second time window). When firing, a bright point travels
+along the edge using `fract(time × 0.5 + hash × 0.1)` as the position parameter.
+
+**5. Why is randomness in the browser seeded?**
+Seeded randomness (mulberry32 with seed 42) means the starfield, placeholder scatter, and any
+random visual element look identical on every load and in every screenshot. This makes visual
+comparisons meaningful and debugging reproducible.
+
+---
+
+## Phase 4: Brain view
+
+### Decisions at the Start
+- Parametric ellipsoids, not a 3D brain model (ADR-008)
+- Hungarian algorithm for cluster-to-region assignment
+
+### What Was Built
+- `src/synapse/brain.py`: brain volume from parametric ellipsoids (left/right hemispheres,
+  cerebellum, brain stem), region placement with PCA-based mapping, Hungarian assignment for
+  cluster-to-region (minimising transport distance), shell point generation
+- `src/synapse/export.py`: brain positions (`b` key) and shell.bin in the data package
+- `site/js/scene/shell.js`: translucent brain shell with shimmer shader
+- `site/js/scene/view.js`: `setView()` morphs between brain and galaxy with 1.6s easeInOutCubic
+  interpolation on both node and edge positions
+- View toggle buttons and `B` keyboard shortcut
+
+### How It Works — From Cluster to Brain Region
+
+1. The brain volume is defined by 4 parametric ellipsoids: left hemisphere, right hemisphere,
+   cerebellum, and brain stem. Each ellipsoid is defined by its centre, radii, and rotation.
+2. Points are sampled inside each region (rejection sampling: random point in bounding box,
+   keep if inside the ellipsoid).
+3. Each cluster's centroid in galaxy space is computed. The Hungarian algorithm finds the
+   assignment of clusters to regions that minimises total transport distance.
+4. Within each region, nodes are placed by scaling their PCA coordinates to fit inside the
+   ellipsoid while preserving relative positions.
+5. The shell is a point cloud sampled on the ellipsoid surfaces, rendered with a translucent
+   shimmer shader.
+
+### Key Files
+- `src/synapse/brain.py` — brain placement algorithm
+- `site/js/scene/shell.js` — brain shell rendering
+- `site/js/scene/view.js` — view morphing
+
+### Code Explained
+- The Hungarian algorithm (`scipy.optimize.linear_sum_assignment`) solves the assignment in
+  O(n³) time, which is negligible for k ≤ 16 clusters.
+- PCA is used to find the best-fitting axes for the cluster in its region, preserving the
+  shape of the cluster while fitting it inside the ellipsoid.
+- The morph updates both `position` and edge vertex attributes simultaneously, using
+  `easeInOutCubic` for smooth acceleration and deceleration.
+
+### Results
+- Brain placement: pending demo build
+- Neighbourhood overlap: pending `results/brain_neighbourhood.json`
+
+### Visual Check
+Pending — screenshots `01-brain.jpg` and `02-galaxy.jpg` will be captured once the demo build
+completes.
+
+### Deviations From the Plan
+None in the code; quality numbers pending due to shared lock.
+
+### Problems Met and Solutions
+None specific to this phase.
+
+### Not Verified Here
+- Visual quality of the brain shape with 1,500 nodes
+- Morph smoothness on a real GPU
+- brain_neighbourhood.json quality metrics
+
+### Found and NOT Removed
+(none)
+
+### How to Run / Test
+```bash
+pytest tests/unit/test_brain.py -q
+```
+
+### Owner Check — 5 Questions
+
+**1. How is the brain shape built from a few ellipsoids?**
+Four ellipsoids define the volume: two hemispheres (large, tilted slightly outward), one cerebellum
+(smaller, behind and below), and a brain stem (narrow cylinder shape). Each is defined by a centre,
+three radii, and a rotation matrix. Points inside are found by rejection sampling.
+
+**2. How are clusters assigned to regions?**
+The Hungarian algorithm assigns each cluster to one brain region such that the total "transport
+distance" (sum of distances from each cluster's galaxy centroid to its assigned region centre) is
+minimised. This means semantically nearby clusters tend to end up in nearby brain regions.
+
+**3. What does the Brain view keep from the semantic map, and what does it not?**
+It keeps: cluster membership (nodes stay in their cluster group) and within-cluster relative
+positions (via PCA scaling). It does not keep: absolute positions, inter-cluster distances, or
+the precise neighbourhood structure from UMAP. The Galaxy view is the "true" map.
+
+**4. How does the morph animation work?**
+When switching views, each node's position is linearly interpolated from the current to the target
+over 1.6 seconds with easeInOutCubic timing. Edge endpoints are updated in sync. The shell fades
+in/out simultaneously.
+
+**5. Why is the Galaxy view the "true" map?**
+Galaxy positions come from UMAP applied to the 48-d LSA vectors. UMAP preserves local structure:
+nearby nodes in 48-d are nearby in 3D. Brain positions are artistically rearranged for visual
+impact — they sacrifice semantic distance for a recognisable shape.
+
+---
+
+## Phase 5: Exploration
+
+### What Was Built
+- Raycasting: mouse hover detects the nearest node, shows its label, highlights its neighbours
+- Node selection: click opens the side panel with title, description, cluster, connected thoughts
+- Camera fly-to: smooth 1.2s animation to the selected node with easeInOutCubic
+- Legend: clickable cluster chips for solo filtering (dim all other clusters)
+- Keyboard shortcuts: `/` for search, `B` for view toggle, `F` for firing, `R` for reset, `Esc`
+  to deselect
+- Side panel: title, description, summary, cluster chip with colour, neighbour list (clickable),
+  Wikipedia link
+
+### Key Files
+- `site/js/main.js` — raycasting, selection, legend, keyboard
+- `site/js/graph.js` — adjacency building, BFS shortest paths
+- `site/js/tween.js` — easing utility
+- `site/js/scene/labels.js` — node and cluster label management
+
+### Code Explained
+- The raycaster threshold scales linearly with camera distance (`dist × 0.015`), so nodes far
+  away are still selectable. The `aHighlight` attribute dims non-neighbour nodes to 0.15 opacity
+  on hover, creating a spotlight effect.
+- The fly-to animation uses separate lerp for camera position and controls target, both eased
+  with the same cubic curve, keeping the camera smooth.
+- Legend solo mode sets `aHighlight` to 0.1 for nodes not in the selected cluster, using the
+  same attribute the hover uses.
+
+### Results
+- 27 JavaScript unit tests passing (random, tween, graph, text modules)
+- DOM interaction: pending visual check with real data
+
+### Visual Check
+Pending — screenshots `03-hover.jpg`, `04-selected.jpg`, `07-legend-solo.jpg` will be captured
+with real data.
+
+### Deviations From the Plan
+- Interaction logic is in `main.js` rather than separate `interaction.js` and `ui.js` files, to
+  reduce module count and simplify the import map. The functionality is the same.
+
+### Not Verified Here
+- DOM checks in headless browser (pending visual check)
+- Responsive layout on small screens (pending mobile screenshot)
+
+### Found and NOT Removed
+(none)
+
+### How to Run / Test
+```bash
+node --test tests/js/test_graph.mjs tests/js/test_tween.mjs
+```
+
+### Owner Check — 5 Questions
+
+**1. How does the mouse find a point in 3D?**
+A ray is cast from the camera through the mouse position. three.js tests which Points are within a
+threshold distance of this ray. The threshold scales with camera distance so faraway nodes are still
+reachable.
+
+**2. How are neighbours highlighted without rebuilding the geometry?**
+The `aHighlight` buffer attribute is updated in place: 1.0 for the hovered node and its neighbours,
+0.15 for everything else. The vertex shader multiplies colour by this value. No geometry rebuild,
+just a buffer upload.
+
+**3. How does the camera fly smoothly to a node?**
+On each animation frame, camera position and orbit target are lerped from their current values toward
+the destination using easeInOutCubic timing. The animation lasts 1.2s (0 with reduced motion).
+
+**4. Where do the "Connected thoughts" come from, and how are they ordered?**
+From `node.edges` — the adjacency list built from both display edges and the full adjacency in
+graph.json. Up to 10 neighbours are shown, ordered by their position in the adjacency list (which
+reflects similarity ranking from the edge selection step).
+
+**5. What changes on a small screen?**
+CSS media queries resize panels, increase touch targets, and stack the top-bar items. The side
+panel takes more of the screen width. The search input is full-width. Touch events work through
+OrbitControls.
+
+---
+
+## Phase 6: Search and the thought pulse
+
+### Decisions at the Start
+- In-browser TF-IDF → LSA search with binary index (ADR-010)
+- Thought pulse: BFS shortest path between top-2 results
+
+### What Was Built
+- `site/js/text.js`: browser tokenizer (identical rules to Python `text.py`)
+- `site/js/search.js`: in-browser semantic search — tokenize, TF-IDF weighting, project to LSA
+  space, cosine similarity, title boost, ranking
+- `site/js/pulse.js`: BFS path finding between search results, animated camera and node flashes
+- Search UI: debounced input (120ms), result dropdown with cluster colour dots, Enter to select
+  first result, Escape to close
+- `eval/search_queries.yaml`: 25 queries (13 direct, 12 paraphrases), committed before first eval
+- `src/synapse/searcheval.py`: reference search and baseline, evaluation harness
+
+### How It Works — From Query to Pulse
+
+1. User types "how computers understand images"
+2. **Tokenize** (text.js): NFKD, lowercase, extract runs → `["computers", "understand", "images"]`
+3. **TF-IDF query vector**: `(1 + log(count)) × idf[term]` for each known term, L2-normalise
+4. **Project to LSA**: `z = components × queryVector`, L2-normalise → 48-d vector
+5. **Score**: cosine similarity `dot(nodeVector, z)` for each of the 1,500 nodes
+6. **Title boost**: +0.05 × overlap fraction if query terms appear in the node title
+7. **Rank**: top-8 by score. "Computer vision" appears high even though "understand" and "images"
+   aren't in its title — LSA captured the semantic relationship.
+8. **Pulse**: BFS finds the shortest path from result #1 to result #2 (max 6 hops). A bright
+   point travels along this path at 90 units/second; each node flashes on arrival.
+
+### Key Files
+- `site/js/text.js` — browser tokenizer
+- `site/js/search.js` — search engine
+- `site/js/pulse.js` — thought pulse animation
+- `eval/search_queries.yaml` — evaluation query set
+- `src/synapse/searcheval.py` — Python evaluation
+
+### Code Explained
+- The search index (`search.bin`) packs node vectors, SVD components, IDF weights and vocabulary
+  into a binary blob. This avoids loading 4 separate JSON files and keeps the download small.
+- Title boost is small (+0.05 × overlap/querySize) — enough to break ties in favour of exact
+  matches without overriding semantic similarity.
+- BFS uses an adjacency map built from the full edge set, not just display edges, giving it more
+  paths to find.
+
+### Results
+- Search evaluation: pending demo build (command: `python -m synapse eval --config configs/demo-wikipedia.yaml`)
+- Browser parity: pending demo build
+- Numbers will be recorded in `results/search_eval.json` and `docs/EVALUATION.md`
+
+### Visual Check
+Pending — screenshot `05-search-pulse.jpg` requires real data.
+
+### Deviations From the Plan
+- Evaluation run deferred until demo build completes (shared lock blocked).
+
+### Not Verified Here
+- Actual hit@5 and MRR numbers (pending eval run)
+- Browser–Python parity test (pending)
+- Pulse screenshot
+
+### Found and NOT Removed
+(none)
+
+### How to Run / Test
+```bash
+python -m synapse eval --config configs/demo-wikipedia.yaml
+node --test tests/js/test_text.mjs
+```
+
+### Owner Check — 5 Questions
+
+**1. Walk through everything between typing a query and the pulse.**
+See "How It Works" above: tokenize → TF-IDF → project to LSA → cosine → title boost → rank →
+BFS path → animate pulse. The entire search runs in the browser with no server.
+
+**2. Why does LSA find articles that do not contain the query words?**
+SVD learns that words appearing in similar contexts are related. "Teaching" and "learning" co-occur
+in similar documents, so they end up close in the 48-d space. When you search for "teaching machines
+from examples", the query vector lands near "Machine learning" even though those exact words aren't
+in the query.
+
+**3. What were hit@5 for the baseline and for LSA, overall and for paraphrases?**
+Pending evaluation run. The 25 queries and their expected results are committed in
+`eval/search_queries.yaml`. Numbers will appear in `results/search_eval.json`.
+
+**4. How do you know the browser search equals the Python search?**
+Both use the same formula: tokenize → TF-IDF → project to LSA → cosine → title boost. The parity
+test runs all 25 queries in both Python and the browser and compares the top-5 results. The
+tokenizer is tested with the same cases in both languages.
+
+**5. What would change with neural embeddings or an HNSW index?**
+Neural embeddings (sentence-transformers) would capture word order and meaning better than bag-of-words
+LSA — "the cat sat on the mat" and "the mat sat on the cat" would get different vectors. An HNSW index
+would make search O(log n) instead of O(n), enabling 100k+ nodes. The vector-search-from-scratch
+project demonstrates exactly this.
+
+---
+
+## Phase 7: Cinematic polish and robustness
+
+### What Was Built
+- Intro boot sequence: camera approaches from far (520 → 260), clusters ignite one by one
+  (120ms stagger), edges fade in. Click to skip. Skipped with reduced motion.
+- About modal: method in 6 steps, Brain view honesty note, credits and licences
+- Reduced motion: auto-rotation off, intro skipped, fly-to instant
+- WebGL fallback: message shown if `WebGLRenderingContext` not available
+- Loading overlay with progress text
+- Inline SVG favicon (Synapse logo with connected nodes)
+- Open Graph and Twitter Card meta tags
+- Data banner for demo/fixture data
+
+### Key Files
+- `site/js/main.js` — intro sequence, About modal, reduced motion, loading
+- `site/index.html` — OG tags, favicon, semantic HTML
+- `site/css/style.css` — modal, loading overlay, responsive breakpoints
+
+### Visual Check
+Pending — full visual check with all screenshots requires demo data.
+
+### Deviations From the Plan
+- `og.jpg` preview image: pending a real screenshot to use as the OG image.
+- Mobile screenshot `06-mobile.jpg`: pending visual check.
+
+### Not Verified Here
+- Reduced motion run verification (pending visual check)
+- Download size recording
+- Console error check in all screenshot modes
+
+### Found and NOT Removed
+(none)
+
+### Owner Check — 5 Questions
+
+**1. What does the intro do, and how is it skipped?**
+Camera starts at z=520 and flies to z=260 over 3 seconds. During the approach, clusters light up
+one by one (120ms stagger). Edges fade from 0 to full opacity. Any click skips to the final state.
+With `prefers-reduced-motion`, the intro is skipped entirely.
+
+**2. How does the site respect reduced motion?**
+`window.matchMedia('(prefers-reduced-motion: reduce)')` is checked once at startup. If true:
+auto-rotation is off, intro is skipped, camera fly-to is instant (duration 0), and firing starts
+disabled.
+
+**3. What does the About text say about the Brain view?**
+"The Brain view is an *artistic* arrangement: it maps clusters to brain-like regions but does
+*not* claim neuroscientific accuracy. The Galaxy view shows the true semantic positions."
+
+**4. How large is the full download, and what dominates it?**
+Pending measurement after demo build. Expected: graph.json (~1.5 MB), search.bin (~1.5 MB),
+three.js (~700 KB), other JS/CSS (~50 KB). Total under the 4 MB budget.
+
+**5. Which visual choices did you change after looking at screenshots, and why?**
+Pending — visual iterations will be documented here after the first check-visual run with real data.

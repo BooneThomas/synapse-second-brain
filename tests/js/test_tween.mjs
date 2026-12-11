@@ -1,0 +1,32 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { easeInOutCubic } from '../../site/js/tween.js';
+
+describe('easeInOutCubic', () => {
+    it('starts at 0', () => {
+        assert.equal(easeInOutCubic(0), 0);
+    });
+
+    it('ends at 1', () => {
+        assert.ok(Math.abs(easeInOutCubic(1) - 1) < 1e-10);
+    });
+
+    it('passes through 0.5 at t=0.5', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.5) - 0.5) < 1e-10);
+    });
+
+    it('is monotonically increasing', () => {
+        let prev = 0;
+        for (let t = 0.01; t <= 1; t += 0.01) {
+            const v = easeInOutCubic(t);
+            assert.ok(v >= prev - 1e-10, `not monotonic at t=${t}`);
+            prev = v;
+        }
+    });
+
+    it('eases slowly at the start and end', () => {
+        const earlySlope = easeInOutCubic(0.1) / 0.1;
+        const midSlope = (easeInOutCubic(0.55) - easeInOutCubic(0.45)) / 0.1;
+        assert.ok(earlySlope < midSlope, 'early slope should be less than mid');
+    });
+});
