@@ -305,3 +305,31 @@ class TestHslToRgbMore:
         result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
         for c in result["clusters"]:
             assert len(c["centroid_p"]) == 3
+
+
+class TestHslEdgeCases:
+    def test_white(self) -> None:
+        assert _hsl_to_rgb(0, 0.0, 1.0) == "#ffffff"
+
+    def test_black(self) -> None:
+        assert _hsl_to_rgb(0, 0.0, 0.0) == "#000000"
+
+    def test_mid_grey(self) -> None:
+        result = _hsl_to_rgb(0, 0.0, 0.5)
+        assert result.startswith("#")
+        r = int(result[1:3], 16)
+        g = int(result[3:5], 16)
+        b = int(result[5:7], 16)
+        assert r == g == b
+
+    def test_returns_7_char_string(self) -> None:
+        assert len(_hsl_to_rgb(42, 0.8, 0.5)) == 7
+
+    def test_hue_wrap_360(self) -> None:
+        assert _hsl_to_rgb(360, 1.0, 0.5) == _hsl_to_rgb(0, 1.0, 0.5)
+
+    def test_half_saturation(self) -> None:
+        result = _hsl_to_rgb(120, 0.5, 0.5)
+        assert result.startswith("#")
+        g = int(result[3:5], 16)
+        assert g > int(result[1:3], 16)

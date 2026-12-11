@@ -284,3 +284,29 @@ class TestMakeSummaryPunctuation:
         text = "abcde fghij"
         result = _make_summary(text, max_len=11)
         assert result == text
+
+    def test_summary_whitespace_only(self) -> None:
+        result = _make_summary("   \t\n  ")
+        assert isinstance(result, str)
+
+    def test_summary_newlines_in_text(self) -> None:
+        result = _make_summary("line one\nline two\nline three")
+        assert isinstance(result, str)
+
+    def test_summary_returns_string(self) -> None:
+        assert isinstance(_make_summary("test"), str)
+
+    def test_now_utc_has_T_separator(self) -> None:
+        ts = _now_utc()
+        assert "T" in ts
+
+    def test_now_utc_ends_with_z(self) -> None:
+        ts = _now_utc()
+        assert ts.endswith("Z")
+
+    def test_summary_single_word(self) -> None:
+        assert _make_summary("hello") == "hello"
+
+    def test_summary_max_len_one(self) -> None:
+        result = _make_summary("hello world", max_len=1)
+        assert isinstance(result, str)

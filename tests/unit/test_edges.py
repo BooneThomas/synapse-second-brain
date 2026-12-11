@@ -382,3 +382,36 @@ class TestEdges:
         notes = _make_linked_notes()
         result = compute_edges(notes)
         assert len(result["all_pairs"]) == len(set(result["all_pairs"]))
+
+    def test_pair_tuple_length(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for pair in result["all_pairs"]:
+            assert len(pair) == 2
+
+    def test_no_self_in_pairs(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=["a"], source="test"),
+        ]
+        result = compute_edges(notes)
+        for pair in result["all_pairs"]:
+            assert pair[0] != pair[1]
+
+    def test_degrees_sum_even(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert sum(result["degrees"]) % 2 == 0
+
+    def test_adjacency_has_all_nodes(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert len(result["adjacency"]) == len(notes)
+
+    def test_two_isolated_nodes(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=[], source="test"),
+            Note(id="b", title="B", description="", text="t", url="u", links=[], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
+        assert all(d == 0 for d in result["degrees"])

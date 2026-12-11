@@ -270,3 +270,31 @@ class TestBrainPointsProperties:
         pts = _sample_brain_points(100, seed=42)
         x_range = pts[:, 0].max() - pts[:, 0].min()
         assert x_range > 10
+
+    def test_shell_points_shape(self) -> None:
+        pts = _sample_shell_points(50, seed=1)
+        assert pts.shape[1] == 3
+
+    def test_brain_points_shape(self) -> None:
+        pts = _sample_brain_points(50, seed=1)
+        assert pts.shape[1] == 3
+
+    def test_shell_points_different_seeds(self) -> None:
+        a = _sample_shell_points(20, seed=1)
+        b = _sample_shell_points(20, seed=2)
+        assert not np.array_equal(a, b)
+
+    def test_brain_points_different_seeds(self) -> None:
+        a = _sample_brain_points(20, seed=1)
+        b = _sample_brain_points(20, seed=2)
+        assert not np.array_equal(a, b)
+
+    def test_shell_points_spread_y(self) -> None:
+        pts = _sample_shell_points(100, seed=42)
+        y_range = pts[:, 1].max() - pts[:, 1].min()
+        assert y_range > 10
+
+    def test_brain_points_z_range(self) -> None:
+        pts = _sample_brain_points(100, seed=42)
+        z_range = pts[:, 2].max() - pts[:, 2].min()
+        assert z_range > 5
