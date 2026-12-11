@@ -67,8 +67,8 @@
 
 ## Optional Phases (after Phase 8)
 - [ ] X1: Showcase video
-- [ ] X2: Time and recency
-- [ ] X3: Repository preset
+- [x] X2: Time and recency (brightness modulation from file mtime)
+- [x] X3: Repository preset (README hubs + Python docstring extraction)
 - [x] X4: Smaller search index (SYN2 int8 quantization: 74% reduction projected)
 - [ ] X5: Neural embeddings
 
