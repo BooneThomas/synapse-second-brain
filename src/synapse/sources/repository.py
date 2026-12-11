@@ -177,8 +177,10 @@ def ingest_repository(source: Any, cfg: Any) -> list[Note]:
                     tags=["python", name.split()[0]],
                     source="repository",
                     extra={
-                        "path": rel, "repo": repo_name,
-                        "symbol": name, "mtime": py_file.stat().st_mtime,
+                        "path": rel,
+                        "repo": repo_name,
+                        "symbol": name,
+                        "mtime": py_file.stat().st_mtime,
                     },
                 )
                 all_notes.append(note)

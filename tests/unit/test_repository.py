@@ -47,7 +47,8 @@ class TestExtractDocstring:
 
     def test_class_and_function_docs(self, tmp_path: Path) -> None:
         py = tmp_path / "funcs.py"
-        py.write_text(dedent("""\
+        py.write_text(
+            dedent("""\
             def compute_stuff(x, y):
                 \"\"\"Compute the weighted combination of x and y with special handling.\"\"\"
                 return x + y
@@ -55,7 +56,8 @@ class TestExtractDocstring:
             class DataProcessor:
                 \"\"\"Process data from multiple sources into a unified format.\"\"\"
                 pass
-        """))
+        """)
+        )
         docs = _extract_class_and_function_docs(py)
         assert len(docs) == 2
         names = [d[0] for d in docs]

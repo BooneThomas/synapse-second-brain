@@ -36,8 +36,12 @@ class TestKSelection:
 
         notes = [
             Note(
-                id=f"test:{i}", title=f"Note {i}", description="", text=f"text {i}",
-                url=f"https://example.com/{i}", source="test",
+                id=f"test:{i}",
+                title=f"Note {i}",
+                description="",
+                text=f"text {i}",
+                url=f"https://example.com/{i}",
+                source="test",
             )
             for i in range(150)
         ]

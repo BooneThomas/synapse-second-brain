@@ -83,9 +83,7 @@ def browser_top5() -> dict[str, list[str]]:
             browser = p.chromium.launch(args=CHROMIUM_ARGS)
             page = browser.new_page(viewport={"width": 800, "height": 600})
             page.goto(base_url, wait_until="networkidle", timeout=30000)
-            page.wait_for_function(
-                "window.synapse && window.synapse.ready", timeout=15000
-            )
+            page.wait_for_function("window.synapse && window.synapse.ready", timeout=15000)
 
             results = {}
             for q in SAMPLE_QUERIES:

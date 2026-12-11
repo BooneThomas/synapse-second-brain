@@ -9,59 +9,41 @@ from synapse.notes import Note
 def _make_notes(n: int = 20) -> list[Note]:
     """Create a small set of notes for testing."""
     topics = [
-        ("Neural networks", "Deep learning",
-         "Neural networks use layers of neurons to learn"),
-        ("Machine learning", "AI technique",
-         "Machine learning algorithms learn from data"),
-        ("Database systems", "Data storage",
-         "Database systems store and retrieve data"),
-        ("SQL queries", "Query language",
-         "SQL queries relational databases for records"),
-        ("Graph theory", "Mathematics",
-         "Graph theory studies nodes connected by edges"),
-        ("Python programming", "Coding language",
-         "Python is popular for data science tasks"),
-        ("Statistics", "Mathematics",
-         "Statistics analyzes and interprets numerical data"),
-        ("Linear algebra", "Mathematics",
-         "Linear algebra studies vectors and matrices"),
-        ("Computer vision", "AI field",
-         "Computer vision interprets visual information"),
-        ("NLP", "AI field",
-         "NLP processes human language computationally"),
-        ("Reinforcement learning", "AI technique",
-         "An agent learns by environment interaction"),
-        ("Data visualization", "Presentation",
-         "Data visualization communicates via charts"),
-        ("Cloud computing", "Infrastructure",
-         "Cloud computing provides on demand resources"),
-        ("Cryptography", "Security",
-         "Cryptography protects information with math"),
-        ("Operating systems", "Software",
-         "Operating systems manage hardware and software"),
-        ("Algorithm design", "Computer science",
-         "Algorithm design creates efficient procedures"),
-        ("Information retrieval", "Search",
-         "Information retrieval finds relevant documents"),
-        ("Robotics", "Engineering",
-         "Robotics combines engineering with computing"),
-        ("Quantum computing", "Computing",
-         "Quantum computers use qubits for computation"),
-        ("Ethics of AI", "Philosophy",
-         "AI ethics examines moral implications of AI"),
+        ("Neural networks", "Deep learning", "Neural networks use layers of neurons to learn"),
+        ("Machine learning", "AI technique", "Machine learning algorithms learn from data"),
+        ("Database systems", "Data storage", "Database systems store and retrieve data"),
+        ("SQL queries", "Query language", "SQL queries relational databases for records"),
+        ("Graph theory", "Mathematics", "Graph theory studies nodes connected by edges"),
+        ("Python programming", "Coding language", "Python is popular for data science tasks"),
+        ("Statistics", "Mathematics", "Statistics analyzes and interprets numerical data"),
+        ("Linear algebra", "Mathematics", "Linear algebra studies vectors and matrices"),
+        ("Computer vision", "AI field", "Computer vision interprets visual information"),
+        ("NLP", "AI field", "NLP processes human language computationally"),
+        ("Reinforcement learning", "AI technique", "An agent learns by environment interaction"),
+        ("Data visualization", "Presentation", "Data visualization communicates via charts"),
+        ("Cloud computing", "Infrastructure", "Cloud computing provides on demand resources"),
+        ("Cryptography", "Security", "Cryptography protects information with math"),
+        ("Operating systems", "Software", "Operating systems manage hardware and software"),
+        ("Algorithm design", "Computer science", "Algorithm design creates efficient procedures"),
+        ("Information retrieval", "Search", "Information retrieval finds relevant documents"),
+        ("Robotics", "Engineering", "Robotics combines engineering with computing"),
+        ("Quantum computing", "Computing", "Quantum computers use qubits for computation"),
+        ("Ethics of AI", "Philosophy", "AI ethics examines moral implications of AI"),
     ]
 
     notes = []
     for i in range(min(n, len(topics))):
         title, desc, text = topics[i]
-        notes.append(Note(
-            id=f"test:{i}",
-            title=title,
-            description=desc,
-            text=text,
-            url=f"https://example.com/{i}",
-            source="test",
-        ))
+        notes.append(
+            Note(
+                id=f"test:{i}",
+                title=title,
+                description=desc,
+                text=text,
+                url=f"https://example.com/{i}",
+                source="test",
+            )
+        )
     return notes
 
 

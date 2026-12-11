@@ -127,7 +127,8 @@ def export_package(
         vec_ranges[vec_ranges < 1e-10] = 1.0
         vec_q = np.clip(
             ((vectors32 - vec_mins) / vec_ranges * 255 - 128).round(),
-            -128, 127,
+            -128,
+            127,
         ).astype(np.int8)
         f.write(vec_q.tobytes())
 
@@ -140,7 +141,8 @@ def export_package(
         comp_ranges[comp_ranges < 1e-10] = 1.0
         comp_q = np.clip(
             ((components - comp_mins[:, None]) / comp_ranges[:, None] * 255 - 128).round(),
-            -128, 127,
+            -128,
+            127,
         ).astype(np.int8)
         f.write(comp_q.tobytes())
 

@@ -32,5 +32,13 @@ jobs:
       - name: Mypy
         run: .venv/bin/mypy src/synapse/
 
-      - name: Tests (no network, no browser)
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Python tests (no network, no browser)
         run: .venv/bin/pytest -m "not data and not slow and not browser" --tb=short -q
+
+      - name: JavaScript tests
+        run: node --test tests/js/*.mjs
