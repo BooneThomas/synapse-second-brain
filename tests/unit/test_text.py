@@ -210,6 +210,16 @@ class TestTokenizerRobustness:
         assert "hello" in tokens
         assert "world" in tokens
 
+    def test_url_like_input(self) -> None:
+        tokens = tokenize("https example com path page")
+        assert "example" in tokens
+        assert "page" in tokens
+
+    def test_camelcase(self) -> None:
+        tokens = tokenize("camelCase mixedCase")
+        assert "camelcase" in tokens
+        assert "mixedcase" in tokens
+
 
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:

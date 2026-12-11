@@ -119,3 +119,8 @@ class TestBrainPoints:
         assert pts.shape == (1, 3)
         inside, _ = _inside_brain(pts[0])
         assert inside
+
+    def test_many_points_bounded(self) -> None:
+        pts = _sample_brain_points(100)
+        radii = np.linalg.norm(pts, axis=1)
+        assert radii.max() < 200

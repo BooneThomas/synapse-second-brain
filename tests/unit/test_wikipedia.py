@@ -70,3 +70,12 @@ class TestExclusionRules:
     def test_introduction_to_not_excluded(self) -> None:
         excluded, _ = _is_excluded("Introduction to algorithms", {})
         assert not excluded
+
+    def test_valid_title_with_dash(self) -> None:
+        excluded, _ = _is_excluded("K-nearest neighbors", {})
+        assert not excluded
+
+    def test_disambiguation_key(self) -> None:
+        excluded, reason = _is_excluded("Test (disambiguation)", {"disambiguation": ""})
+        assert excluded
+        assert reason == "disambiguation"
