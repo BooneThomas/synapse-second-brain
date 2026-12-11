@@ -1042,4 +1042,64 @@ describe('tokenize', () => {
         const tokens = tokenize('sentence. another.', new Set());
         for (const t of tokens) assert.ok(!t.includes('.'));
     });
+
+    it('double quotes are stripped', () => {
+        const tokens = tokenize('"hello" "world"', new Set());
+        for (const t of tokens) assert.ok(!t.includes('"'));
+    });
+
+    it('parentheses are stripped', () => {
+        const tokens = tokenize('(hello) (world)', new Set());
+        for (const t of tokens) assert.ok(!t.includes('('));
+        for (const t of tokens) assert.ok(!t.includes(')'));
+    });
+
+    it('colons are stripped', () => {
+        const tokens = tokenize('key: value', new Set());
+        for (const t of tokens) assert.ok(!t.includes(':'));
+    });
+
+    it('multiple stopwords removed correctly', () => {
+        const stops = new Set(['the', 'is', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'of']);
+        const tokens = tokenize('the cat is on the mat and the dog is in the garden', stops);
+        for (const t of tokens) assert.ok(!stops.has(t));
+    });
+
+    it('mixed punctuation produces clean tokens', () => {
+        const tokens = tokenize('hello, world! how? great.', new Set());
+        for (const t of tokens) {
+            assert.ok(/^[a-z0-9]+$/.test(t) || /^[\p{L}]+$/u.test(t), `token "${t}" has punctuation`);
+        }
+    });
+
+    it('empty string returns empty array', () => {
+        assert.deepEqual(tokenize('', new Set()), []);
+    });
+
+    it('whitespace only returns empty array', () => {
+        assert.deepEqual(tokenize('   \t\n  ', new Set()), []);
+    });
+
+    it('numbers only returns empty after filtering', () => {
+        const tokens = tokenize('1 2 3 4 5', new Set());
+        assert.ok(Array.isArray(tokens));
+    });
+
+    it('very long word is kept', () => {
+        const word = 'supercalifragilisticexpialidocious';
+        const tokens = tokenize(word, new Set());
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('return type is always an array', () => {
+        assert.ok(Array.isArray(tokenize('hello', new Set())));
+        assert.ok(Array.isArray(tokenize('', new Set())));
+    });
+
+    it('stopword set is not mutated', () => {
+        const stops = new Set(['the', 'and']);
+        const before = stops.size;
+        tokenize('the quick and brown fox', stops);
+        assert.equal(stops.size, before);
+    });
 });

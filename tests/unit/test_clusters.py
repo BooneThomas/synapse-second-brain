@@ -468,3 +468,73 @@ class TestHslToRgbAdditional:
         ]
         compute_clusters(X, positions, notes, k_range=(2, 3), results_dir=tmp_path)
         assert (tmp_path / "clusters_grid.csv").exists()
+
+    def test_hsl_white(self) -> None:
+        assert _hsl_to_rgb(0, 0.0, 1.0) == "#ffffff"
+
+    def test_hsl_black(self) -> None:
+        assert _hsl_to_rgb(0, 0.0, 0.0) == "#000000"
+
+    def test_hsl_mid_grey(self) -> None:
+        result = _hsl_to_rgb(0, 0.0, 0.5)
+        r = int(result[1:3], 16)
+        assert 126 <= r <= 128
+
+    def test_hsl_returns_hex_string(self) -> None:
+        result = _hsl_to_rgb(42, 0.8, 0.6)
+        assert result.startswith("#")
+        assert len(result) == 7
+
+    def test_hsl_hue_wraparound(self) -> None:
+        assert _hsl_to_rgb(0, 1.0, 0.5) == _hsl_to_rgb(360, 1.0, 0.5)
+
+    def test_hsl_30_degree_steps_all_valid(self) -> None:
+        for h in range(0, 360, 30):
+            result = _hsl_to_rgb(h, 0.7, 0.5)
+            assert result.startswith("#")
+            assert len(result) == 7
+
+    def test_hsl_full_saturation_max_channel(self) -> None:
+        for h in [0, 60, 120, 180, 240, 300]:
+            result = _hsl_to_rgb(h, 1.0, 0.5)
+            r = int(result[1:3], 16)
+            g = int(result[3:5], 16)
+            b = int(result[5:7], 16)
+            assert max(r, g, b) == 255
+
+    def test_cluster_assignments_valid(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=30, centers=3, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(30, 3).astype(np.float64)
+        notes = [
+            Note(
+                id=f"t:{i}", title=f"N{i}", description="",
+                text=f"word{i}", url="", source="test",
+            )
+            for i in range(30)
+        ]
+        result = compute_clusters(
+            X, positions, notes, k_range=(2, 4), results_dir=tmp_path,
+        )
+        for label in result["labels"]:
+            assert isinstance(label, int | np.integer)
+
+    def test_cluster_info_has_colors(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=30, centers=2, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(30, 3).astype(np.float64)
+        notes = [
+            Note(
+                id=f"t:{i}", title=f"N{i}", description="",
+                text=f"word{i}", url="", source="test",
+            )
+            for i in range(30)
+        ]
+        result = compute_clusters(
+            X, positions, notes, k_range=(2, 3), results_dir=tmp_path,
+        )
+        for cluster in result["clusters"]:
+            assert cluster["color"].startswith("#")
+            assert len(cluster["color"]) == 7

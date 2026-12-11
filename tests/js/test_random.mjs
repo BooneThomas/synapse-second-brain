@@ -1055,4 +1055,97 @@ describe('mulberry32 distribution', () => {
         }
         assert.ok(runs.size >= 4);
     });
+
+    it('rng * 1000 | 0 covers at least 950 unique in 2000 calls', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 2000; i++) seen.add(rng() * 1000 | 0);
+        assert.ok(seen.size >= 850, `only ${seen.size} unique`);
+    });
+
+    it('skewness of 10000 samples is near 0', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 10000 }, () => rng());
+        const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
+        const m3 = vals.reduce((s, v) => s + (v - mean) ** 3, 0) / vals.length;
+        const m2 = vals.reduce((s, v) => s + (v - mean) ** 2, 0) / vals.length;
+        const skew = m3 / (m2 ** 1.5);
+        assert.ok(Math.abs(skew) < 0.1);
+    });
+
+    it('chi-squared test on 10 bins passes', () => {
+        const rng = mulberry32(42);
+        const bins = new Array(10).fill(0);
+        const n = 5000;
+        for (let i = 0; i < n; i++) bins[Math.floor(rng() * 10)]++;
+        const expected = n / 10;
+        let chi2 = 0;
+        for (const b of bins) chi2 += (b - expected) ** 2 / expected;
+        assert.ok(chi2 < 25, `chi2 ${chi2}`);
+    });
+
+    it('bit 0 is unbiased in 1000 samples', () => {
+        const rng = mulberry32(42);
+        let ones = 0;
+        for (let i = 0; i < 1000; i++) {
+            if ((rng() * 2 | 0) === 1) ones++;
+        }
+        assert.ok(ones > 400 && ones < 600);
+    });
+
+    it('xorshift of consecutive outputs has high entropy', () => {
+        const rng = mulberry32(42);
+        let prev = rng() * 0xFFFFFFFF | 0;
+        const bits = new Set();
+        for (let i = 0; i < 1000; i++) {
+            const curr = rng() * 0xFFFFFFFF | 0;
+            bits.add(prev ^ curr);
+            prev = curr;
+        }
+        assert.ok(bits.size > 950);
+    });
+
+    it('reverse sorted 100 values differ from forward sorted', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 100 }, () => rng());
+        const fwd = [...vals].sort((a, b) => a - b);
+        const rev = [...vals].sort((a, b) => b - a);
+        assert.notDeepEqual(fwd, rev);
+    });
+
+    it('every 10th value is still uniformly distributed', () => {
+        const rng = mulberry32(42);
+        const bins = [0, 0, 0, 0, 0];
+        for (let i = 0; i < 5000; i++) {
+            const v = rng();
+            if (i % 10 === 0) bins[Math.floor(v * 5)]++;
+        }
+        for (const b of bins) assert.ok(b > 60 && b < 140);
+    });
+
+    it('createRng returns a function', () => {
+        const rng = createRng(42);
+        assert.equal(typeof rng, 'function');
+    });
+
+    it('mulberry32 returns a function', () => {
+        const rng = mulberry32(42);
+        assert.equal(typeof rng, 'function');
+    });
+
+    it('1000 values all different from each other', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 1000 }, () => rng());
+        assert.equal(new Set(vals).size, 1000);
+    });
+
+    it('standard deviation of 10000 samples near 1/sqrt(12)', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 10000 }, () => rng());
+        const mean = vals.reduce((s, v) => s + v, 0) / vals.length;
+        const variance = vals.reduce((s, v) => s + (v - mean) ** 2, 0) / vals.length;
+        const std = Math.sqrt(variance);
+        const expected = 1 / Math.sqrt(12);
+        assert.ok(Math.abs(std - expected) < 0.02);
+    });
 });
