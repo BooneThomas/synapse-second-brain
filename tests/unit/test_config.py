@@ -756,3 +756,98 @@ def test_config_output_dir_matches(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert cfg.output_dir == out
+
+
+def test_config_name_preserved(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "my-brain",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.name == "my-brain"
+
+
+def test_config_has_sources_attr(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "attr",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert hasattr(cfg, "sources")
+
+
+def test_config_sources_nonempty(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ne",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert len(cfg.sources) > 0
+
+
+def test_source_config_type_is_string() -> None:
+    s = SourceConfig(type="markdown")
+    assert isinstance(s.type, str)
+
+
+def test_source_config_max_articles_is_int() -> None:
+    s = SourceConfig(type="wikipedia", max_articles=100)
+    assert isinstance(s.max_articles, int)
+
+
+def test_config_k_range_lower_less_than_upper(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "kr2",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "k_range": [4, 12],
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.k_range[0] < cfg.k_range[1]
+
+
+def test_config_n_components_positive(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ncp",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.n_components > 0
+
+
+def test_config_min_dist_positive(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "mdp",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.min_dist > 0
+
+
+def test_config_n_neighbors_positive(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "nnp",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.n_neighbors > 0

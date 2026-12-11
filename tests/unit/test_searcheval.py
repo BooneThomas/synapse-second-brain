@@ -742,3 +742,75 @@ def test_reference_search_has_title() -> None:
     )
     for r in results:
         assert "title" in r
+
+
+def test_reference_search_has_score_key() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert "score" in r
+
+
+def test_reference_search_has_index_key() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert "index" in r
+
+
+def test_tfidf_baseline_has_all_keys() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search(
+        "neural", notes, vocab, idf, tfidf_matrix, set(),
+    )
+    for r in results:
+        assert "title" in r
+        assert "score" in r
+        assert "index" in r
+
+
+def test_reference_search_empty_query_returns_empty() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "", notes, vocab, idf, components, node_vectors, set(),
+    )
+    assert results == []
+
+
+def test_reference_search_whitespace_only_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "   ", notes, vocab, idf, components, node_vectors, set(),
+    )
+    assert results == []
+
+
+def test_reference_search_title_is_string() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert isinstance(r["title"], str)
+
+
+def test_reference_search_score_is_number() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert isinstance(r["score"], int | float)
