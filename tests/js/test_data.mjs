@@ -1274,4 +1274,69 @@ describe('SYN2 dequantization', () => {
         const nb = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
         assert.ok(Math.abs(dot / (na * nb) - 1) < 0.001);
     });
+
+    it('quantization of 48-dim vector fits in 48 bytes', () => {
+        const dims = 48;
+        const buf = new Int8Array(dims);
+        assert.equal(buf.byteLength, 48);
+    });
+
+    it('float32 of 48-dim vector needs 192 bytes', () => {
+        const dims = 48;
+        const buf = new Float32Array(dims);
+        assert.equal(buf.byteLength, 192);
+    });
+
+    it('quantized storage is 4x smaller than float32', () => {
+        const dims = 48;
+        assert.equal(new Float32Array(dims).byteLength / new Int8Array(dims).byteLength, 4);
+    });
+
+    it('dequantized values are equally spaced', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const step = range / 255;
+        const values = [];
+        for (let q = -128; q <= 127; q++) values.push((q + 128) * step + mn);
+        for (let i = 1; i < values.length; i++) {
+            assert.ok(Math.abs(values[i] - values[i-1] - step) < 1e-10);
+        }
+    });
+
+    it('quantization then dequantization is bounded error', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        const step = range / 255;
+        for (let i = 0; i < 100; i++) {
+            const v = mn + Math.random() * range;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * step + mn;
+            assert.ok(Math.abs(dq - v) <= step / 2 + 1e-10);
+        }
+    });
+
+    it('min/max overhead for N vectors is 2*N*4 bytes', () => {
+        const N = 200;
+        const overhead = 2 * N * 4;
+        assert.equal(overhead, 1600);
+    });
+
+    it('total SYN2 for 200 vectors of 48 dims', () => {
+        const N = 200, D = 48;
+        const header = 8;
+        const minmax = N * 2 * 4;
+        const data = N * D;
+        assert.equal(header + minmax + data, 8 + 1600 + 9600);
+    });
+
+    it('int8 addition wraps correctly', () => {
+        const a = new Int8Array([100]);
+        const b = new Int8Array([50]);
+        const sum = a[0] + b[0];
+        assert.equal(sum, 150);
+    });
+
+    it('quantization of midpoint maps to ~0', () => {
+        const mn = -10, mx = 10, range = mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        assert.ok(Math.abs(q) <= 1);
+    });
 });

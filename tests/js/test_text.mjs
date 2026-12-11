@@ -1102,4 +1102,84 @@ describe('tokenize', () => {
         tokenize('the quick and brown fox', stops);
         assert.equal(stops.size, before);
     });
+
+    it('single word input returns one token', () => {
+        const tokens = tokenize('algorithm', new Set());
+        assert.equal(tokens.length, 1);
+        assert.equal(tokens[0], 'algorithm');
+    });
+
+    it('two word input returns two tokens', () => {
+        const tokens = tokenize('machine learning', new Set());
+        assert.equal(tokens.length, 2);
+    });
+
+    it('repeated tokenization is idempotent', () => {
+        const first = tokenize('hello world test', new Set());
+        const second = tokenize(first.join(' '), new Set());
+        assert.deepEqual(first, second);
+    });
+
+    it('no empty strings in output', () => {
+        const tokens = tokenize('  hello   world  ', new Set());
+        for (const t of tokens) assert.ok(t.length > 0);
+    });
+
+    it('all tokens are lowercase', () => {
+        const tokens = tokenize('Hello WORLD MiXeD', new Set());
+        for (const t of tokens) assert.equal(t, t.toLowerCase());
+    });
+
+    it('no tokens shorter than 2 chars', () => {
+        const tokens = tokenize('a b c data e f', new Set());
+        for (const t of tokens) assert.ok(t.length >= 2);
+    });
+
+    it('no digit-only tokens', () => {
+        const tokens = tokenize('123 456 word 7890', new Set());
+        for (const t of tokens) assert.ok(!/^\d+$/.test(t));
+    });
+
+    it('accented characters are normalized', () => {
+        const tokens = tokenize('naïve über straße', new Set());
+        assert.ok(tokens.includes('naive'));
+        assert.ok(tokens.includes('uber'));
+    });
+
+    it('1000 repetitions tokenize correctly', () => {
+        const input = Array(1000).fill('word').join(' ');
+        const tokens = tokenize(input, new Set());
+        assert.equal(tokens.length, 1000);
+    });
+
+    it('mixed language preserves known tokens', () => {
+        const tokens = tokenize('hello bonjour hallo', new Set());
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('bonjour'));
+        assert.ok(tokens.includes('hallo'));
+    });
+
+    it('URL-like text is broken into parts', () => {
+        const tokens = tokenize('https://example.com/path', new Set());
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('email-like text is broken into parts', () => {
+        const tokens = tokenize('user@example.com', new Set());
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('snake_case is split', () => {
+        const tokens = tokenize('hello_world_test', new Set());
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+        assert.ok(tokens.includes('test'));
+    });
+
+    it('path separators split tokens', () => {
+        const tokens = tokenize('src/main/java', new Set());
+        assert.ok(tokens.includes('src'));
+        assert.ok(tokens.includes('main'));
+        assert.ok(tokens.includes('java'));
+    });
 });

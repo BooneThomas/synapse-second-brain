@@ -848,4 +848,62 @@ describe('easeInOutCubic', () => {
         const d2right = (easeInOutCubic(0.5 + 2 * h) - 2 * easeInOutCubic(0.5 + h) + easeInOutCubic(0.5)) / (h * h);
         assert.ok(d2left * d2right <= 0 || Math.abs(d2left) < 1 || Math.abs(d2right) < 1);
     });
+
+    it('t=0.01 is very close to 0', () => {
+        assert.ok(easeInOutCubic(0.01) < 0.001);
+    });
+
+    it('t=0.99 is very close to 1', () => {
+        assert.ok(easeInOutCubic(0.99) > 0.999);
+    });
+
+    it('sum of 100 evenly spaced values is 50', () => {
+        let sum = 0;
+        for (let i = 0; i < 100; i++) {
+            const t = (i + 0.5) / 100;
+            sum += easeInOutCubic(t);
+        }
+        assert.ok(Math.abs(sum - 50) < 1);
+    });
+
+    it('function is continuous (no jumps)', () => {
+        const n = 10000;
+        let maxJump = 0;
+        let prev = easeInOutCubic(0);
+        for (let i = 1; i <= n; i++) {
+            const v = easeInOutCubic(i / n);
+            const jump = Math.abs(v - prev);
+            if (jump > maxJump) maxJump = jump;
+            prev = v;
+        }
+        assert.ok(maxJump < 0.001);
+    });
+
+    it('easeInOutCubic(0.4) < easeInOutCubic(0.6)', () => {
+        assert.ok(easeInOutCubic(0.4) < easeInOutCubic(0.6));
+    });
+
+    it('easeInOutCubic(0.3) + easeInOutCubic(0.7) = 1', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.3) + easeInOutCubic(0.7) - 1) < 1e-10);
+    });
+
+    it('easeInOutCubic(0.1) + easeInOutCubic(0.9) = 1', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.1) + easeInOutCubic(0.9) - 1) < 1e-10);
+    });
+
+    it('easeInOutCubic(0.2) + easeInOutCubic(0.8) = 1', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.2) + easeInOutCubic(0.8) - 1) < 1e-10);
+    });
+
+    it('easeInOutCubic(0.4) + easeInOutCubic(0.6) = 1', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.4) + easeInOutCubic(0.6) - 1) < 1e-10);
+    });
+
+    it('t=1/4 matches 4*(1/4)^3 = 1/16', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.25) - 1/16) < 1e-10);
+    });
+
+    it('t=3/4 matches 1 - 1/16 = 15/16', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.75) - 15/16) < 1e-10);
+    });
 });
