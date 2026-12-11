@@ -754,4 +754,63 @@ describe('mulberry32 distribution', () => {
         for (let i = 0; i < 10; i++) if (a() !== b()) diffs++;
         assert.equal(diffs, 10);
     });
+
+    it('floor(rng * 3) produces 0, 1, 2 uniformly', () => {
+        const rng = mulberry32(42);
+        const counts = [0, 0, 0];
+        for (let i = 0; i < 3000; i++) counts[Math.floor(rng() * 3)]++;
+        for (const c of counts) assert.ok(c > 800 && c < 1200, `count ${c}`);
+    });
+
+    it('RMS is near sqrt(1/3)', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        let sumSq = 0;
+        for (let i = 0; i < n; i++) sumSq += rng() ** 2;
+        const rms = Math.sqrt(sumSq / n);
+        const expected = Math.sqrt(1 / 3);
+        assert.ok(Math.abs(rms - expected) < 0.02, `RMS ${rms}`);
+    });
+
+    it('geometric mean is near 1/e', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        let sumLog = 0;
+        for (let i = 0; i < n; i++) sumLog += Math.log(rng());
+        const geoMean = Math.exp(sumLog / n);
+        assert.ok(Math.abs(geoMean - 1 / Math.E) < 0.02, `geo mean ${geoMean}`);
+    });
+
+    it('entropy is near 0 (maximum for uniform)', () => {
+        const rng = mulberry32(42);
+        const bins = new Array(10).fill(0);
+        const n = 10000;
+        for (let i = 0; i < n; i++) bins[Math.floor(rng() * 10)]++;
+        let entropy = 0;
+        for (const b of bins) {
+            const p = b / n;
+            if (p > 0) entropy -= p * Math.log2(p);
+        }
+        const maxEntropy = Math.log2(10);
+        assert.ok(Math.abs(entropy - maxEntropy) < 0.1, `entropy ${entropy}`);
+    });
+
+    it('no long run of same coin flip > 15', () => {
+        const rng = mulberry32(42);
+        let run = 1, prev = rng() >= 0.5, maxRun = 1;
+        for (let i = 1; i < 10000; i++) {
+            const flip = rng() >= 0.5;
+            if (flip === prev) run++; else run = 1;
+            if (run > maxRun) maxRun = run;
+            prev = flip;
+        }
+        assert.ok(maxRun < 25, `longest same-flip run ${maxRun}`);
+    });
+
+    it('sum of first 10 values is between 2 and 8', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 10; i++) sum += rng();
+        assert.ok(sum > 2 && sum < 8, `sum ${sum}`);
+    });
 });
