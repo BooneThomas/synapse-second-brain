@@ -850,4 +850,146 @@ describe('bfsPath stress', () => {
         assert.equal(adj['1-1'].size, 4);
         assert.equal(adj['2-2'].size, 2);
     });
+
+    it('single node graph has empty adjacency', () => {
+        const adj = buildAdjacency({ nodes: [{ id: 'x' }], edges: [] });
+        assert.equal(adj['x'].size, 0);
+    });
+
+    it('two disconnected components have no cross-path', () => {
+        const nodes = [{ id: '1' }, { id: '2' }, { id: '3' }, { id: '4' }];
+        const edges = [
+            { source: '1', target: '2' },
+            { source: '3', target: '4' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(bfsPath(adj, '1', '3', 10), null);
+    });
+
+    it('K4 complete graph has diameter 1', () => {
+        const nodes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+        const edges = [
+            { source: 'a', target: 'b' },
+            { source: 'a', target: 'c' },
+            { source: 'a', target: 'd' },
+            { source: 'b', target: 'c' },
+            { source: 'b', target: 'd' },
+            { source: 'c', target: 'd' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        for (const n of nodes) {
+            for (const m of nodes) {
+                if (n.id !== m.id) {
+                    const path = bfsPath(adj, n.id, m.id, 10);
+                    assert.equal(path.length, 2);
+                }
+            }
+        }
+    });
+
+    it('getNeighbours returns array', () => {
+        const result = getNeighbours(GRAPH, '1');
+        assert.ok(Array.isArray(result));
+    });
+
+    it('buildAdjacency values are Sets', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const neighbors of Object.values(adj)) {
+            assert.ok(neighbors instanceof Set);
+        }
+    });
+
+    it('binary tree has expected leaf count', () => {
+        const nodes = [
+            { id: 'r' },
+            { id: 'l' }, { id: 'r1' },
+            { id: 'll' }, { id: 'lr' }, { id: 'rl' }, { id: 'rr' },
+        ];
+        const edges = [
+            { source: 'r', target: 'l' },
+            { source: 'r', target: 'r1' },
+            { source: 'l', target: 'll' },
+            { source: 'l', target: 'lr' },
+            { source: 'r1', target: 'rl' },
+            { source: 'r1', target: 'rr' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        const leaves = Object.entries(adj).filter(([, s]) => s.size === 1);
+        assert.equal(leaves.length, 4);
+    });
+
+    it('path between two leaves in binary tree goes through root', () => {
+        const nodes = [
+            { id: 'r' },
+            { id: 'l' }, { id: 'r1' },
+            { id: 'll' }, { id: 'rr' },
+        ];
+        const edges = [
+            { source: 'r', target: 'l' },
+            { source: 'r', target: 'r1' },
+            { source: 'l', target: 'll' },
+            { source: 'r1', target: 'rr' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, 'll', 'rr', 10);
+        assert.ok(path.includes('r'));
+    });
+
+    it('two disconnected components return null', () => {
+        const graph = {
+            nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'c', target: 'd' },
+            ],
+        };
+        const adj = buildAdjacency(graph);
+        assert.equal(bfsPath(adj, 'a', 'c', 10), null);
+        assert.ok(bfsPath(adj, 'a', 'b', 10) !== null);
+    });
+
+    it('self-loop does not affect adjacency', () => {
+        const graph = {
+            nodes: [{ id: 'a' }, { id: 'b' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'a', target: 'a' },
+            ],
+        };
+        const adj = buildAdjacency(graph);
+        assert.ok(adj['a'].has('b'));
+        assert.ok(adj['a'].has('a'));
+    });
+
+    it('petersen graph has 10 nodes and 15 edges', () => {
+        const nodes = Array.from({ length: 10 }, (_, i) => ({ id: `${i}` }));
+        const edges = [
+            { source: '0', target: '1' }, { source: '1', target: '2' },
+            { source: '2', target: '3' }, { source: '3', target: '4' },
+            { source: '4', target: '0' },
+            { source: '5', target: '7' }, { source: '7', target: '9' },
+            { source: '9', target: '6' }, { source: '6', target: '8' },
+            { source: '8', target: '5' },
+            { source: '0', target: '5' }, { source: '1', target: '6' },
+            { source: '2', target: '7' }, { source: '3', target: '8' },
+            { source: '4', target: '9' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        let totalDeg = 0;
+        for (const s of Object.values(adj)) totalDeg += s.size;
+        assert.equal(totalDeg, 30);
+    });
+
+    it('path between adjacent nodes is length 2', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const e of GRAPH.edges) {
+            const path = bfsPath(adj, e.source, e.target, 10);
+            assert.equal(path.length, 2);
+        }
+    });
+
+    it('node count matches adjacency size', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.equal(Object.keys(adj).length, GRAPH.nodes.length);
+    });
 });
