@@ -539,4 +539,68 @@ describe('easeInOutCubic', () => {
     it('value at t=0.55 is greater than 0.5', () => {
         assert.ok(easeInOutCubic(0.55) > 0.5);
     });
+
+    it('RMS value is near sqrt(3/10)', () => {
+        const n = 10000;
+        let sumSq = 0;
+        for (let i = 0; i < n; i++) {
+            const v = easeInOutCubic(i / n);
+            sumSq += v * v;
+        }
+        const rms = Math.sqrt(sumSq / n);
+        assert.ok(rms > 0.3 && rms < 0.7);
+    });
+
+    it('function is invertible at t=0.5', () => {
+        assert.equal(easeInOutCubic(0.5), 0.5);
+    });
+
+    it('two adjacent values always differ', () => {
+        const n = 10000;
+        for (let i = 0; i < n - 1; i++) {
+            const a = easeInOutCubic(i / n);
+            const b = easeInOutCubic((i + 1) / n);
+            assert.notEqual(a, b);
+        }
+    });
+
+    it('cubic growth: ratio f(2x)/f(x) = 8 for small x', () => {
+        const x = 0.05;
+        const ratio = easeInOutCubic(2 * x) / easeInOutCubic(x);
+        assert.ok(Math.abs(ratio - 8) < 0.01);
+    });
+
+    it('value at t=0.001 is approximately 4e-9', () => {
+        const expected = 4 * 0.001 * 0.001 * 0.001;
+        assert.ok(Math.abs(easeInOutCubic(0.001) - expected) < 1e-15);
+    });
+
+    it('value at t=0.999 is approximately 1 - 4e-9', () => {
+        const expected = 1 - Math.pow(-2 * 0.999 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.999) - expected) < 1e-15);
+    });
+
+    it('function at all tenths matches formula', () => {
+        for (let i = 0; i <= 10; i++) {
+            const t = i / 10;
+            const expected = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            assert.ok(Math.abs(easeInOutCubic(t) - expected) < 1e-10);
+        }
+    });
+
+    it('acceleration is positive in first half', () => {
+        const eps = 0.01;
+        for (let t = 0.05; t < 0.45; t += 0.05) {
+            const d2 = easeInOutCubic(t + eps) - 2 * easeInOutCubic(t) + easeInOutCubic(t - eps);
+            assert.ok(d2 > -1e-6);
+        }
+    });
+
+    it('deceleration is negative in second half', () => {
+        const eps = 0.01;
+        for (let t = 0.55; t < 0.95; t += 0.05) {
+            const d2 = easeInOutCubic(t + eps) - 2 * easeInOutCubic(t) + easeInOutCubic(t - eps);
+            assert.ok(d2 < 1e-6);
+        }
+    });
 });
