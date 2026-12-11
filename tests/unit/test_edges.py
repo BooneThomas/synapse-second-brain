@@ -600,7 +600,7 @@ class TestEdges:
         assert len(result["all_pairs"]) == 0
         assert result["degrees"] == [0]
 
-    def test_self_link_ignored(self) -> None:
+    def test_self_link_ignored_duplicate(self) -> None:
         notes = [
             Note(id="a", title="A", description="", text="t", url="u", links=["a"], source="test"),
         ]
@@ -630,7 +630,7 @@ class TestEdges:
         assert len(result["all_pairs"]) == 6
         assert all(d == 3 for d in result["degrees"])
 
-    def test_adjacency_symmetric(self) -> None:
+    def test_adjacency_symmetric_bidirectional(self) -> None:
         notes = _make_linked_notes()
         result = compute_edges(notes)
         adj = result["adjacency"]
@@ -687,3 +687,97 @@ class TestEdges:
         assert result["degrees"][0] == 0
         assert result["degrees"][1] == 0
         assert all(d == 2 for d in result["degrees"][2:])
+
+    def test_star_graph_center_degree(self) -> None:
+        center = Note(
+            id="center", title="Center", description="", text="t", url="u",
+            links=[f"leaf{i}" for i in range(5)], source="test",
+        )
+        leaves = [
+            Note(
+                id=f"leaf{i}", title=f"Leaf{i}", description="", text="t", url="u",
+                links=["center"], source="test",
+            )
+            for i in range(5)
+        ]
+        result = compute_edges([center] + leaves)
+        assert result["degrees"][0] == 5
+        for d in result["degrees"][1:]:
+            assert d == 1
+
+    def test_star_graph_all_mutual(self) -> None:
+        center = Note(
+            id="center", title="Center", description="", text="t", url="u",
+            links=[f"leaf{i}" for i in range(3)], source="test",
+        )
+        leaves = [
+            Note(
+                id=f"leaf{i}", title=f"L{i}", description="", text="t", url="u",
+                links=["center"], source="test",
+            )
+            for i in range(3)
+        ]
+        result = compute_edges([center] + leaves)
+        assert len(result["mutual_pairs"]) == 3
+
+    def test_cycle_graph_all_edges_mutual(self) -> None:
+        n = 4
+        ids = [f"n{i}" for i in range(n)]
+        notes = [
+            Note(
+                id=ids[i], title=f"N{i}", description="", text="t", url="u",
+                links=[ids[(i + 1) % n], ids[(i - 1) % n]], source="test",
+            )
+            for i in range(n)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == n
+        assert len(result["mutual_pairs"]) == n
+
+    def test_one_way_link_not_mutual(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=["b"], source="test"),
+            Note(id="b", title="B", description="", text="t", url="u", links=[], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 1
+        assert len(result["mutual_pairs"]) == 0
+
+    def test_adjacency_is_symmetric(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        adj = result["adjacency"]
+        for i, neighbors in enumerate(adj):
+            for j in neighbors:
+                assert i in adj[j], f"{i} in adj[{j}]"
+
+    def test_display_pairs_subset_of_all_pairs(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        all_set = set(map(tuple, result["all_pairs"]))
+        display_set = set(map(tuple, result["display_pairs"]))
+        assert display_set.issubset(all_set)
+
+    def test_all_pairs_sorted_order(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        pairs = result["all_pairs"]
+        assert pairs == sorted(pairs)
+
+    def test_degrees_sum_twice_edges(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        total_degree = sum(result["degrees"])
+        assert total_degree == 2 * len(result["all_pairs"])
+
+    def test_complete_graph_4_has_6_edges(self) -> None:
+        ids = [f"k{i}" for i in range(4)]
+        notes = [
+            Note(
+                id=ids[i], title=f"K{i}", description="", text="t", url="u",
+                links=[ids[j] for j in range(4) if j != i], source="test",
+            )
+            for i in range(4)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 6

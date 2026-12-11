@@ -549,3 +549,118 @@ class TestTokenizerUnicode:
         a = tokenize("hello 日本語 world")
         b = tokenize("hello 日本語 world")
         assert a == b
+
+
+class TestTokenizeAdditional:
+    def test_tabs_split_words(self) -> None:
+        tokens = tokenize("alpha\tbeta\tgamma")
+        assert "alpha" in tokens
+        assert "beta" in tokens
+        assert "gamma" in tokens
+
+    def test_newlines_split_words(self) -> None:
+        tokens = tokenize("first\nsecond\nthird")
+        assert "first" in tokens
+        assert "second" in tokens
+
+    def test_mixed_whitespace(self) -> None:
+        tokens = tokenize("  hello\t\n  world  ")
+        assert tokens == ["hello", "world"]
+
+    def test_all_digits_removed(self) -> None:
+        tokens = tokenize("42 100 2024 abc")
+        assert tokens == ["abc"]
+
+    def test_single_char_removed(self) -> None:
+        tokens = tokenize("a b c hello")
+        assert tokens == ["hello"]
+
+    def test_empty_string(self) -> None:
+        assert tokenize("") == []
+
+    def test_only_whitespace(self) -> None:
+        assert tokenize("   \t\n  ") == []
+
+    def test_only_stopwords(self) -> None:
+        stops = {"the", "is", "a"}
+        assert tokenize("the is a", stops) == []
+
+    def test_accented_chars_stripped(self) -> None:
+        tokens = tokenize("café résumé naïve")
+        assert "cafe" in tokens
+        assert "resume" in tokens
+        assert "naive" in tokens
+
+    def test_uppercase_lowered(self) -> None:
+        tokens = tokenize("HELLO World FOO")
+        assert all(t == t.lower() for t in tokens)
+
+    def test_punctuation_removed(self) -> None:
+        tokens = tokenize("hello! world? foo.")
+        assert "hello" in tokens
+        assert "world" in tokens
+        assert "foo" in tokens
+
+    def test_hyphenated_split(self) -> None:
+        tokens = tokenize("well-known state-of-the-art")
+        assert "well" in tokens
+        assert "known" in tokens
+
+    def test_no_empty_tokens(self) -> None:
+        for text in ["hello", "", "   ", "a!b", "foo--bar"]:
+            tokens = tokenize(text)
+            assert all(len(t) > 0 for t in tokens)
+
+    def test_deterministic(self) -> None:
+        for _ in range(10):
+            assert tokenize("machine learning") == tokenize("machine learning")
+
+    def test_very_long_input(self) -> None:
+        text = " ".join(["word"] * 10000)
+        tokens = tokenize(text)
+        assert len(tokens) == 10000
+
+    def test_alphanumeric_mixed_preserved(self) -> None:
+        tokens = tokenize("h2o co2 mp3")
+        assert "h2o" in tokens
+        assert "co2" in tokens
+        assert "mp3" in tokens
+
+    def test_stopwords_case_insensitive(self) -> None:
+        stops = {"the", "is"}
+        tokens = tokenize("THE IS hello", stops)
+        assert tokens == ["hello"]
+
+
+class TestLoadStopwordsExtra:
+    def test_load_from_file(self, tmp_path: Path) -> None:
+        f = tmp_path / "stops.txt"
+        f.write_text("the\nis\na\n")
+        stops = load_stopwords(str(f))
+        assert stops == {"the", "is", "a"}
+
+    def test_load_missing_file(self, tmp_path: Path) -> None:
+        stops = load_stopwords(str(tmp_path / "nonexistent.txt"))
+        assert stops == set()
+
+    def test_comments_ignored(self, tmp_path: Path) -> None:
+        f = tmp_path / "stops.txt"
+        f.write_text("# comment\nthe\nis\n# another\n")
+        stops = load_stopwords(str(f))
+        assert stops == {"the", "is"}
+
+    def test_blank_lines_ignored(self, tmp_path: Path) -> None:
+        f = tmp_path / "stops.txt"
+        f.write_text("the\n\n\nis\n\n")
+        stops = load_stopwords(str(f))
+        assert stops == {"the", "is"}
+
+    def test_fixture_stopwords_exist(self) -> None:
+        stops = load_stopwords("configs/stopwords.txt")
+        assert len(stops) > 10
+        assert "the" in stops
+
+    def test_stopwords_all_lowercase(self) -> None:
+        stops = load_stopwords("configs/stopwords.txt")
+        for s in stops:
+            assert s == s.lower()
