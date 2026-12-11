@@ -412,4 +412,33 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('bold'));
         assert.ok(tokens.includes('italic'));
     });
+
+    it('handles emoji characters', () => {
+        const tokens = tokenize('hello 🌍 world', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('handles copyright symbol', () => {
+        const tokens = tokenize('copyright © 2024 company', STOPS);
+        assert.ok(tokens.includes('copyright'));
+        assert.ok(tokens.includes('company'));
+    });
+
+    it('handles registered trademark', () => {
+        const tokens = tokenize('brand® product', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles superscript-like notation', () => {
+        const tokens = tokenize('x² + y²', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('lowercase conversion for all caps', () => {
+        const tokens = tokenize('MACHINE LEARNING ALGORITHM', STOPS);
+        assert.ok(tokens.includes('machine'));
+        assert.ok(tokens.includes('learning'));
+        assert.ok(tokens.includes('algorithm'));
+    });
 });

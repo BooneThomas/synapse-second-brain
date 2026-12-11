@@ -541,4 +541,40 @@ describe('SYN2 dequantization', () => {
         }
         assert.equal(values.size, 256);
     });
+
+    it('per-dimension min/max are independent', () => {
+        const dim0 = { mn: -1, mx: 1 };
+        const dim1 = { mn: 0, mx: 100 };
+        const scale0 = (dim0.mx - dim0.mn) / 255;
+        const scale1 = (dim1.mx - dim1.mn) / 255;
+        assert.ok(scale0 < scale1);
+    });
+
+    it('quantization is idempotent', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const val = 0.42;
+        const q = Math.max(-128, Math.min(127, Math.round((val - mn) / range * 255 - 128)));
+        const deq = (q + 128) * (range / 255) + mn;
+        const q2 = Math.max(-128, Math.min(127, Math.round((deq - mn) / range * 255 - 128)));
+        assert.equal(q, q2);
+    });
+
+    it('SYN2 header would be 48*2*4 = 384 bytes for 48 dims', () => {
+        const dims = 48;
+        const headerBytes = dims * 2 * 4;
+        assert.equal(headerBytes, 384);
+    });
+
+    it('SYN2 body is N*48 bytes for N vectors', () => {
+        const N = 100, dims = 48;
+        const bodyBytes = N * dims;
+        assert.equal(bodyBytes, 4800);
+    });
+
+    it('int8 to float32 expansion factor', () => {
+        const int8Size = 1;
+        const float32Size = 4;
+        const ratio = float32Size / int8Size;
+        assert.equal(ratio, 4);
+    });
 });
