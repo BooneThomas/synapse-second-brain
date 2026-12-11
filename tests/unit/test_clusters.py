@@ -1,5 +1,7 @@
 """Tests for the clustering module."""
 
+from pathlib import Path
+
 import numpy as np
 from sklearn.datasets import make_blobs
 
@@ -23,7 +25,7 @@ class TestHslToRgb:
 
 
 class TestKSelection:
-    def test_three_blobs(self) -> None:
+    def test_three_blobs(self, tmp_path: Path) -> None:
         """k-means should find k=3 on a seeded three-blob dataset."""
         X, _ = make_blobs(n_samples=150, centers=3, n_features=10, random_state=42)
         X = X.astype(np.float32)
@@ -40,6 +42,6 @@ class TestKSelection:
             for i in range(150)
         ]
 
-        result = compute_clusters(X, positions, notes, k_range=(2, 5))
+        result = compute_clusters(X, positions, notes, k_range=(2, 5), results_dir=tmp_path)
         assert result["k"] == 3
         assert result["silhouette"] > result["random_silhouette"]

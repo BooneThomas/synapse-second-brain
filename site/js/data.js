@@ -35,12 +35,25 @@ export async function loadData(basePath) {
     return { graph, searchIndex, shellPoints };
 }
 
+function dequantizeInt8(buf, offset, rows, cols, mins, maxs) {
+    const q = new Int8Array(buf, offset, rows * cols);
+    const out = new Float32Array(rows * cols);
+    for (let r = 0; r < rows; r++) {
+        const mn = mins[r], mx = maxs[r];
+        const scale = (mx - mn) / 255;
+        const base = r * cols;
+        for (let c = 0; c < cols; c++) {
+            out[base + c] = (q[base + c] + 128) * scale + mn;
+        }
+    }
+    return out;
+}
+
 function parseSearchBin(buf) {
     const view = new DataView(buf);
     const magic = String.fromCharCode(
         view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3)
     );
-    if (magic !== 'SYN1') throw new Error('Invalid search.bin magic: ' + magic);
 
     const nNodes = view.getUint32(4, true);
     const nTerms = view.getUint32(8, true);
@@ -48,13 +61,42 @@ function parseSearchBin(buf) {
 
     let offset = 16;
 
-    // Node vectors: nNodes × dims float32
-    const nodeVectors = new Float32Array(buf, offset, nNodes * dims);
-    offset += nNodes * dims * 4;
+    let nodeVectors, components;
 
-    // SVD components: dims × nTerms float32
-    const components = new Float32Array(buf, offset, dims * nTerms);
-    offset += dims * nTerms * 4;
+    if (magic === 'SYN2') {
+        // Quantized format: per-dimension min/max + int8 data
+        const vecMins = new Float32Array(buf, offset, dims);
+        offset += dims * 4;
+        const vecMaxs = new Float32Array(buf, offset, dims);
+        offset += dims * 4;
+        // Dequantize nodeVectors (nNodes × dims, quantized per-column/dim)
+        const vecQ = new Int8Array(buf, offset, nNodes * dims);
+        nodeVectors = new Float32Array(nNodes * dims);
+        for (let d = 0; d < dims; d++) {
+            const mn = vecMins[d], mx = vecMaxs[d];
+            const scale = (mx - mn) / 255;
+            for (let i = 0; i < nNodes; i++) {
+                nodeVectors[i * dims + d] = (vecQ[i * dims + d] + 128) * scale + mn;
+            }
+        }
+        offset += nNodes * dims;
+
+        // Dequantize components (dims × nTerms, quantized per-row)
+        const compMins = new Float32Array(buf, offset, dims);
+        offset += dims * 4;
+        const compMaxs = new Float32Array(buf, offset, dims);
+        offset += dims * 4;
+        components = dequantizeInt8(buf, offset, dims, nTerms, compMins, compMaxs);
+        offset += dims * nTerms;
+    } else if (magic === 'SYN1') {
+        // Legacy float32 format
+        nodeVectors = new Float32Array(buf, offset, nNodes * dims);
+        offset += nNodes * dims * 4;
+        components = new Float32Array(buf, offset, dims * nTerms);
+        offset += dims * nTerms * 4;
+    } else {
+        throw new Error('Invalid search.bin magic: ' + magic);
+    }
 
     // IDF weights: nTerms float32
     const idf = new Float32Array(buf, offset, nTerms);

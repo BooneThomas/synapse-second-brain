@@ -63,7 +63,7 @@ class TestFixtureBuild:
     def test_search_bin_header(self, fixture_build: Path) -> None:
         with open(fixture_build / "search.bin", "rb") as f:
             magic = f.read(4)
-            assert magic == b"SYN1"
+            assert magic == b"SYN2"
             n, t, d = struct.unpack("<III", f.read(12))
             assert n == 12
             assert t > 0

@@ -1,0 +1,89 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+// Import the loadData module indirectly by testing dequantization logic
+// that matches the SYN2 format.
+
+describe('SYN2 dequantization', () => {
+    it('round-trips float32 through int8 quantization', () => {
+        // Simulate: original values [-1, 0, 0.5, 1] in one dimension
+        const original = [-1.0, 0.0, 0.5, 1.0];
+        const mn = -1.0, mx = 1.0;
+        const range = mx - mn;
+
+        // Quantize (Python side): int8 = round((val - min) / range * 255 - 128)
+        const quantized = original.map(v =>
+            Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)))
+        );
+
+        // Dequantize (JS side): float = (int8 + 128) * scale + min
+        const scale = range / 255;
+        const dequantized = quantized.map(q => (q + 128) * scale + mn);
+
+        // Check round-trip error is small (< 1/255 of range)
+        const maxError = range / 255;
+        for (let i = 0; i < original.length; i++) {
+            assert.ok(
+                Math.abs(dequantized[i] - original[i]) <= maxError + 1e-6,
+                `value ${original[i]}: dequantized ${dequantized[i]}, error ${Math.abs(dequantized[i] - original[i])}`
+            );
+        }
+    });
+
+    it('handles uniform dimension (all same value)', () => {
+        const val = 0.42;
+        const mn = val, mx = val;
+        const range = mx - mn < 1e-10 ? 1.0 : mx - mn;
+
+        // With all same values and range forced to 1.0:
+        const q = Math.round((val - mn) / range * 255 - 128);
+        const scale = range / 255;
+        const deq = (q + 128) * scale + mn;
+
+        // Should be close to original
+        assert.ok(Math.abs(deq - val) < 0.01, `uniform: ${deq} vs ${val}`);
+    });
+
+    it('preserves cosine similarity after quantization', () => {
+        // Two 4-d vectors
+        const a = [0.5, -0.3, 0.8, -0.1];
+        const b = [0.4, -0.2, 0.7, 0.0];
+
+        // Cosine similarity of originals
+        const dotOrig = a.reduce((s, v, i) => s + v * b[i], 0);
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const cosOrig = dotOrig / (normA * normB);
+
+        // Quantize per-dimension
+        const dims = a.length;
+        const mins = [], maxs = [];
+        for (let d = 0; d < dims; d++) {
+            mins.push(Math.min(a[d], b[d]));
+            maxs.push(Math.max(a[d], b[d]));
+        }
+
+        function quantizeDeq(vec) {
+            return vec.map((v, d) => {
+                const mn = mins[d], mx = maxs[d];
+                const range = mx - mn < 1e-10 ? 1.0 : mx - mn;
+                const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+                return (q + 128) * (range / 255) + mn;
+            });
+        }
+
+        const aDq = quantizeDeq(a);
+        const bDq = quantizeDeq(b);
+
+        const dotDq = aDq.reduce((s, v, i) => s + v * bDq[i], 0);
+        const normADq = Math.sqrt(aDq.reduce((s, v) => s + v * v, 0));
+        const normBDq = Math.sqrt(bDq.reduce((s, v) => s + v * v, 0));
+        const cosDq = dotDq / (normADq * normBDq);
+
+        // Cosine similarity should be preserved within tolerance
+        assert.ok(
+            Math.abs(cosDq - cosOrig) < 0.02,
+            `cosine: original=${cosOrig.toFixed(4)}, quantized=${cosDq.toFixed(4)}`
+        );
+    });
+});

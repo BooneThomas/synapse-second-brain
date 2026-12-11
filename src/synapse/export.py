@@ -104,7 +104,7 @@ def export_package(
     with open(graph_path, "w") as f:
         json.dump(graph, f, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
 
-    # search.bin
+    # search.bin — SYN2 format with int8 quantized vectors
     components = svd.components_.astype(np.float32)
     dims = components.shape[0]
     n_terms = components.shape[1]
@@ -113,10 +113,36 @@ def export_package(
 
     search_path = out / "search.bin"
     with open(search_path, "wb") as f:
-        f.write(b"SYN1")
+        f.write(b"SYN2")
         f.write(struct.pack("<III", n, n_terms, dims))
-        f.write(vectors32.tobytes())
-        f.write(components.tobytes())
+
+        # Quantize nodeVectors: per-dimension min/max → int8
+        vec_mins = vectors32.min(axis=0).astype(np.float32)
+        vec_maxs = vectors32.max(axis=0).astype(np.float32)
+        f.write(vec_mins.tobytes())
+        f.write(vec_maxs.tobytes())
+        vec_ranges = vec_maxs - vec_mins
+        vec_ranges[vec_ranges < 1e-10] = 1.0
+        vec_q = np.clip(
+            ((vectors32 - vec_mins) / vec_ranges * 255 - 128).round(),
+            -128, 127,
+        ).astype(np.int8)
+        f.write(vec_q.tobytes())
+
+        # Quantize components: per-row (per-dim) min/max → int8
+        comp_mins = components.min(axis=1).astype(np.float32)
+        comp_maxs = components.max(axis=1).astype(np.float32)
+        f.write(comp_mins.tobytes())
+        f.write(comp_maxs.tobytes())
+        comp_ranges = comp_maxs - comp_mins
+        comp_ranges[comp_ranges < 1e-10] = 1.0
+        comp_q = np.clip(
+            ((components - comp_mins[:, None]) / comp_ranges[:, None] * 255 - 128).round(),
+            -128, 127,
+        ).astype(np.int8)
+        f.write(comp_q.tobytes())
+
+        # IDF and vocab stay as-is
         f.write(idf32.tobytes())
         for term in vocab:
             f.write(term.encode("utf-8"))
