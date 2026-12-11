@@ -597,3 +597,43 @@ def test_corpus_read_empty_directory(tmp_path: Path) -> None:
 def test_corpus_read_nonexistent_path(tmp_path: Path) -> None:
     loaded = read_corpus(tmp_path / "nonexistent")
     assert loaded == []
+
+
+def test_corpus_multiple_notes_roundtrip(tmp_path: Path) -> None:
+    notes = [
+        Note(id=f"n{i}", title=f"T{i}", description="d", text="t", url="u", source="test")
+        for i in range(10)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded) == 10
+
+
+def test_note_unicode_roundtrip(tmp_path: Path) -> None:
+    notes = [Note(
+        id="1", title="Ünîcödé", description="Ëmöjï",
+        text="Thé qüïck brôwn föx", url="u", source="test",
+    )]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].title == "Ünîcödé"
+
+
+def test_note_links_roundtrip(tmp_path: Path) -> None:
+    notes = [Note(
+        id="1", title="T", description="d",
+        text="t", url="u", source="test", links=["a", "b", "c"],
+    )]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].links == ["a", "b", "c"]
+
+
+def test_note_tags_roundtrip(tmp_path: Path) -> None:
+    notes = [Note(
+        id="1", title="T", description="d",
+        text="t", url="u", source="test", tags=["x", "y"],
+    )]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].tags == ["x", "y"]
