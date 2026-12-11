@@ -725,4 +725,70 @@ describe('easeInOutCubic', () => {
         }
         assert.ok(maxErr > 0.1);
     });
+
+    it('area under curve by trapezoidal rule is 0.5', () => {
+        let area = 0;
+        const n = 10000;
+        for (let i = 0; i < n; i++) {
+            const t0 = i / n, t1 = (i + 1) / n;
+            area += (easeInOutCubic(t0) + easeInOutCubic(t1)) / 2 * (1 / n);
+        }
+        assert.ok(Math.abs(area - 0.5) < 0.001);
+    });
+
+    it('t=0.25 gives 1/16', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.25) - 4 * 0.25 ** 3) < 1e-10);
+    });
+
+    it('second derivative at t=0 is zero', () => {
+        const h = 1e-6;
+        const d2 = (easeInOutCubic(2 * h) - 2 * easeInOutCubic(h) + easeInOutCubic(0)) / (h * h);
+        assert.ok(Math.abs(d2) < 1);
+    });
+
+    it('second derivative at t=1 is zero', () => {
+        const h = 1e-6;
+        const d2 = (easeInOutCubic(1) - 2 * easeInOutCubic(1 - h) + easeInOutCubic(1 - 2 * h)) / (h * h);
+        assert.ok(Math.abs(d2) < 1);
+    });
+
+    it('composed with itself still maps [0,1] to [0,1]', () => {
+        for (let i = 0; i <= 100; i++) {
+            const t = i / 100;
+            const v = easeInOutCubic(easeInOutCubic(t));
+            assert.ok(v >= -1e-10 && v <= 1 + 1e-10);
+        }
+    });
+
+    it('sum of easeInOutCubic(t) + easeInOutCubic(1-t) = 1 at all points', () => {
+        for (let i = 0; i <= 100; i++) {
+            const t = i / 100;
+            assert.ok(Math.abs(easeInOutCubic(t) + easeInOutCubic(1 - t) - 1) < 1e-10);
+        }
+    });
+
+    it('first half below identity, second half above', () => {
+        for (let i = 1; i < 50; i++) {
+            const t = i / 100;
+            assert.ok(easeInOutCubic(t) < t, `at t=${t}`);
+        }
+        for (let i = 51; i < 100; i++) {
+            const t = i / 100;
+            assert.ok(easeInOutCubic(t) > t, `at t=${t}`);
+        }
+    });
+
+    it('value at 0.1 is very small', () => {
+        assert.ok(easeInOutCubic(0.1) < 0.02);
+    });
+
+    it('value at 0.9 is very large', () => {
+        assert.ok(easeInOutCubic(0.9) > 0.98);
+    });
+
+    it('derivative at 0.5 equals 1.5', () => {
+        const h = 1e-7;
+        const d = (easeInOutCubic(0.5 + h) - easeInOutCubic(0.5 - h)) / (2 * h);
+        assert.ok(Math.abs(d - 1.5) < 0.01);
+    });
 });

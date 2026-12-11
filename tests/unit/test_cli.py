@@ -325,3 +325,131 @@ def test_help_no_stderr() -> None:
     )
     assert result.returncode == 0
     assert len(result.stderr) == 0
+
+
+def test_help_output_is_utf8() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+    )
+    assert result.returncode == 0
+    result.stdout.decode("utf-8")
+
+
+def test_version_no_stderr() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--version"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert len(result.stderr) == 0
+
+
+def test_help_contains_usage() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "usage" in result.stdout.lower()
+
+
+def test_double_dash_help_works() -> None:
+    r1 = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    r2 = subprocess.run(
+        [sys.executable, "-m", "synapse", "-h"],
+        capture_output=True,
+        text=True,
+    )
+    assert r1.returncode == 0
+    assert r2.returncode == 0
+
+
+def test_ingest_no_args_fails() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "ingest"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_build_no_args_fails() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_eval_no_args_fails() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "eval"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+
+
+def test_ingest_help_exit_zero() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "ingest", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_build_help_exit_zero() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_eval_help_exit_zero() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "eval", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_multiple_unknown_subcommands_fail() -> None:
+    for cmd in ["foo", "bar", "baz", "deploy", "run"]:
+        result = subprocess.run(
+            [sys.executable, "-m", "synapse", cmd],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode != 0
+
+
+def test_version_is_semver() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--version"],
+        capture_output=True,
+        text=True,
+    )
+    import re
+
+    assert re.search(r"\d+\.\d+\.\d+", result.stdout)
+
+
+def test_help_mentions_check_visual() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert "check-visual" in result.stdout

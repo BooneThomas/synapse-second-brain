@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from synapse.config import load_config
+from synapse.config import SourceConfig, load_config
 
 
 def test_load_config_basic(tmp_path: Path) -> None:
@@ -576,6 +576,129 @@ def test_config_cache_path_is_path(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert isinstance(cfg.cache_path, Path)
+
+
+def test_source_config_defaults() -> None:
+    s = SourceConfig(type="markdown")
+    assert s.seeds_file is None
+    assert s.max_articles == 1500
+    assert s.folders == []
+    assert s.folder_nodes is False
+    assert s.drop_code_blocks is True
+
+
+def test_source_config_folder_nodes() -> None:
+    s = SourceConfig(type="markdown", folder_nodes=True)
+    assert s.folder_nodes is True
+
+
+def test_source_config_drop_code_blocks_false() -> None:
+    s = SourceConfig(type="markdown", drop_code_blocks=False)
+    assert s.drop_code_blocks is False
+
+
+def test_config_corpus_dir_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "cd",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.corpus_dir == "data/corpus"
+
+
+def test_config_cache_dir_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ccd",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.cache_dir == "data/cache"
+
+
+def test_config_stopwords_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "sw",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.stopwords_file == "configs/stopwords.txt"
+
+
+def test_config_min_dist_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "mdd",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.min_dist == 0.15
+
+
+def test_config_n_neighbors_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "nnd",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.n_neighbors == 15
+
+
+def test_config_multiple_sources(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ms",
+        "sources": [
+            {"type": "markdown", "folders": ["/tmp"]},
+            {"type": "wikipedia", "seeds_file": "s.txt"},
+        ],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert len(cfg.sources) == 2
+    assert cfg.sources[0].type == "markdown"
+    assert cfg.sources[1].type == "wikipedia"
+
+
+def test_config_embed_model_set(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "emm",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.embed_model == "sentence-transformers/all-MiniLM-L6-v2"
+
+
+def test_config_cluster_names_set(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "cns",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "cluster_names": {"0": "Physics", "1": "Biology"},
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.cluster_names["0"] == "Physics"
+    assert cfg.cluster_names["1"] == "Biology"
 
 
 def test_config_three_sources(tmp_path: Path) -> None:

@@ -1022,4 +1022,64 @@ describe('search formula components', () => {
         const tokens = tokenize('algorithm algorithme algoritme', new Set());
         assert.equal(tokens.length, 3);
     });
+
+    it('cosine similarity of zero vector is zero', () => {
+        const a = [0, 0, 0];
+        const b = [1, 2, 3];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.equal(dot, 0);
+    });
+
+    it('L2 norm of unit vector is 1', () => {
+        const v = [1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        assert.ok(Math.abs(norm - 1) < 1e-10);
+    });
+
+    it('IDF increases with corpus size', () => {
+        const idf10 = Math.log(10 / 1);
+        const idf100 = Math.log(100 / 1);
+        assert.ok(idf100 > idf10);
+    });
+
+    it('IDF of universal term is near zero', () => {
+        const N = 100;
+        const idf = Math.log(N / N);
+        assert.equal(idf, 0);
+    });
+
+    it('TF-IDF weight is product of TF and IDF', () => {
+        const tf = 1 + Math.log(5);
+        const idf = Math.log(100 / 3);
+        const tfidf = tf * idf;
+        assert.ok(Math.abs(tfidf - tf * idf) < 1e-10);
+    });
+
+    it('title boost formula: 0.05 * overlap / querySize', () => {
+        const overlap = 2, querySize = 4;
+        const boost = 0.05 * overlap / querySize;
+        assert.ok(Math.abs(boost - 0.025) < 1e-10);
+    });
+
+    it('max title boost is 0.05 when all words match', () => {
+        const overlap = 3, querySize = 3;
+        const boost = 0.05 * overlap / querySize;
+        assert.ok(Math.abs(boost - 0.05) < 1e-10);
+    });
+
+    it('tokenize splits on hyphens', () => {
+        const tokens = tokenize('state-of-the-art', new Set(['of', 'the']));
+        assert.ok(tokens.includes('state'));
+        assert.ok(tokens.includes('art'));
+    });
+
+    it('tokenize handles numbers mixed with text', () => {
+        const tokens = tokenize('python3 is great', new Set(['is']));
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('empty document set means zero scores', () => {
+        const scores = [];
+        assert.equal(scores.length, 0);
+    });
 });

@@ -1100,4 +1100,100 @@ describe('bfsPath stress', () => {
             }
         }
     });
+
+    it('complete graph K5 has diameter 1', () => {
+        const nodes = Array.from({ length: 5 }, (_, i) => ({ id: `${i}` }));
+        const edges = [];
+        for (let i = 0; i < 5; i++)
+            for (let j = i + 1; j < 5; j++)
+                edges.push({ source: `${i}`, target: `${j}` });
+        const adj = buildAdjacency({ nodes, edges });
+        for (let i = 0; i < 5; i++)
+            for (let j = i + 1; j < 5; j++) {
+                const p = bfsPath(adj, `${i}`, `${j}`, 10);
+                assert.equal(p.length, 2);
+            }
+    });
+
+    it('K5 every node has degree 4', () => {
+        const nodes = Array.from({ length: 5 }, (_, i) => ({ id: `${i}` }));
+        const edges = [];
+        for (let i = 0; i < 5; i++)
+            for (let j = i + 1; j < 5; j++)
+                edges.push({ source: `${i}`, target: `${j}` });
+        const adj = buildAdjacency({ nodes, edges });
+        for (const [, s] of Object.entries(adj)) assert.equal(s.size, 4);
+    });
+
+    it('wheel graph center has degree n-1', () => {
+        const n = 7;
+        const nodes = [{ id: 'center' }];
+        const edges = [];
+        for (let i = 0; i < n; i++) {
+            nodes.push({ id: `${i}` });
+            edges.push({ source: 'center', target: `${i}` });
+            edges.push({ source: `${i}`, target: `${(i + 1) % n}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['center'].size, n);
+    });
+
+    it('wheel graph rim nodes have degree 3', () => {
+        const n = 6;
+        const nodes = [{ id: 'center' }];
+        const edges = [];
+        for (let i = 0; i < n; i++) {
+            nodes.push({ id: `${i}` });
+            edges.push({ source: 'center', target: `${i}` });
+            edges.push({ source: `${i}`, target: `${(i + 1) % n}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        for (let i = 0; i < n; i++) assert.equal(adj[`${i}`].size, 3);
+    });
+
+    it('path graph has exactly 2 leaves', () => {
+        const n = 10;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, n - 1).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const leaves = Object.values(adj).filter(s => s.size === 1).length;
+        assert.equal(leaves, 2);
+    });
+
+    it('single node graph returns self-path', () => {
+        const adj = buildAdjacency({ nodes: [{ id: 'x' }], edges: [] });
+        const p = bfsPath(adj, 'x', 'x', 10);
+        assert.deepEqual(p, ['x']);
+    });
+
+    it('two nodes one edge path is length 2', () => {
+        const adj = buildAdjacency({
+            nodes: [{ id: 'a' }, { id: 'b' }],
+            edges: [{ source: 'a', target: 'b' }],
+        });
+        const p = bfsPath(adj, 'a', 'b', 10);
+        assert.equal(p.length, 2);
+    });
+
+    it('cycle graph C10 max distance is 5', () => {
+        const n = 10;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.map((_, i) => ({ source: `${i}`, target: `${(i + 1) % n}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const p = bfsPath(adj, '0', '5', 10);
+        assert.equal(p.length, 6);
+    });
+
+    it('hypercube Q3 has 8 nodes and each degree 3', () => {
+        const nodes = Array.from({ length: 8 }, (_, i) => ({ id: `${i}` }));
+        const edges = [];
+        for (let i = 0; i < 8; i++)
+            for (let b = 0; b < 3; b++) {
+                const j = i ^ (1 << b);
+                if (i < j) edges.push({ source: `${i}`, target: `${j}` });
+            }
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(edges.length, 12);
+        for (const [, s] of Object.entries(adj)) assert.equal(s.size, 3);
+    });
 });

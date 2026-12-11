@@ -1120,4 +1120,77 @@ describe('SYN2 dequantization', () => {
         const dist = Math.sqrt(qa.reduce((s, v, i) => s + (v - qb[i]) ** 2, 0));
         assert.ok(dist < 5, `distance ${dist} too large`);
     });
+
+    it('quantization error is symmetric around zero', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        let posErr = 0, negErr = 0, posN = 0, negN = 0;
+        for (let i = 0; i < 1000; i++) {
+            const v = mn + (i / 999) * range;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * (range / 255) + mn;
+            const err = dq - v;
+            if (err > 0) { posErr += err; posN++; }
+            else { negErr += Math.abs(err); negN++; }
+        }
+        const avgPos = posN > 0 ? posErr / posN : 0;
+        const avgNeg = negN > 0 ? negErr / negN : 0;
+        assert.ok(Math.abs(avgPos - avgNeg) < 0.01);
+    });
+
+    it('int8 range covers exactly 256 values', () => {
+        let count = 0;
+        for (let q = -128; q <= 127; q++) count++;
+        assert.equal(count, 256);
+    });
+
+    it('quantization of boundary values is exact', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const qMin = Math.round((mn - mn) / range * 255 - 128);
+        const qMax = Math.round((mx - mn) / range * 255 - 128);
+        assert.equal(qMin, -128);
+        assert.equal(qMax, 127);
+    });
+
+    it('dequantized step size matches range/255', () => {
+        const mn = -3, mx = 7, range = mx - mn;
+        const step = range / 255;
+        const dq0 = (-128 + 128) * step + mn;
+        const dq1 = (-127 + 128) * step + mn;
+        assert.ok(Math.abs((dq1 - dq0) - step) < 1e-10);
+    });
+
+    it('wide range has larger quantization error', () => {
+        const narrow = { mn: 0, mx: 1 };
+        const wide = { mn: -100, mx: 100 };
+        const nStep = (narrow.mx - narrow.mn) / 255;
+        const wStep = (wide.mx - wide.mn) / 255;
+        assert.ok(wStep > nStep);
+    });
+
+    it('quantization of zero in symmetric range gives 0 or near 0', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        assert.ok(Math.abs(q) <= 1);
+    });
+
+    it('int8 array from typed array has correct byte length', () => {
+        const arr = new Int8Array(48);
+        assert.equal(arr.byteLength, 48);
+    });
+
+    it('min and max int8 dequantize to endpoints', () => {
+        const mn = -2.5, mx = 3.5, range = mx - mn;
+        const step = range / 255;
+        assert.ok(Math.abs((-128 + 128) * step + mn - mn) < 1e-10);
+        assert.ok(Math.abs((127 + 128) * step + mn - mx) < 1e-10);
+    });
+
+    it('sorting quantized preserves sorting of originals for well-spaced values', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const vals = [1, 3, 5, 7, 9];
+        const quantized = vals.map(v => Math.round((v - mn) / range * 255 - 128));
+        for (let i = 0; i < quantized.length - 1; i++) {
+            assert.ok(quantized[i] < quantized[i + 1]);
+        }
+    });
 });

@@ -976,4 +976,83 @@ describe('mulberry32 distribution', () => {
             assert.equal(a(), b());
         }
     });
+
+    it('sorting 100 random values produces ascending order', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 100 }, () => rng());
+        const sorted = [...vals].sort((a, b) => a - b);
+        for (let i = 0; i < 99; i++) assert.ok(sorted[i] <= sorted[i + 1]);
+    });
+
+    it('floor(rng*100) has mean near 49.5', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        const n = 5000;
+        for (let i = 0; i < n; i++) sum += Math.floor(rng() * 100);
+        const mean = sum / n;
+        assert.ok(Math.abs(mean - 49.5) < 2, `mean ${mean}`);
+    });
+
+    it('rng values can be used as array shuffle seeds reproducibly', () => {
+        const rng1 = mulberry32(42);
+        const rng2 = mulberry32(42);
+        const arr1 = [1, 2, 3, 4, 5];
+        const arr2 = [1, 2, 3, 4, 5];
+        for (let i = arr1.length - 1; i > 0; i--) {
+            const j1 = Math.floor(rng1() * (i + 1));
+            const j2 = Math.floor(rng2() * (i + 1));
+            [arr1[i], arr1[j1]] = [arr1[j1], arr1[i]];
+            [arr2[i], arr2[j2]] = [arr2[j2], arr2[i]];
+        }
+        assert.deepEqual(arr1, arr2);
+    });
+
+    it('quartile values are well-distributed', () => {
+        const rng = mulberry32(42);
+        const q = [0, 0, 0, 0];
+        const n = 4000;
+        for (let i = 0; i < n; i++) {
+            const v = rng();
+            q[Math.floor(v * 4)]++;
+        }
+        for (const c of q) assert.ok(c > 800 && c < 1200, `count ${c}`);
+    });
+
+    it('median of 1001 sorted values is near 0.5', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 1001 }, () => rng()).sort((a, b) => a - b);
+        assert.ok(Math.abs(vals[500] - 0.5) < 0.05);
+    });
+
+    it('two independent generators do not correlate', () => {
+        const a = mulberry32(1);
+        const b = mulberry32(2);
+        let sumAB = 0, sumA = 0, sumB = 0, sumA2 = 0, sumB2 = 0;
+        const n = 1000;
+        for (let i = 0; i < n; i++) {
+            const va = a(), vb = b();
+            sumAB += va * vb;
+            sumA += va; sumB += vb;
+            sumA2 += va * va; sumB2 += vb * vb;
+        }
+        const meanA = sumA / n, meanB = sumB / n;
+        const cov = sumAB / n - meanA * meanB;
+        const stdA = Math.sqrt(sumA2 / n - meanA * meanA);
+        const stdB = Math.sqrt(sumB2 / n - meanB * meanB);
+        const corr = cov / (stdA * stdB);
+        assert.ok(Math.abs(corr) < 0.1, `corr ${corr}`);
+    });
+
+    it('boolean sequence has runs of varying length', () => {
+        const rng = mulberry32(42);
+        const runs = new Set();
+        let current = 0;
+        let last = rng() >= 0.5;
+        for (let i = 1; i < 500; i++) {
+            const v = rng() >= 0.5;
+            if (v === last) { current++; }
+            else { runs.add(current); current = 1; last = v; }
+        }
+        assert.ok(runs.size >= 4);
+    });
 });
