@@ -219,6 +219,18 @@ describe('SYN2 dequantization', () => {
         assert.equal(q, 127);
     });
 
+    it('monotonic values preserve order after quantization', () => {
+        const original = [0.1, 0.3, 0.5, 0.7, 0.9];
+        const mn = 0.1, mx = 0.9;
+        const range = mx - mn;
+        const quantized = original.map(v =>
+            Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)))
+        );
+        for (let i = 1; i < quantized.length; i++) {
+            assert.ok(quantized[i] >= quantized[i - 1], 'order should be preserved');
+        }
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

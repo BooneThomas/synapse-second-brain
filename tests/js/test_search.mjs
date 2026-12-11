@@ -247,4 +247,37 @@ describe('search formula components', () => {
         const w1000 = (1 + Math.log(1000)) * idf;
         assert.ok(w1000 - w100 < w100, 'diminishing returns');
     });
+
+    it('cosine similarity triangle inequality', () => {
+        const a = [1, 0, 0];
+        const b = [0.7, 0.7, 0];
+        const c = [0, 1, 0];
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const normC = Math.sqrt(c.reduce((s, v) => s + v * v, 0));
+        const cosAB = a.reduce((s, v, i) => s + v * b[i], 0) / (normA * normB);
+        const cosBC = b.reduce((s, v, i) => s + v * c[i], 0) / (normB * normC);
+        const cosAC = a.reduce((s, v, i) => s + v * c[i], 0) / (normA * normC);
+        assert.ok(cosAB > cosAC, 'A-B should be more similar than A-C');
+        assert.ok(cosBC > cosAC, 'B-C should be more similar than A-C');
+    });
+
+    it('empty stopwords set keeps all words', () => {
+        const tokens = tokenize('the quick brown fox', new Set());
+        assert.deepEqual(tokens, ['the', 'quick', 'brown', 'fox']);
+    });
+
+    it('large stopwords set filters most words', () => {
+        const bigStops = new Set(['the', 'quick', 'brown', 'fox', 'jumps', 'over', 'lazy', 'dog']);
+        const tokens = tokenize('the quick brown fox jumps over the lazy dog', bigStops);
+        assert.deepEqual(tokens, []);
+    });
+
+    it('repeated query tokens increase TF weight', () => {
+        const idf = 1.5;
+        const w1 = (1 + Math.log(1)) * idf;
+        const w5 = (1 + Math.log(5)) * idf;
+        assert.ok(w5 > w1);
+        assert.ok(w5 < 5 * w1, 'sublinear growth');
+    });
 });

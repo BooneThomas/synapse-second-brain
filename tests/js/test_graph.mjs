@@ -269,4 +269,17 @@ describe('bfsPath stress', () => {
             }
         }
     });
+
+    it('bfsPath returns shortest, not just any path', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '2', '4');
+        assert.equal(path.length, 4);
+    });
+
+    it('getNeighbours with many edges returns all', () => {
+        const neighbours = getNeighbours(GRAPH, '1');
+        assert.equal(neighbours.length, 3);
+        const ids = neighbours.map(n => n.id).sort();
+        assert.deepEqual(ids, ['0', '2', '3']);
+    });
 });
