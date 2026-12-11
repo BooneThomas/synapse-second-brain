@@ -63,6 +63,7 @@ body::after {
 
 #canvas-container canvas {
     display: block;
+    touch-action: none;
 }
 
 /* Glass panel mixin */
