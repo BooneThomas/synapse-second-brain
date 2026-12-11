@@ -138,6 +138,42 @@ class TestBrainPoints:
         outside_corner = _inside_ellipsoid(np.array([6.0, 6.0, 6.0]), center, radii)
         assert outside_corner is False
 
+
+class TestEllipsoidHypothesis:
+    @staticmethod
+    def test_center_always_inside() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(
+            st.floats(min_value=1.0, max_value=100.0),
+            st.floats(min_value=1.0, max_value=100.0),
+            st.floats(min_value=1.0, max_value=100.0),
+        )
+        @settings(max_examples=50)
+        def _check(rx: float, ry: float, rz: float) -> None:
+            center = np.array([0.0, 0.0, 0.0])
+            radii = np.array([rx, ry, rz])
+            assert _inside_ellipsoid(center, center, radii) is True
+
+        _check()
+
+
+class TestBrainPointsProperties:
+    def test_all_brain_points_distinct(self) -> None:
+        pts = _sample_brain_points(50, seed=42)
+        unique = {tuple(p) for p in pts}
+        assert len(unique) == 50
+
+    def test_shell_covers_multiple_regions(self) -> None:
+        pts = _sample_shell_points(200, seed=42)
+        regions = set()
+        for p in pts:
+            inside, region = _inside_brain(p)
+            if inside:
+                regions.add(region)
+        assert len(regions) >= 2
+
     def test_cerebellum_boundary_outside(self) -> None:
         point = np.array([0.0, -40.0, -90.0])
         inside, _ = _inside_brain(point)
