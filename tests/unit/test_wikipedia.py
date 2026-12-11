@@ -125,3 +125,28 @@ class TestExclusionRules:
     def test_single_letter_not_excluded(self) -> None:
         excluded, _ = _is_excluded("R", {})
         assert not excluded
+
+    def test_negative_number(self) -> None:
+        excluded, _ = _is_excluded("-42", {})
+        assert not excluded
+
+    def test_list_prefix_case_sensitive(self) -> None:
+        excluded, _ = _is_excluded("list of things", {})
+        assert not excluded
+
+    def test_List_of_uppercase(self) -> None:
+        excluded, reason = _is_excluded("List of things", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_mixed_disambiguation(self) -> None:
+        excluded, reason = _is_excluded("List of things", {"disambiguation": ""})
+        assert excluded
+
+    def test_outline_case(self) -> None:
+        excluded, _ = _is_excluded("Outline of physics", {})
+        assert excluded
+
+    def test_multiple_words_number(self) -> None:
+        excluded, _ = _is_excluded("42 is the answer", {})
+        assert not excluded

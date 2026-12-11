@@ -213,3 +213,36 @@ class TestBrainPointsProperties:
         radii = np.array([5.0, 5.0, 5.0])
         assert _inside_ellipsoid(center, center, radii) is True
         assert _inside_ellipsoid(np.array([16.0, 20.0, 30.0]), center, radii) is False
+
+    def test_shell_points_spread_across_axes(self) -> None:
+        pts = _sample_shell_points(200, seed=42)
+        x_range = pts[:, 0].max() - pts[:, 0].min()
+        y_range = pts[:, 1].max() - pts[:, 1].min()
+        z_range = pts[:, 2].max() - pts[:, 2].min()
+        assert x_range > 10
+        assert y_range > 10
+        assert z_range > 10
+
+    def test_brain_points_dtype(self) -> None:
+        pts = _sample_brain_points(10)
+        assert pts.dtype == np.float64 or pts.dtype == np.float32
+
+    def test_ellipsoid_axis_aligned(self) -> None:
+        center = np.zeros(3)
+        radii = np.array([10.0, 5.0, 3.0])
+        assert _inside_ellipsoid(np.array([9.0, 0.0, 0.0]), center, radii) is True
+        assert _inside_ellipsoid(np.array([0.0, 4.0, 0.0]), center, radii) is True
+        assert _inside_ellipsoid(np.array([0.0, 0.0, 2.0]), center, radii) is True
+        assert _inside_ellipsoid(np.array([0.0, 6.0, 0.0]), center, radii) is False
+
+    def test_brain_regions_are_strings(self) -> None:
+        pts = _sample_brain_points(20, seed=10)
+        for p in pts:
+            inside, region = _inside_brain(p)
+            assert inside
+            assert isinstance(region, str)
+
+    def test_shell_deterministic_length(self) -> None:
+        a = _sample_shell_points(100, seed=5)
+        b = _sample_shell_points(100, seed=5)
+        assert len(a) == len(b)
