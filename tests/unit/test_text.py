@@ -250,3 +250,22 @@ class TestLoadStopwords:
     def test_missing_file(self) -> None:
         result = load_stopwords("/nonexistent/path.txt")
         assert result == set()
+
+    def test_empty_file(self, tmp_path: Path) -> None:
+        sw_file = tmp_path / "empty.txt"
+        sw_file.write_text("")
+        result = load_stopwords(str(sw_file))
+        assert result == set()
+
+    def test_comments_only(self, tmp_path: Path) -> None:
+        sw_file = tmp_path / "comments.txt"
+        sw_file.write_text("# comment 1\n# comment 2\n")
+        result = load_stopwords(str(sw_file))
+        assert result == set()
+
+    def test_whitespace_in_stopwords(self, tmp_path: Path) -> None:
+        sw_file = tmp_path / "ws.txt"
+        sw_file.write_text("  the  \n  is  \n")
+        result = load_stopwords(str(sw_file))
+        assert "the" in result
+        assert "is" in result

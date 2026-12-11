@@ -427,6 +427,8 @@ body::after {
 
 .panel-link:hover {
     opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* Legend */

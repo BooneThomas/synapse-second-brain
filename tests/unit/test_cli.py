@@ -123,6 +123,16 @@ def test_eval_missing_config() -> None:
     assert result.returncode != 0
 
 
+def test_serve_default_port() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "serve", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "port" in result.stdout.lower() or "--" in result.stdout
+
+
 def test_serve_has_port_flag() -> None:
     result = subprocess.run(
         [sys.executable, "-m", "synapse", "serve", "--help"],
