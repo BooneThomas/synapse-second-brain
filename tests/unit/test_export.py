@@ -4,6 +4,8 @@ import re
 import struct
 
 import numpy as np
+from hypothesis import given
+from hypothesis import strategies as st
 
 from synapse.export import _make_summary, _now_utc
 
@@ -310,3 +312,25 @@ class TestMakeSummaryPunctuation:
     def test_summary_max_len_one(self) -> None:
         result = _make_summary("hello world", max_len=1)
         assert isinstance(result, str)
+
+
+class TestMakeSummaryProperty:
+    @given(text=st.text(min_size=0, max_size=500))
+    def test_summary_never_crashes(self, text: str) -> None:
+        result = _make_summary(text)
+        assert isinstance(result, str)
+
+    @given(
+        text=st.text(
+            min_size=1, max_size=500,
+            alphabet=st.characters(whitelist_categories=("L", "N", "Z")),
+        )
+    )
+    def test_summary_bounded_by_max_len(self, text: str) -> None:
+        result = _make_summary(text, max_len=50)
+        assert len(result) <= 60
+
+    @given(text=st.text(min_size=0, max_size=10))
+    def test_short_text_unchanged(self, text: str) -> None:
+        result = _make_summary(text, max_len=300)
+        assert result == text or len(text) > 300
