@@ -715,3 +715,52 @@ def test_note_tags_are_strings() -> None:
     )
     for tag in n.tags:
         assert isinstance(tag, str)
+
+
+def test_note_repr_contains_id() -> None:
+    n = Note(id="test-123", title="T", description="d", text="t", url="u", source="s")
+    r = repr(n)
+    assert "test-123" in r
+
+
+def test_note_has_all_fields() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u", source="s")
+    for field in ["id", "title", "description", "text", "url", "source", "links", "tags", "extra"]:
+        assert hasattr(n, field)
+
+
+def test_corpus_large_roundtrip(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id=f"n{i:04d}", title=f"Title {i}", description=f"desc {i}",
+            text=f"body text {i}", url=f"http://example.com/{i}", source="test",
+        )
+        for i in range(500)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded) == 500
+
+
+def test_corpus_preserves_all_titles(tmp_path: Path) -> None:
+    notes = [
+        Note(id=f"n{i}", title=f"Title-{i}", description="d", text="t", url="u", source="test")
+        for i in range(20)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    titles = {n.title for n in loaded}
+    for i in range(20):
+        assert f"Title-{i}" in titles
+
+
+def test_note_links_independent() -> None:
+    n1 = Note(id="a", title="A", description="d", text="t", url="u", source="s", links=["x"])
+    n2 = Note(id="b", title="B", description="d", text="t", url="u", source="s", links=["y"])
+    assert n1.links != n2.links
+
+
+def test_note_extra_independent() -> None:
+    n1 = Note(id="a", title="A", description="d", text="t", url="u", source="s", extra={"k": "v1"})
+    n2 = Note(id="b", title="B", description="d", text="t", url="u", source="s", extra={"k": "v2"})
+    assert n1.extra != n2.extra

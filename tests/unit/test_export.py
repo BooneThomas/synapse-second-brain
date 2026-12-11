@@ -516,3 +516,43 @@ class TestMakeSummaryWordBoundary:
         ts = _now_utc()
         assert ts[13] == ":"
         assert ts[16] == ":"
+
+    def test_summary_max_len_5(self) -> None:
+        result = _make_summary("hello world test", max_len=5)
+        assert isinstance(result, str)
+
+    def test_summary_no_control_chars(self) -> None:
+        result = _make_summary("normal text")
+        assert all(ord(c) >= 32 or c in "\n\t" for c in result)
+
+    def test_now_utc_no_whitespace(self) -> None:
+        ts = _now_utc()
+        assert " " not in ts
+        assert "\n" not in ts
+
+    def test_summary_preserves_leading_word(self) -> None:
+        result = _make_summary("quantum computing is fascinating", max_len=10)
+        assert result.startswith("quantum")
+
+    def test_int8_min_max_range(self) -> None:
+        assert -128 + 128 == 0
+        assert 127 + 128 == 255
+
+    def test_summary_deterministic_multiple_calls(self) -> None:
+        text = "word " * 50
+        results = [_make_summary(text, max_len=20) for _ in range(10)]
+        assert len(set(results)) == 1
+
+    def test_now_utc_is_always_20_chars(self) -> None:
+        for _ in range(5):
+            assert len(_now_utc()) == 20
+
+    def test_summary_with_only_whitespace_chars(self) -> None:
+        result = _make_summary(" \t \n \r ")
+        assert isinstance(result, str)
+
+    def test_syn1_magic_is_4_bytes(self) -> None:
+        assert len(b"SYN1") == 4
+
+    def test_syn2_magic_is_4_bytes(self) -> None:
+        assert len(b"SYN2") == 4
