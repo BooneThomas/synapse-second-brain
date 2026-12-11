@@ -1023,8 +1023,8 @@ index still uses LSA (TF-IDF + SVD) because it must run in the browser without a
 
 | Suite | Count | Status |
 |---|---|---|
-| Python unit tests | 118 | All pass |
-| JavaScript unit tests | 39 | All pass |
+| Python unit tests | 123 | All pass |
+| JavaScript unit tests | 41 | All pass |
 | Browser parity test | 1 | Pass (marker: `browser`) |
 | ruff check | — | Clean |
 | ruff format | — | Clean |

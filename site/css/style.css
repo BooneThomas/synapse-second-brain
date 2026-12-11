@@ -18,6 +18,25 @@
     --transition-smooth: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Skip link (screen readers / keyboard users) */
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    background: var(--accent-cyan);
+    color: var(--bg-primary);
+    font-weight: 600;
+    border-radius: 0 0 8px 8px;
+    z-index: 200;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
 /* Reset */
 *, *::before, *::after {
     margin: 0;
