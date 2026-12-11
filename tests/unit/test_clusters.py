@@ -43,6 +43,27 @@ class TestHslToRgb:
         assert _hsl_to_rgb(180, 0.85, 0.62) == _hsl_to_rgb(180, 0.85, 0.62)
 
 
+class TestHslToRgbHypothesis:
+    @staticmethod
+    def test_output_is_valid_hex() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(
+            st.integers(min_value=0, max_value=360),
+            st.floats(min_value=0.0, max_value=1.0),
+            st.floats(min_value=0.0, max_value=1.0),
+        )
+        @settings(max_examples=50)
+        def _check(h: int, s: float, lightness: float) -> None:
+            result = _hsl_to_rgb(h, s, lightness)
+            assert result.startswith("#")
+            assert len(result) == 7
+            int(result[1:], 16)
+
+        _check()
+
+
 class TestKSelection:
     def test_three_blobs(self, tmp_path: Path) -> None:
         """k-means should find k=3 on a seeded three-blob dataset."""

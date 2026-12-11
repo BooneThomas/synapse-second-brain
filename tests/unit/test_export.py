@@ -43,6 +43,21 @@ class TestMakeSummary:
         assert once == twice
 
 
+class TestMakeSummaryHypothesis:
+    @staticmethod
+    def test_never_exceeds_max_len_plus_ellipsis() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(min_size=0, max_size=500), st.integers(min_value=10, max_value=300))
+        @settings(max_examples=50)
+        def _check(text: str, max_len: int) -> None:
+            result = _make_summary(text, max_len=max_len)
+            assert len(result) <= max_len + 2
+
+        _check()
+
+
 class TestBinaryFormat:
     def test_search_bin_header(self) -> None:
         """Verify the search.bin magic and header format."""
