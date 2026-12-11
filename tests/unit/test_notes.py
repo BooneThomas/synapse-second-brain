@@ -409,3 +409,93 @@ def test_corpus_preserves_source(tmp_path: Path) -> None:
     write_corpus(notes, tmp_path / "corpus")
     loaded = read_corpus(tmp_path / "corpus")
     assert loaded[0].source == "wikipedia"
+
+
+def test_corpus_many_notes_roundtrip(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id=f"n{i}", title=f"T{i}", description=f"d{i}",
+            text=f"text{i}", url=f"u{i}", source="test",
+        )
+        for i in range(200)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded) == 200
+
+
+def test_corpus_sorted_by_id(tmp_path: Path) -> None:
+    notes = [
+        Note(id="z", title="Z", description="d", text="t", url="u", source="test"),
+        Note(id="a", title="A", description="d", text="t", url="u", source="test"),
+        Note(id="m", title="M", description="d", text="t", url="u", source="test"),
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    ids = [n.id for n in loaded]
+    assert ids == sorted(ids)
+
+
+def test_note_tags_preserved(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="t", title="T", description="d", text="t", url="u",
+            tags=["alpha", "beta", "gamma"], source="test",
+        )
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].tags == ["alpha", "beta", "gamma"]
+
+
+def test_note_default_links_empty() -> None:
+    n = Note(id="x", title="X", description="d", text="t", url="u", source="test")
+    assert n.links == []
+
+
+def test_note_default_tags_empty() -> None:
+    n = Note(id="x", title="X", description="d", text="t", url="u", source="test")
+    assert n.tags == []
+
+
+def test_note_default_extra_empty() -> None:
+    n = Note(id="x", title="X", description="d", text="t", url="u", source="test")
+    assert n.extra == {}
+
+
+def test_note_id_is_string() -> None:
+    n = Note(id="abc", title="T", description="d", text="t", url="u", source="s")
+    assert isinstance(n.id, str)
+
+
+def test_note_title_preserved() -> None:
+    n = Note(id="x", title="My Title", description="d", text="t", url="u", source="s")
+    assert n.title == "My Title"
+
+
+def test_note_url_preserved() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="https://example.org", source="s")
+    assert n.url == "https://example.org"
+
+
+def test_note_source_preserved() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u", source="wikipedia")
+    assert n.source == "wikipedia"
+
+
+def test_corpus_empty_roundtrip(tmp_path: Path) -> None:
+    write_corpus([], tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded == []
+
+
+def test_note_extra_dict_preserved(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="e", title="E", description="d", text="t", url="u",
+            source="test", extra={"key": "value"},
+        )
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].extra == {"key": "value"}
