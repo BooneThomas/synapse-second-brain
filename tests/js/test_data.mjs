@@ -44,6 +44,24 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(deq - val) < 0.01, `uniform: ${deq} vs ${val}`);
     });
 
+    it('handles extreme range (-100 to 100)', () => {
+        const original = [-100, -50, 0, 50, 100];
+        const mn = -100, mx = 100;
+        const range = mx - mn;
+        const quantized = original.map(v =>
+            Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)))
+        );
+        const scale = range / 255;
+        const dequantized = quantized.map(q => (q + 128) * scale + mn);
+        const maxError = range / 255;
+        for (let i = 0; i < original.length; i++) {
+            assert.ok(
+                Math.abs(dequantized[i] - original[i]) <= maxError + 1e-6,
+                `value ${original[i]}: error ${Math.abs(dequantized[i] - original[i])}`
+            );
+        }
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

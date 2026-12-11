@@ -77,3 +77,12 @@ class TestShellPoints:
         pts = _sample_shell_points(200)
         inside_count = sum(1 for p in pts if _inside_brain(p)[0])
         assert inside_count > 100
+
+    def test_different_seeds_differ(self) -> None:
+        a = _sample_shell_points(50, seed=1)
+        b = _sample_shell_points(50, seed=2)
+        assert not np.array_equal(a, b)
+
+    def test_all_points_3d(self) -> None:
+        pts = _sample_shell_points(30)
+        assert all(pts[i].shape == (3,) for i in range(len(pts)))

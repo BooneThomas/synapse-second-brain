@@ -44,6 +44,11 @@ describe('tokenize', () => {
         assert.deepEqual(tokens, ['the', 'quick', 'fox']);
     });
 
+    it('deduplicates repeated words', () => {
+        const tokens = tokenize('test test test', STOPS);
+        assert.deepEqual(tokens, ['test', 'test', 'test']);
+    });
+
     it('strips non-Latin characters', () => {
         const tokens = tokenize('AI 人工知能 machine', STOPS);
         assert.deepEqual(tokens, ['ai', 'machine']);

@@ -174,3 +174,42 @@ def test_title_boost_effect() -> None:
     )
     titles = [r["title"] for r in results]
     assert "Machine Learning" in titles
+
+
+def test_reference_search_with_stopwords() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    stopwords = {"machine", "learning"}
+    results = reference_search(
+        "machine learning",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        stopwords,
+    )
+    assert results == []
+
+
+def test_tfidf_baseline_empty_query() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    n_nodes = len(notes)
+    n_terms = len(vocab)
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(n_nodes, n_terms).astype(np.float32)
+    results = tfidf_baseline_search("", notes, vocab, idf, tfidf_matrix, set())
+    assert results == []
+
+
+def test_tfidf_baseline_scores_sorted() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    n_nodes = len(notes)
+    n_terms = len(vocab)
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(n_nodes, n_terms).astype(np.float32)
+    results = tfidf_baseline_search("neural network", notes, vocab, idf, tfidf_matrix, set())
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
