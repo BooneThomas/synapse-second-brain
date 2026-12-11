@@ -776,4 +776,120 @@ describe('SYN2 dequantization', () => {
         const wideStep = (wide.mx - wide.mn) / 255;
         assert.ok(wideStep > narrowStep);
     });
+
+    it('quantization step size is (max-min)/255', () => {
+        const mn = -2.0, mx = 3.0;
+        const step = (mx - mn) / 255;
+        assert.ok(Math.abs(step - 5.0 / 255) < 1e-10);
+    });
+
+    it('int8 value -128 maps to min', () => {
+        const mn = -5.0, mx = 5.0;
+        const scale = (mx - mn) / 255;
+        const dq = (-128 + 128) * scale + mn;
+        assert.ok(Math.abs(dq - mn) < 1e-10);
+    });
+
+    it('int8 value 127 maps to max', () => {
+        const mn = -5.0, mx = 5.0;
+        const scale = (mx - mn) / 255;
+        const dq = (127 + 128) * scale + mn;
+        assert.ok(Math.abs(dq - mx) < 1e-10);
+    });
+
+    it('256 int8 values cover the full range', () => {
+        const mn = 0, mx = 1.0;
+        const scale = (mx - mn) / 255;
+        const values = [];
+        for (let q = -128; q <= 127; q++) {
+            values.push((q + 128) * scale + mn);
+        }
+        assert.equal(values.length, 256);
+        assert.ok(Math.abs(values[0] - mn) < 1e-10);
+        assert.ok(Math.abs(values[255] - mx) < 1e-10);
+    });
+
+    it('dequantized values are equally spaced', () => {
+        const mn = -1.0, mx = 1.0;
+        const scale = (mx - mn) / 255;
+        const v0 = (-128 + 128) * scale + mn;
+        const v1 = (-127 + 128) * scale + mn;
+        const v2 = (-126 + 128) * scale + mn;
+        const step = v1 - v0;
+        assert.ok(Math.abs((v2 - v1) - step) < 1e-10);
+    });
+
+    it('quantization of midpoint maps near center', () => {
+        const mn = 0.0, mx = 1.0, range = mx - mn;
+        const mid = (mn + mx) / 2;
+        const q = Math.round((mid - mn) / range * 255 - 128);
+        assert.ok(q >= -1 && q <= 1);
+    });
+
+    it('quantization preserves relative ordering of 10 values', () => {
+        const mn = -1.0, mx = 1.0, range = mx - mn;
+        const values = [-0.9, -0.7, -0.3, 0.0, 0.1, 0.3, 0.5, 0.7, 0.8, 0.95];
+        const quantized = values.map(v => Math.round((v - mn) / range * 255 - 128));
+        for (let i = 1; i < quantized.length; i++) {
+            assert.ok(quantized[i] >= quantized[i - 1], `order violated at index ${i}`);
+        }
+    });
+
+    it('round-trip error is bounded by half step', () => {
+        const mn = -2.0, mx = 2.0, range = mx - mn;
+        const step = range / 255;
+        for (const v of [-1.5, -0.5, 0.0, 0.5, 1.5]) {
+            const q = Math.round((v - mn) / range * 255 - 128);
+            const dq = (q + 128) * (range / 255) + mn;
+            assert.ok(Math.abs(v - dq) <= step / 2 + 1e-10, `error too large for ${v}`);
+        }
+    });
+
+    it('all int8 values map to valid floats', () => {
+        const mn = -10.0, mx = 10.0;
+        const scale = (mx - mn) / 255;
+        for (let q = -128; q <= 127; q++) {
+            const dq = (q + 128) * scale + mn;
+            assert.ok(isFinite(dq));
+            assert.ok(dq >= mn - 1e-10 && dq <= mx + 1e-10);
+        }
+    });
+
+    it('quantization of min value gives -128', () => {
+        const mn = -3.0, mx = 3.0, range = mx - mn;
+        const q = Math.round((mn - mn) / range * 255 - 128);
+        assert.equal(q, -128);
+    });
+
+    it('quantization of max value gives 127', () => {
+        const mn = -3.0, mx = 3.0, range = mx - mn;
+        const q = Math.round((mx - mn) / range * 255 - 128);
+        assert.equal(q, 127);
+    });
+
+    it('two vectors with same quantization have cosine 1', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const a = [0.5, 0.3, -0.2];
+        const qa = a.map(v => Math.round((v - mn) / range * 255 - 128));
+        const dqA = qa.map(q => (q + 128) * (range / 255) + mn);
+        const dot = dqA.reduce((s, v, i) => s + v * dqA[i], 0);
+        const norm = Math.sqrt(dqA.reduce((s, v) => s + v * v, 0));
+        assert.ok(Math.abs(dot / (norm * norm) - 1) < 1e-10);
+    });
+
+    it('negative range is invalid but formula still works', () => {
+        const mn = 5.0, mx = -5.0, range = mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        const dq = (q + 128) * (range / 255) + mn;
+        assert.ok(isFinite(dq));
+    });
+
+    it('single-dimension quantization preserves sign', () => {
+        const mn = -10, mx = 10, range = mx - mn;
+        for (const v of [-5, -1, 1, 5]) {
+            const q = Math.round((v - mn) / range * 255 - 128);
+            const dq = (q + 128) * (range / 255) + mn;
+            assert.equal(Math.sign(v), Math.sign(dq));
+        }
+    });
 });

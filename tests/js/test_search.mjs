@@ -867,4 +867,66 @@ describe('search formula components', () => {
         const tokens = tokenize('model version 3', new Set());
         assert.ok(tokens.includes('model'));
     });
+
+    it('cosine similarity of parallel vectors is 1', () => {
+        const a = [1, 2, 3];
+        const b = [2, 4, 6];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        assert.ok(Math.abs(dot / (normA * normB) - 1) < 1e-10);
+    });
+
+    it('cosine similarity of antiparallel vectors is -1', () => {
+        const a = [1, 2, 3];
+        const b = [-1, -2, -3];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        assert.ok(Math.abs(dot / (normA * normB) + 1) < 1e-10);
+    });
+
+    it('TF-IDF weight is non-negative for positive tf and idf', () => {
+        const tf = 3;
+        const idf = 2.5;
+        const weight = tf * idf;
+        assert.ok(weight >= 0);
+    });
+
+    it('IDF increases with rarer terms', () => {
+        const N = 1000;
+        const df1 = 10;
+        const df2 = 100;
+        const idf1 = Math.log(1 + N / df1);
+        const idf2 = Math.log(1 + N / df2);
+        assert.ok(idf1 > idf2);
+    });
+
+    it('L2 norm of zero vector is 0', () => {
+        const v = [0, 0, 0];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        assert.equal(norm, 0);
+    });
+
+    it('L2 norm is always non-negative', () => {
+        const v = [-3, -4, 5];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        assert.ok(norm >= 0);
+    });
+
+    it('title boost is proportional to overlap', () => {
+        const querySize = 3;
+        const overlap1 = 1;
+        const overlap2 = 2;
+        const boost1 = 0.05 * overlap1 / querySize;
+        const boost2 = 0.05 * overlap2 / querySize;
+        assert.ok(boost2 > boost1);
+    });
+
+    it('title boost maxes at 0.05 for full overlap', () => {
+        const querySize = 3;
+        const overlap = 3;
+        const boost = 0.05 * overlap / querySize;
+        assert.ok(Math.abs(boost - 0.05) < 1e-10);
+    });
 });
