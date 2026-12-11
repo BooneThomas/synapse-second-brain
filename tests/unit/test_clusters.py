@@ -191,3 +191,43 @@ class TestKSelection:
         r2 = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
         assert r1["k"] == r2["k"]
         assert list(r1["labels"]) == list(r2["labels"])
+
+    def test_cluster_anchors_are_valid_ids(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=60, centers=3, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(60, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(60)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
+        all_ids = {n.id for n in notes}
+        for c in result["clusters"]:
+            assert c["anchor"] in all_ids
+
+    def test_two_blobs_find_k2(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=100, centers=2, n_features=10, random_state=42)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(42).randn(100, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(100)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 5), results_dir=tmp_path)
+        assert result["k"] == 2
+
+    def test_all_clusters_have_color(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=60, centers=3, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(60, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(60)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
+        for c in result["clusters"]:
+            assert c["color"].startswith("#")
+            assert len(c["color"]) == 7

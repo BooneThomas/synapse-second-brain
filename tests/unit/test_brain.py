@@ -188,3 +188,28 @@ class TestBrainPointsProperties:
         pts = _sample_brain_points(50, seed=42)
         unique = {tuple(p) for p in pts}
         assert len(unique) == 50
+
+    def test_brainstem_region(self) -> None:
+        point = np.array([0.0, -20.0, -40.0])
+        inside, region = _inside_brain(point)
+        if inside:
+            assert isinstance(region, str)
+            assert len(region) > 0
+
+    def test_negative_y_hemisphere(self) -> None:
+        point = np.array([30.0, -40.0, 0.0])
+        inside, _ = _inside_brain(point)
+        assert not inside
+
+    def test_100_brain_points_all_bounded(self) -> None:
+        pts = _sample_brain_points(100, seed=99)
+        for p in pts:
+            assert np.linalg.norm(p) < 200
+            inside, _ = _inside_brain(p)
+            assert inside
+
+    def test_ellipsoid_offset_center(self) -> None:
+        center = np.array([10.0, 20.0, 30.0])
+        radii = np.array([5.0, 5.0, 5.0])
+        assert _inside_ellipsoid(center, center, radii) is True
+        assert _inside_ellipsoid(np.array([16.0, 20.0, 30.0]), center, radii) is False

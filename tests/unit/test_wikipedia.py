@@ -109,3 +109,19 @@ class TestExclusionRules:
         excluded, reason = _is_excluded("0", {})
         assert excluded
         assert reason == "number"
+
+    def test_year_with_text_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("2024 in science", {})
+        assert not excluded
+
+    def test_special_chars_in_title(self) -> None:
+        excluded, _ = _is_excluded("C++ programming", {})
+        assert not excluded
+
+    def test_all_caps_title_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("BERT", {})
+        assert not excluded
+
+    def test_single_letter_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("R", {})
+        assert not excluded

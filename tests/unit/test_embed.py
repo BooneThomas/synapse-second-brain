@@ -191,3 +191,21 @@ class TestLSA:
         notes = _make_notes(20)
         _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
         assert vectors.dtype == np.float32
+
+    def test_vocab_all_unique(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        assert len(vocab) == len(set(vocab))
+
+    def test_search_index_keys_complete(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert set(index.keys()) == {"idf", "components", "node_vectors"}
+
+    def test_components_float32(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert index["components"].dtype == np.float32
+        assert index["idf"].dtype == np.float32

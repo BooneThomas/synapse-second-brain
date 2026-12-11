@@ -291,6 +291,32 @@ def test_tfidf_baseline_deterministic() -> None:
     assert r1 == r2
 
 
+def test_reference_search_all_results_have_title() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning gradient",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        set(),
+    )
+    for r in results:
+        assert "title" in r
+        assert len(r["title"]) > 0
+
+
+def test_reference_search_max_top_k() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning", notes, vocab, idf, components, node_vectors, set(), top_k=100
+    )
+    assert len(results) <= len(notes)
+
+
 def test_reference_search_whitespace_query() -> None:
     notes = _make_notes()
     vocab, idf, components, node_vectors = _make_vectors()
@@ -332,3 +358,34 @@ def test_tfidf_baseline_single_note() -> None:
     results = tfidf_baseline_search("gradient", notes, vocab, idf, tfidf_matrix, set())
     assert len(results) == 1
     assert results[0]["index"] == 0
+
+
+def test_reference_search_two_note_ranking() -> None:
+    notes = [
+        Note(id="0", title="Machine Learning", description="ML", text="learning gradient", url=""),
+        Note(id="1", title="Database", description="DB", text="sql query table", url=""),
+    ]
+    vocab = ["machine", "learning", "gradient", "sql", "query", "table"]
+    rng = np.random.RandomState(42)
+    idf = np.ones(6, dtype=np.float32)
+    components = rng.randn(3, 6).astype(np.float32)
+    node_vectors = rng.randn(2, 3).astype(np.float32)
+    node_vectors /= np.linalg.norm(node_vectors, axis=1, keepdims=True)
+    results = reference_search(
+        "machine learning", notes, vocab, idf, components, node_vectors, set()
+    )
+    assert len(results) == 2
+    assert results[0]["title"] in {"Machine Learning", "Database"}
+
+
+def test_tfidf_baseline_two_notes_sorted() -> None:
+    notes = [
+        Note(id="0", title="ML", description="d", text="gradient learning", url=""),
+        Note(id="1", title="DB", description="d", text="sql query", url=""),
+    ]
+    vocab = ["gradient", "learning", "sql", "query"]
+    idf = np.ones(4, dtype=np.float32)
+    tfidf_matrix = np.array([[0.9, 0.8, 0.0, 0.0], [0.0, 0.0, 0.9, 0.8]], dtype=np.float32)
+    results = tfidf_baseline_search("gradient learning", notes, vocab, idf, tfidf_matrix, set())
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)

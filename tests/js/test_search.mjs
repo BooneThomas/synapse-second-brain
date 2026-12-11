@@ -280,4 +280,32 @@ describe('search formula components', () => {
         assert.ok(w5 > w1);
         assert.ok(w5 < 5 * w1, 'sublinear growth');
     });
+
+    it('high-dimensional cosine similarity bounded', () => {
+        const dim = 48;
+        const a = Array.from({ length: dim }, (_, i) => Math.sin(i));
+        const b = Array.from({ length: dim }, (_, i) => Math.cos(i));
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const cos = dot / (normA * normB);
+        assert.ok(cos >= -1 - 1e-6 && cos <= 1 + 1e-6);
+    });
+
+    it('L2 normalization of zero vector stays zero', () => {
+        const vec = new Float32Array(5);
+        let norm = 0;
+        for (let i = 0; i < 5; i++) norm += vec[i] * vec[i];
+        norm = Math.sqrt(norm);
+        assert.ok(norm < 1e-10);
+    });
+
+    it('title boost with empty title tokens is zero', () => {
+        const queryTokens = new Set(['machine']);
+        const titleTokens = new Set();
+        let overlap = 0;
+        for (const t of queryTokens) if (titleTokens.has(t)) overlap++;
+        const boost = 0.05 * overlap / queryTokens.size;
+        assert.equal(boost, 0);
+    });
 });

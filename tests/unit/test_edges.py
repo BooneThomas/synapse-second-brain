@@ -223,3 +223,44 @@ class TestEdges:
         all_set = set(result["all_pairs"])
         for pair in result["display_pairs"]:
             assert tuple(pair) in all_set
+
+    def test_chain_topology(self) -> None:
+        notes = [
+            Note(
+                id="a", title="A", description="", text="t",
+                url="u", links=["b"], source="test",
+            ),
+            Note(
+                id="b", title="B", description="", text="t",
+                url="u", links=["a", "c"], source="test",
+            ),
+            Note(
+                id="c", title="C", description="", text="t",
+                url="u", links=["b", "d"], source="test",
+            ),
+            Note(
+                id="d", title="D", description="", text="t",
+                url="u", links=["c"], source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 3
+        assert result["degrees"][0] == 1
+        assert result["degrees"][1] == 2
+        assert result["degrees"][2] == 2
+        assert result["degrees"][3] == 1
+
+    def test_hub_has_highest_degree(self) -> None:
+        hub = Note(
+            id="hub", title="Hub", description="", text="t", url="u",
+            links=["a", "b", "c", "d"], source="test",
+        )
+        spokes = [
+            Note(id=sid, title=sid.upper(), description="", text="t", url="u",
+                 links=["hub"], source="test")
+            for sid in ["a", "b", "c", "d"]
+        ]
+        result = compute_edges([hub] + spokes)
+        max_degree = max(result["degrees"])
+        assert result["degrees"][0] == max_degree
+        assert max_degree == 4

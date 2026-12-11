@@ -205,6 +205,42 @@ def test_special_chars_in_title(tmp_path: Path) -> None:
     assert loaded[0].title == 'Quotes "and" <angles> & ampersands'
 
 
+def test_note_with_many_links(tmp_path: Path) -> None:
+    links = [f"n{i}" for i in range(50)]
+    notes = [
+        Note(
+            id="hub",
+            title="Hub",
+            description="",
+            text="t",
+            url="u",
+            links=links,
+            source="test",
+        ),
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded[0].links) == 50
+
+
+def test_note_with_many_tags(tmp_path: Path) -> None:
+    tags = [f"tag{i}" for i in range(20)]
+    notes = [
+        Note(
+            id="tagged",
+            title="Tagged",
+            description="",
+            text="t",
+            url="u",
+            tags=tags,
+            source="test",
+        ),
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded[0].tags) == 20
+
+
 def test_write_corpus_creates_directory(tmp_path: Path) -> None:
     deep = tmp_path / "a" / "b" / "c"
     notes = [Note(id="d", title="Deep", description="", text="t", url="u", source="test")]
