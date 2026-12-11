@@ -214,3 +214,17 @@ def test_config_path_properties(tmp_path: Path) -> None:
     assert cfg.corpus_path == Path(str(tmp_path / "corpus"))
     assert cfg.output_path == Path(str(tmp_path / "out"))
     assert cfg.cache_path == Path(str(tmp_path / "cache"))
+
+
+def test_load_config_n_components(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "nc",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "n_components": 32,
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.n_components == 32

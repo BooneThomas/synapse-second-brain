@@ -240,6 +240,17 @@ def test_tfidf_baseline_top_k() -> None:
     assert len(results) <= 1
 
 
+def test_tfidf_baseline_unknown_query() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    n_nodes = len(notes)
+    n_terms = len(vocab)
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(n_nodes, n_terms).astype(np.float32)
+    results = tfidf_baseline_search("xyz999 qqq888", notes, vocab, idf, tfidf_matrix, set())
+    assert results == []
+
+
 def test_tfidf_baseline_scores_sorted() -> None:
     notes = _make_notes()
     vocab, idf, _, _ = _make_vectors()

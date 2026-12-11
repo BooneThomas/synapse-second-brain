@@ -117,6 +117,15 @@ class TestEdges:
         assert len(result["all_pairs"]) == 0
         assert all(d == 0 for d in result["degrees"])
 
+    def test_one_way_link(self) -> None:
+        notes = [
+            Note(id="x", title="X", description="", text="x", url="x", links=["y"], source="test"),
+            Note(id="y", title="Y", description="", text="y", url="y", links=[], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 1
+        assert len(result["mutual_pairs"]) == 0
+
     def test_bidirectional_link(self) -> None:
         notes = [
             Note(id="x", title="X", description="", text="x", url="x", links=["y"], source="test"),
