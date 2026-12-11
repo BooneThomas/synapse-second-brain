@@ -692,3 +692,53 @@ def test_reference_search_single_result() -> None:
         components, node_vectors, set(), top_k=1,
     )
     assert len(results) == 1
+
+
+def test_reference_search_indices_are_ints() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert isinstance(r["index"], int)
+
+
+def test_reference_search_indices_in_range() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert 0 <= r["index"] < len(notes)
+
+
+def test_reference_search_scores_sorted_desc() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_reference_search_top_k_3() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning", notes, vocab, idf,
+        components, node_vectors, set(), top_k=3,
+    )
+    assert len(results) <= 3
+
+
+def test_reference_search_has_title() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert "title" in r

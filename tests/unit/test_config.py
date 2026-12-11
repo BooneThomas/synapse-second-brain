@@ -743,3 +743,16 @@ def test_config_corpus_dir_is_string(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert isinstance(cfg.corpus_dir, str)
+
+
+def test_config_output_dir_matches(tmp_path: Path) -> None:
+    out = str(tmp_path / "my-output")
+    cfg_data = {
+        "name": "odm",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": out,
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.output_dir == out

@@ -453,3 +453,64 @@ def test_help_mentions_check_visual() -> None:
         text=True,
     )
     assert "check-visual" in result.stdout
+
+
+def test_no_arguments_shows_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse"],
+        capture_output=True,
+        text=True,
+    )
+    assert "synapse" in result.stdout.lower() or "synapse" in result.stderr.lower()
+
+
+def test_ingest_subcommand_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "ingest", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "ingest" in result.stdout.lower() or "config" in result.stdout.lower()
+
+
+def test_build_subcommand_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_eval_subcommand_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "eval", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_help_exit_code_is_zero() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+    )
+    assert result.returncode == 0
+
+
+def test_version_exit_code_is_zero() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--version"],
+        capture_output=True,
+    )
+    assert result.returncode == 0
+
+
+def test_unknown_flag_fails() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--nonexistent-flag"],
+        capture_output=True,
+    )
+    assert result.returncode != 0
