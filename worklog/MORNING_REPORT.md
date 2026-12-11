@@ -6,7 +6,7 @@
 - **Phases 0–8**: volledig afgerond en gepusht
 - **Optionele fases**: X1 (showcase video), X2 (recency glow), X3 (repository preset), X4 (SYN2 quantisatie), X5 (neurale embeddings)
 - **Visuele checks**: 8 screenshots, 2 iteraties, 0 fouten
-- **Tests**: 846 Python tests, 813 JavaScript tests (1.659 totaal), ruff, mypy, ruff format — alles groen
+- **Tests**: 1245 Python tests, 1063 JavaScript tests (2.308 totaal), ruff, mypy, ruff format — alles groen
 - **Browser-Python pariteit**: parity test slaagt (60%+ overlap in top-5)
 - **Demo data**: herbouwd met SYN2 int8-formaat, getrackt in git voor GitHub Pages
 - **Showcase video**: 15 seconden, 1117 KB (`docs/screenshots/showcase.webm`)
@@ -75,6 +75,6 @@ python -m synapse serve --data local/my-brain
 
 ## 7. Laatste commit
 
-- Hash: 10bf543
-- Alles gepusht: ja
-- Totaal tests: 899 Python + 813 JS = 1.712
+- Hash: wordt bijgewerkt na laatste commit
+- Alles gepusht: wordt bevestigd na laatste push
+- Totaal tests: 1245 Python + 1063 JS = 2.308
