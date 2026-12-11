@@ -2,6 +2,8 @@
 
 import struct
 
+import numpy as np
+
 from synapse.export import _make_summary
 
 
@@ -32,6 +34,15 @@ class TestBinaryFormat:
         parsed = struct.unpack("<III", header[4:16])
         assert parsed == (100, 5000, 48)
 
+    def test_syn2_header(self) -> None:
+        magic = b"SYN2"
+        n_nodes, n_terms, dims = 1500, 4000, 48
+        header = magic + struct.pack("<III", n_nodes, n_terms, dims)
+
+        assert header[:4] == b"SYN2"
+        parsed = struct.unpack("<III", header[4:16])
+        assert parsed == (1500, 4000, 48)
+
     def test_shell_bin_header(self) -> None:
         magic = b"SHL1"
         count = 7000
@@ -40,3 +51,14 @@ class TestBinaryFormat:
         assert header[:4] == b"SHL1"
         parsed = struct.unpack("<I", header[4:8])
         assert parsed == (7000,)
+
+    def test_int8_quantization_roundtrip(self) -> None:
+        rng = np.random.RandomState(42)
+        data = rng.randn(10, 48).astype(np.float32)
+        for d in range(data.shape[1]):
+            col = data[:, d]
+            mn, mx = float(col.min()), float(col.max())
+            rng_val = mx - mn if mx > mn else 1.0
+            quantized = np.round((col - mn) / rng_val * 255 - 128).astype(np.int8)
+            dequantized = (quantized.astype(np.float32) + 128) * (rng_val / 255) + mn
+            np.testing.assert_allclose(dequantized, col, atol=rng_val / 255 + 1e-6)

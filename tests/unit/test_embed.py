@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from synapse.embed import fit_lsa
+from synapse.embed import _make_document, build_search_index, fit_lsa
 from synapse.notes import Note
 
 
@@ -79,3 +79,22 @@ class TestLSA:
         # With 5 notes, components should be min(48, 4) = 4
         assert vectors.shape[1] <= 4
         assert svd.components_.shape[0] <= 4
+
+    def test_make_document_doubles_title(self) -> None:
+        note = Note(
+            id="x",
+            title="Graph Theory",
+            description="Math topic",
+            text="about graphs",
+            url="",
+        )
+        doc = _make_document(note)
+        assert doc.count("Graph Theory") == 2
+
+    def test_build_search_index(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert index["components"].shape == (8, len(vocab))
+        assert index["idf"].shape == (len(vocab),)
+        assert index["node_vectors"].shape == (20, 8)
