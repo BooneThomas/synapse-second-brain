@@ -774,6 +774,21 @@ kbd {
     }
 }
 
+/* Forced colors (Windows high contrast) */
+@media (forced-colors: active) {
+    .glass-panel {
+        border: 1px solid CanvasText;
+    }
+
+    .search-input {
+        border: 1px solid CanvasText;
+    }
+
+    .btn, button {
+        border: 1px solid ButtonText;
+    }
+}
+
 /* Print */
 @media print {
     .side-panel,
