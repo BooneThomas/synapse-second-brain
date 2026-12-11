@@ -2,7 +2,12 @@
 
 import numpy as np
 
-from synapse.brain import _inside_brain, _inside_ellipsoid, _sample_shell_points
+from synapse.brain import (
+    _inside_brain,
+    _inside_ellipsoid,
+    _sample_brain_points,
+    _sample_shell_points,
+)
 
 
 class TestEllipsoid:
@@ -86,3 +91,20 @@ class TestShellPoints:
     def test_all_points_3d(self) -> None:
         pts = _sample_shell_points(30)
         assert all(pts[i].shape == (3,) for i in range(len(pts)))
+
+
+class TestBrainPoints:
+    def test_shape(self) -> None:
+        pts = _sample_brain_points(50)
+        assert pts.shape == (50, 3)
+
+    def test_all_inside_brain(self) -> None:
+        pts = _sample_brain_points(30)
+        for pt in pts:
+            inside, _ = _inside_brain(pt)
+            assert inside
+
+    def test_deterministic(self) -> None:
+        a = _sample_brain_points(20, seed=5)
+        b = _sample_brain_points(20, seed=5)
+        np.testing.assert_array_equal(a, b)
