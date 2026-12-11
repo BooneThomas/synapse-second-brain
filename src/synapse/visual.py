@@ -96,8 +96,11 @@ def run_visual_check(
             ("00-toolchain", base_url, 1280, 800),
             ("01-brain", base_url, 1280, 800),
             ("02-galaxy", base_url, 1280, 800),
+            ("03-hover", base_url, 1280, 800),
+            ("04-selected", base_url, 1280, 800),
             ("05-search-pulse", base_url, 1280, 800),
             ("06-mobile", base_url, 390, 844),
+            ("07-legend-solo", base_url, 1280, 800),
         ]
         screenshot_actions = {
             "01-brain": [
@@ -106,12 +109,24 @@ def run_visual_check(
             "02-galaxy": [
                 "window.synapse.setView('galaxy', {instant: true})",
             ],
+            "03-hover": [
+                "window.synapse.setView('brain', {instant: true})",
+                "window.synapse.hoverIdx(50)",
+            ],
+            "04-selected": [
+                "window.synapse.setView('brain', {instant: true})",
+                "window.synapse.selectIdx(50)",
+            ],
             "05-search-pulse": [
                 "window.synapse.setView('brain', {instant: true})",
                 "window.synapse.pulse('how computers understand images')",
             ],
             "06-mobile": [
                 "window.synapse.setView('brain', {instant: true})",
+            ],
+            "07-legend-solo": [
+                "window.synapse.setView('galaxy', {instant: true})",
+                "window.synapse.soloCluster(0)",
             ],
         }
 

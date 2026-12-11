@@ -738,6 +738,24 @@ function setupTestHooks() {
                 showNodeLabel(node, scene, currentView);
             }
         },
+        hoverIdx: (idx) => {
+            if (!graphData || idx >= graphData.nodes.length) return;
+            const node = graphData.nodes[idx];
+            hoveredNode = node;
+            showNodeLabel(node, scene, currentView);
+        },
+        selectIdx: (idx) => {
+            if (!graphData || idx >= graphData.nodes.length) return;
+            selectNode(graphData.nodes[idx]);
+        },
+        soloCluster: (clusterIdx) => {
+            if (!graphData || !nodesMesh) return;
+            const highlights = nodesMesh.geometry.getAttribute('aHighlight');
+            for (let i = 0; i < graphData.nodes.length; i++) {
+                highlights.array[i] = graphData.nodes[i].cluster === clusterIdx ? 1.0 : 0.1;
+            }
+            highlights.needsUpdate = true;
+        },
         search: (query) => doSearch(query, graphData, searchIndex),
         pulse: (query) => {
             const results = doSearch(query, graphData, searchIndex);
