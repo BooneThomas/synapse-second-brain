@@ -851,3 +851,64 @@ def test_config_n_neighbors_positive(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert cfg.n_neighbors > 0
+
+
+def test_source_config_ignore_globs_is_list() -> None:
+    s = SourceConfig(type="repository")
+    assert isinstance(s.ignore_globs, list)
+
+
+def test_source_config_folders_is_list() -> None:
+    s = SourceConfig(type="markdown", folders=["/tmp/a"])
+    assert isinstance(s.folders, list)
+
+
+def test_config_name_is_nonempty(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "myname",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert len(cfg.name) > 0
+
+
+def test_config_corpus_path_is_path(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "cpp",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.corpus_path, Path)
+
+
+def test_source_config_seeds_file_none_by_default() -> None:
+    s = SourceConfig(type="markdown")
+    assert s.seeds_file is None
+
+
+def test_source_config_folder_nodes_false_by_default() -> None:
+    s = SourceConfig(type="markdown")
+    assert s.folder_nodes is False
+
+
+def test_source_config_drop_code_blocks_true_by_default() -> None:
+    s = SourceConfig(type="markdown")
+    assert s.drop_code_blocks is True
+
+
+def test_config_results_dir_is_nonempty(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "rdn",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert len(cfg.results_dir) > 0

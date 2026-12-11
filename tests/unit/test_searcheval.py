@@ -814,3 +814,51 @@ def test_reference_search_score_is_number() -> None:
     )
     for r in results:
         assert isinstance(r["score"], int | float)
+
+
+def test_reference_search_top_k_5() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning", notes, vocab, idf,
+        components, node_vectors, set(), top_k=5,
+    )
+    assert len(results) <= 5
+
+
+def test_reference_search_result_dict() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "neural", notes, vocab, idf, components, node_vectors, set(),
+    )
+    for r in results:
+        assert isinstance(r, dict)
+
+
+def test_tfidf_baseline_empty_string_query() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("", notes, vocab, idf, tfidf_matrix, set())
+    assert results == []
+
+
+def test_reference_search_known_term_has_results() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "machine", notes, vocab, idf, components, node_vectors, set(),
+    )
+    assert len(results) > 0
+
+
+def test_tfidf_baseline_result_dict() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    for r in results:
+        assert isinstance(r, dict)
