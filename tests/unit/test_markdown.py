@@ -210,3 +210,27 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         titles = {n.title for n in notes}
         assert "Asteroid Belt" in titles
+
+    def test_moon_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Moon" in titles
+
+    def test_mars_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Mars" in titles
+
+    def test_all_extra_dicts(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.extra, dict)
+
+    def test_earth_text_non_trivial(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        earth = next(n for n in notes if n.title == "Earth")
+        assert len(earth.text) > 50
