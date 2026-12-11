@@ -124,3 +124,16 @@ class TestBrainPoints:
         pts = _sample_brain_points(100)
         radii = np.linalg.norm(pts, axis=1)
         assert radii.max() < 200
+
+    def test_shell_points_positive_radius(self) -> None:
+        pts = _sample_shell_points(50)
+        for p in pts:
+            assert np.linalg.norm(p) > 0
+
+    def test_equal_radii_ellipsoid_is_sphere(self) -> None:
+        center = np.array([0.0, 0.0, 0.0])
+        radii = np.array([10.0, 10.0, 10.0])
+        inside_corner = _inside_ellipsoid(np.array([5.77, 5.77, 5.77]), center, radii)
+        assert inside_corner is True
+        outside_corner = _inside_ellipsoid(np.array([6.0, 6.0, 6.0]), center, radii)
+        assert outside_corner is False

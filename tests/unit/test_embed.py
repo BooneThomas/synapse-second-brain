@@ -151,3 +151,14 @@ class TestLSA:
         _, _, v1, _, _ = fit_lsa(notes, set(), n_components=8)
         _, _, v2, _, _ = fit_lsa(notes, {"data", "learning", "computing"}, n_components=8)
         assert not np.array_equal(v1, v2)
+
+    def test_n_components_clamped_to_min_dim(self) -> None:
+        notes = _make_notes(5)
+        _, svd, vectors, _, _ = fit_lsa(notes, set(), n_components=100)
+        assert vectors.shape[1] <= 4
+        assert svd.components_.shape[0] == vectors.shape[1]
+
+    def test_idf_shape_matches_vocab(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        assert idf.shape == (len(vocab),)

@@ -180,3 +180,26 @@ def test_large_corpus_sorted(tmp_path: Path) -> None:
     loaded = read_corpus(tmp_path / "corpus")
     ids = [n.id for n in loaded]
     assert ids == sorted(ids)
+
+
+def test_empty_text_roundtrip(tmp_path: Path) -> None:
+    notes = [Note(id="e", title="E", description="", text="", url="u", source="test")]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].text == ""
+
+
+def test_special_chars_in_title(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="s",
+            title='Quotes "and" <angles> & ampersands',
+            description="",
+            text="t",
+            url="u",
+            source="test",
+        ),
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].title == 'Quotes "and" <angles> & ampersands'

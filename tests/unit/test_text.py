@@ -230,6 +230,15 @@ class TestTokenizerRobustness:
         assert "neural" in tokens
         assert "network" in tokens
 
+    def test_math_symbols(self) -> None:
+        tokens = tokenize("x² + y² = z² equation")
+        assert "equation" in tokens
+        assert isinstance(tokens, list)
+
+    def test_consecutive_spaces(self) -> None:
+        tokens = tokenize("hello     world     test")
+        assert tokens == ["hello", "world", "test"]
+
 
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:

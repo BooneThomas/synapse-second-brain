@@ -134,3 +134,62 @@ class TestEdges:
         result = compute_edges(notes)
         assert len(result["all_pairs"]) == 1
         assert len(result["mutual_pairs"]) == 1
+
+    def test_triangle_all_mutual(self) -> None:
+        notes = [
+            Note(
+                id="a",
+                title="A",
+                description="",
+                text="a",
+                url="a",
+                links=["b", "c"],
+                source="test",
+            ),
+            Note(
+                id="b",
+                title="B",
+                description="",
+                text="b",
+                url="b",
+                links=["a", "c"],
+                source="test",
+            ),
+            Note(
+                id="c",
+                title="C",
+                description="",
+                text="c",
+                url="c",
+                links=["a", "b"],
+                source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 3
+        assert len(result["mutual_pairs"]) == 3
+
+    def test_star_topology_degrees(self) -> None:
+        center = Note(
+            id="hub",
+            title="Hub",
+            description="",
+            text="t",
+            url="u",
+            links=["s1", "s2", "s3"],
+            source="test",
+        )
+        spokes = [
+            Note(
+                id=f"s{i}",
+                title=f"S{i}",
+                description="",
+                text="t",
+                url="u",
+                links=["hub"],
+                source="test",
+            )
+            for i in range(1, 4)
+        ]
+        result = compute_edges([center] + spokes)
+        assert result["degrees"][0] == 3
