@@ -438,7 +438,7 @@ function setupSearchUI() {
                 return;
             }
             const results = doSearch(query, graphData, searchIndex);
-            showSearchResults(results, resultsEl);
+            showSearchResults(results, resultsEl, query);
         }, 120);
     });
 
@@ -485,12 +485,22 @@ function setupSearchUI() {
     });
 }
 
-function showSearchResults(results, container) {
+function showSearchResults(results, container, query) {
     container.innerHTML = '';
     const input = document.getElementById('search-input');
     if (!results || results.length === 0) {
-        container.classList.add('hidden');
-        if (input) input.setAttribute('aria-expanded', 'false');
+        if (query && query.trim().length > 0) {
+            const msg = document.createElement('div');
+            msg.className = 'search-result-item';
+            msg.style.color = 'var(--text-muted)';
+            msg.textContent = 'No results found';
+            container.appendChild(msg);
+            container.classList.remove('hidden');
+            if (input) input.setAttribute('aria-expanded', 'true');
+        } else {
+            container.classList.add('hidden');
+            if (input) input.setAttribute('aria-expanded', 'false');
+        }
         return;
     }
     container.classList.remove('hidden');
