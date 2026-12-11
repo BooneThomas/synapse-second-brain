@@ -86,4 +86,15 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('smart'));
         assert.ok(tokens.includes('quotes'));
     });
+
+    it('handles URLs by extracting words', () => {
+        const tokens = tokenize('visit example com page', STOPS);
+        assert.ok(tokens.includes('visit'));
+        assert.ok(tokens.includes('example'));
+    });
+
+    it('handles number-word combinations', () => {
+        const tokens = tokenize('gpt4 bert2 t5', STOPS);
+        assert.ok(tokens.includes('gpt4'));
+    });
 });

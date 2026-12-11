@@ -120,6 +120,20 @@ class TestRepositoryIngest:
         ids = [n.id for n in notes]
         assert len(ids) == len(set(ids))
 
+    def test_all_sources_repository(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nRoot readme documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for note in notes:
+            assert note.source == "repository"
+
+    def test_empty_folder(self, tmp_path: Path) -> None:
+        empty = tmp_path / "empty"
+        empty.mkdir()
+        source = _make_source(str(empty))
+        notes = ingest_repository(source, FakeConfig())
+        assert notes == []
+
     def test_nested_readmes_linked(self, tmp_path: Path) -> None:
         (tmp_path / "README.md").write_text("# Root\n\nRoot project documentation here.\n")
         sub = tmp_path / "docs"
