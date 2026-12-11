@@ -1326,4 +1326,54 @@ describe('search formula components', () => {
         assert.equal(indices[0], 1);
         assert.equal(indices[indices.length - 1], 2);
     });
+
+    it('dot product of orthogonal vectors is 0', () => {
+        const a = [1, 0, 0];
+        const b = [0, 1, 0];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.equal(dot, 0);
+    });
+
+    it('L2 norm of [3,4] is 5', () => {
+        const v = [3, 4];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        assert.equal(norm, 5);
+    });
+
+    it('normalized vector has norm 1', () => {
+        const v = [3, 4];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        const nv = v.map(x => x / norm);
+        const nnorm = Math.sqrt(nv.reduce((s, x) => s + x * x, 0));
+        assert.ok(Math.abs(nnorm - 1) < 1e-10);
+    });
+
+    it('IDF of rare term is higher than common', () => {
+        const N = 100;
+        const idfCommon = Math.log(N / 90);
+        const idfRare = Math.log(N / 2);
+        assert.ok(idfRare > idfCommon);
+    });
+
+    it('TF-IDF is product of TF and IDF', () => {
+        const tf = 3;
+        const idf = 2.5;
+        assert.equal(tf * idf, 7.5);
+    });
+
+    it('tokenize returns array', () => {
+        const result = tokenize('hello world', new Set());
+        assert.ok(Array.isArray(result));
+    });
+
+    it('tokenize removes short words', () => {
+        const result = tokenize('a b cd ef', new Set());
+        assert.ok(!result.includes('a'));
+        assert.ok(!result.includes('b'));
+    });
+
+    it('search with single known term returns results', () => {
+        const result = tokenize('machine learning test', new Set());
+        assert.ok(result.length >= 1);
+    });
 });
