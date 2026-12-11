@@ -241,4 +241,20 @@ describe('tokenize', () => {
     it('returns array type', () => {
         assert.ok(Array.isArray(tokenize('hello world', STOPS)));
     });
+
+    it('handles backslash', () => {
+        const tokens = tokenize('path\\to\\file', STOPS);
+        assert.ok(tokens.length > 0);
+    });
+
+    it('handles forward slash', () => {
+        const tokens = tokenize('http/server', STOPS);
+        assert.ok(tokens.includes('http'));
+        assert.ok(tokens.includes('server'));
+    });
+
+    it('handles underscore', () => {
+        const tokens = tokenize('snake_case_name', STOPS);
+        assert.ok(tokens.length > 0);
+    });
 });
