@@ -1,0 +1,9 @@
+{
+    "name": "Synapse",
+    "short_name": "Synapse",
+    "description": "A living 3D map of knowledge",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0a0a14",
+    "theme_color": "#00d4ff"
+}
