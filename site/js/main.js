@@ -417,6 +417,7 @@ function setupSearchUI() {
 
     input.addEventListener('input', () => {
         clearTimeout(debounceTimer);
+        activeIdx = -1;
         debounceTimer = setTimeout(() => {
             const query = input.value.trim();
             if (query.length < 2) {
@@ -429,14 +430,28 @@ function setupSearchUI() {
         }, 120);
     });
 
+    let activeIdx = -1;
+
     input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            const first = resultsEl.querySelector('.search-result-item');
-            if (first) first.click();
-        }
-        if (e.key === 'Escape') {
+        const items = resultsEl.querySelectorAll('.search-result-item');
+        if (e.key === 'ArrowDown' && items.length > 0) {
+            e.preventDefault();
+            activeIdx = Math.min(activeIdx + 1, items.length - 1);
+            items.forEach((el, i) => el.style.background =
+                i === activeIdx ? 'rgba(100, 140, 255, 0.15)' : '');
+        } else if (e.key === 'ArrowUp' && items.length > 0) {
+            e.preventDefault();
+            activeIdx = Math.max(activeIdx - 1, 0);
+            items.forEach((el, i) => el.style.background =
+                i === activeIdx ? 'rgba(100, 140, 255, 0.15)' : '');
+        } else if (e.key === 'Enter') {
+            const target = activeIdx >= 0 ? items[activeIdx] : items[0];
+            if (target) target.click();
+            activeIdx = -1;
+        } else if (e.key === 'Escape') {
             input.blur();
             resultsEl.classList.add('hidden');
+            activeIdx = -1;
         }
     });
 
@@ -493,6 +508,11 @@ function showSearchResults(results, container) {
         container.appendChild(item);
     }
     container.classList.remove('hidden');
+
+    // Auto-trigger thought pulse between top 2 results
+    if (results.length >= 2 && adjacency && nodesMesh && !reducedMotion) {
+        startPulse(results, graphData, adjacency, nodesMesh, camera, controls, currentView);
+    }
 }
 
 function setupRaycasting() {
