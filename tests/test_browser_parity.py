@@ -27,6 +27,7 @@ CHROMIUM_ARGS = [
 ]
 
 pytestmark = [
+    pytest.mark.browser,
     pytest.mark.skipif(
         not (DATA_DIR / "graph.json").exists(),
         reason="Demo data not built",
