@@ -49,6 +49,10 @@ describe('tokenize', () => {
         assert.deepEqual(tokens, ['test', 'test', 'test']);
     });
 
+    it('handles whitespace-only input', () => {
+        assert.deepEqual(tokenize('   \t\n  ', STOPS), []);
+    });
+
     it('strips non-Latin characters', () => {
         const tokens = tokenize('AI 人工知能 machine', STOPS);
         assert.deepEqual(tokens, ['ai', 'machine']);
