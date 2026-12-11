@@ -173,6 +173,12 @@ describe('bfsPath stress', () => {
         assert.equal(bfsPath(adj, '0', '9', 5), null);
     });
 
+    it('handles single-node graph', () => {
+        const adj = buildAdjacency({ nodes: [{ id: 'x' }], edges: [] });
+        const path = bfsPath(adj, 'x', 'x');
+        assert.deepEqual(path, ['x']);
+    });
+
     it('finds shortest path in complete graph', () => {
         const nodes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
         const edges = [

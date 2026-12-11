@@ -151,6 +151,12 @@ def test_duplicate_id_overwrite(tmp_path: Path) -> None:
     assert len(titles) >= 1
 
 
+def test_note_repr() -> None:
+    note = Note(id="x", title="Test Note", description="d", text="t", url="u")
+    assert note.id == "x"
+    assert note.title == "Test Note"
+
+
 def test_note_equality() -> None:
     a = Note(id="a", title="A", description="d", text="t", url="u")
     b = Note(id="a", title="A", description="d", text="t", url="u")

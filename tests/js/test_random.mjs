@@ -94,4 +94,17 @@ describe('mulberry32 distribution', () => {
         const b = rng();
         assert.notEqual(a, b);
     });
+
+    it('variance is roughly uniform', () => {
+        const rng = mulberry32(55);
+        let sumSq = 0;
+        const n = 10000;
+        for (let i = 0; i < n; i++) {
+            const v = rng() - 0.5;
+            sumSq += v * v;
+        }
+        const variance = sumSq / n;
+        // Uniform [0,1) has variance 1/12 ≈ 0.0833
+        assert.ok(Math.abs(variance - 1/12) < 0.01, `variance ${variance} too far from 1/12`);
+    });
 });

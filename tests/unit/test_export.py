@@ -117,6 +117,14 @@ class TestBinaryFormat:
         assert "hello" in result
         assert "world" in result
 
+    def test_make_summary_unicode(self) -> None:
+        result = _make_summary("Erdős–Rényi random graph model café")
+        assert "Erdős" in result
+
+    def test_now_utc_contains_t(self) -> None:
+        ts = _now_utc()
+        assert "T" in ts
+
     def test_int8_constant_column(self) -> None:
         col = np.full(10, 0.42, dtype=np.float32)
         mn, mx = float(col.min()), float(col.max())

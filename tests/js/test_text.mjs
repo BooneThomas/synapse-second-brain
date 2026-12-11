@@ -97,4 +97,15 @@ describe('tokenize', () => {
         const tokens = tokenize('gpt4 bert2 t5', STOPS);
         assert.ok(tokens.includes('gpt4'));
     });
+
+    it('handles em dash and en dash', () => {
+        const tokens = tokenize('neural–network machine—learning', STOPS);
+        assert.ok(tokens.includes('neural'));
+        assert.ok(tokens.includes('network'));
+    });
+
+    it('handles mixed case preserves lowercase', () => {
+        const tokens = tokenize('CamelCase UPPER lower', STOPS);
+        assert.deepEqual(tokens, ['camelcase', 'upper', 'lower']);
+    });
 });

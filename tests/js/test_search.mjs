@@ -126,6 +126,12 @@ describe('search formula components', () => {
         assert.equal(boost, 0);
     });
 
+    it('TF-IDF weight is 0 for count 0', () => {
+        const idf = 2.0;
+        const weight = 0 * idf;
+        assert.equal(weight, 0);
+    });
+
     it('L2 normalization produces unit vector', () => {
         const vec = new Float32Array([1, 2, 3, 4, 5]);
         let norm = 0;

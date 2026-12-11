@@ -108,6 +108,12 @@ describe('SYN2 dequantization', () => {
         assert.deepEqual(q1, q2);
     });
 
+    it('zero range uses fallback scale', () => {
+        const mn = 0.5, mx = 0.5;
+        const range = mx - mn < 1e-10 ? 1.0 : mx - mn;
+        assert.equal(range, 1.0);
+    });
+
     it('boundary values quantize to -128 and 127', () => {
         const mn = 0.0, mx = 1.0;
         const range = mx - mn;

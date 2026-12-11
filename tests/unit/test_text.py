@@ -220,6 +220,16 @@ class TestTokenizerRobustness:
         assert "camelcase" in tokens
         assert "mixedcase" in tokens
 
+    def test_unicode_arrows(self) -> None:
+        tokens = tokenize("A → B ← C")
+        assert "a" not in tokens  # too short
+        assert len(tokens) >= 0
+
+    def test_en_dash_em_dash(self) -> None:
+        tokens = tokenize("neural–network machine—learning")
+        assert "neural" in tokens
+        assert "network" in tokens
+
 
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:

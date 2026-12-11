@@ -56,6 +56,12 @@ describe('easeInOutCubic', () => {
         assert.ok(Math.abs(easeInOutCubic(0.25) - 4 * 0.25 * 0.25 * 0.25) < 1e-10);
     });
 
+    it('quarter point follows cubic formula', () => {
+        const v = easeInOutCubic(0.75);
+        const expected = 1 - Math.pow(-2 * 0.75 + 2, 3) / 2;
+        assert.ok(Math.abs(v - expected) < 1e-10);
+    });
+
     it('derivative is zero at endpoints', () => {
         const eps = 1e-6;
         const slopeStart = (easeInOutCubic(eps) - easeInOutCubic(0)) / eps;
