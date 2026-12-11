@@ -21,7 +21,7 @@
 
 ## Phase 2: The semantic map (≈45 min)
 - [x] `text.py` + tokenizer cases; `embed.py`; `layout.py`; `clusters.py`; `edges.py`; `export.py`; `searcheval.py`
-- [ ] Build demo package; write quality results
+- [x] Build demo package; write quality results
 - [x] ADR-004 text representation; ADR-005 3D layout; ADR-006 clustering; ADR-007 display edges
 
 ## Phase 3: The scene (≈60 min)
@@ -62,8 +62,7 @@
 - [x] `docs/STUDY_GUIDE.md` in Dutch
 
 ## Blockers
-- Shared lock `/tmp/heavy-jobs.lock` held by `bench/run_sweep.py` from vector-search-from-scratch since 04:20 CET. All CPU-heavy tasks (demo build, visual checks) blocked.
-- Screenshot `00-toolchain.jpg` not yet captured (blocked on lock).
+- Shared lock `/tmp/heavy-jobs.lock` held by fifteen-minute-city download (Overpass API down). Visual checks and eval queued.
 
 ## Optional Phases (after Phase 8)
 - [ ] X1: Showcase video

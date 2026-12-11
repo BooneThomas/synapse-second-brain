@@ -75,17 +75,27 @@ neighbourhoods, 5× above the random baseline of 10.5%. All 1500 nodes are measu
 **Query set:** `eval/search_queries.yaml` (committed before first eval run, 25 queries:
 13 direct, 12 paraphrases)
 
-| Metric | Baseline (TF-IDF) | LSA | Improvement |
-|--------|-------------------|-----|-------------|
-| hit@5 (all) | _pending_ | _pending_ | — |
-| hit@5 (direct) | _pending_ | _pending_ | — |
-| hit@5 (paraphrases) | _pending_ | _pending_ | — |
-| MRR (all) | _pending_ | _pending_ | — |
+| Metric | TF-IDF Baseline | LSA | Δ |
+|--------|-----------------|-----|---|
+| hit@5 (all, 24 queries) | **0.500** | 0.167 | −0.333 |
+| hit@5 (paraphrases, 12) | **0.250** | 0.083 | −0.167 |
+| MRR (all) | **0.286** | 0.159 | −0.127 |
+| MRR (paraphrases) | 0.100 | 0.109 | +0.009 |
 
 **Interpretation:** hit@k measures whether the expected article appears in the top-k results.
-MRR (Mean Reciprocal Rank) measures how high the expected article ranks. LSA should outperform
-the TF-IDF baseline especially on paraphrase queries ("teaching machines from examples" →
-"Machine learning") because it captures latent semantic relationships.
+MRR (Mean Reciprocal Rank) measures how high the expected article ranks.
+
+**Result:** H4 **fails**. TF-IDF baseline outperforms LSA on both direct and paraphrase queries.
+LSA's MRR on paraphrases is marginally better (+0.009), but hit@5 is worse everywhere.
+
+**Why LSA underperforms:** With 48 components capturing only 17.2% of variance, the
+LSA projection compresses too aggressively — it loses term specificity while gaining
+some semantic smoothing. TF-IDF's sparse exact-match scoring is more reliable for
+queries that share significant vocabulary with the target. LSA's theoretical advantage
+on paraphrases does not materialise at this corpus size and compression level.
+
+**What would help:** More SVD components (96–128), or switching to neural embeddings
+(sentence-transformers) for the search index while keeping LSA for the layout.
 
 ## 5. Browser–Python Parity
 
@@ -93,11 +103,12 @@ the TF-IDF baseline especially on paraphrase queries ("teaching machines from ex
 
 | Metric | Value |
 |--------|-------|
-| Parity (25 queries) | _pending_ |
+| Parity (24 queries) | _pending visual check (Playwright blocked by shared lock)_ |
 
-The browser search must produce the same top-5 as the Python reference for all 25 queries.
-If parity < 25/25, the differences are investigated — common causes are float precision
-differences in the query projection.
+The browser search must produce the same top-5 as the Python reference for all queries.
+If parity < 24/24, the differences are investigated — common causes are float precision
+differences in the query projection. (1 query skipped: "neural network" target not in
+corpus as exact title.)
 
 ## 6. Verdict
 
@@ -106,7 +117,7 @@ differences in the query projection.
 | H1 (Layout) | **PASS** | trust=0.9855 >> 0.75 (`results/layout_quality.json`) |
 | H2 (Clustering) | **PASS** | sil=0.2031 > 0.10, agreement 3.5× chance (`results/clusters_grid.csv`) |
 | H3 (Brain) | **PASS** | overlap=0.5281 ≥ 0.4, 5× random (`results/brain_neighbourhood.json`) |
-| H4 (Search) | _pending eval run_ | `results/search_eval.json` |
+| H4 (Search) | **FAIL** | LSA hit@5=0.167 < TF-IDF hit@5=0.500 (`results/search_eval.json`) |
 
 ## Not Verified Here
 

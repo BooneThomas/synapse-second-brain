@@ -86,9 +86,9 @@ The output goes to `local/` (gitignored). The site loads your data via `?data=` 
 
 | Metric | LSA | TF-IDF Baseline |
 |---|---|---|
-| Hit@5 | *measured in Phase 6* | *measured in Phase 6* |
-| MRR | *measured in Phase 6* | *measured in Phase 6* |
-| Parity (25 queries) | *measured in Phase 6* | — |
+| Hit@5 (24 queries) | 0.167 | **0.500** |
+| MRR | 0.159 | **0.286** |
+| Hit@5 (paraphrases) | 0.083 | **0.250** |
 
 | Quality metric | Value | Baseline |
 |---|---|---|

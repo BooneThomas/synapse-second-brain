@@ -1,0 +1,547 @@
+{
+  "lsa": {
+    "count": 24,
+    "hit1": 3,
+    "hit1_rate": 0.125,
+    "hit5": 4,
+    "hit5_rate": 0.1667,
+    "mrr": 0.1591,
+    "paraphrase_count": 12,
+    "paraphrase_hit1": 1,
+    "paraphrase_hit1_rate": 0.0833,
+    "paraphrase_hit5": 1,
+    "paraphrase_hit5_rate": 0.0833,
+    "paraphrase_mrr": 0.1091
+  },
+  "queries": [
+    {
+      "lsa_top5": [
+        "Machine learning in bioinformatics",
+        "Fine-tuning (machine learning)",
+        "Inference (machine learning)",
+        "Batch learning",
+        "In-context learning"
+      ],
+      "paraphrase": false,
+      "query": "machine learning",
+      "targets": [
+        "Machine learning"
+      ],
+      "tfidf_top5": [
+        "Inference (machine learning)",
+        "Machine learning in bioinformatics",
+        "MindSpore",
+        "Computational learning theory",
+        "Fine-tuning (machine learning)"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Natural language processing",
+        "Text corpus",
+        "Natural language",
+        "AI21 Labs",
+        "Small language model"
+      ],
+      "paraphrase": false,
+      "query": "natural language processing",
+      "targets": [
+        "Natural language processing"
+      ],
+      "tfidf_top5": [
+        "Natural language processing",
+        "Small language model",
+        "Large language models",
+        "Empirical Methods in Natural Language Processing",
+        "Image processing"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Conference on Computer Vision and Pattern Recognition",
+        "Alex Graves (computer scientist)",
+        "Semantics (computer science)",
+        "Concurrency (computer science)",
+        "Takeo Kanade"
+      ],
+      "paraphrase": false,
+      "query": "computer vision",
+      "targets": [
+        "Computer vision"
+      ],
+      "tfidf_top5": [
+        "Conference on Computer Vision and Pattern Recognition",
+        "International Conference on Computer Vision",
+        "Vision transformer",
+        "Computer vision",
+        "Andrew Zisserman"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Self-play (reinforcement learning technique)",
+        "Semi-supervised learning",
+        "Batch learning",
+        "Imitation learning",
+        "Reinforcement learning"
+      ],
+      "paraphrase": false,
+      "query": "reinforcement learning",
+      "targets": [
+        "Reinforcement learning"
+      ],
+      "tfidf_top5": [
+        "Self-play (reinforcement learning technique)",
+        "Multi-agent reinforcement learning",
+        "Reinforcement learning",
+        "Reinforcement learning from human feedback",
+        "Imitation learning"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Batch learning",
+        "In-context learning",
+        "Feature learning",
+        "Transformer (deep learning architecture)",
+        "Comparison of deep learning software"
+      ],
+      "paraphrase": false,
+      "query": "deep learning",
+      "targets": [
+        "Deep learning"
+      ],
+      "tfidf_top5": [
+        "Transformer (deep learning architecture)",
+        "Comparison of deep learning software",
+        "MindSpore",
+        "Mamba (deep learning architecture)",
+        "Deep learning speech synthesis"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Artificial General Intelligence",
+        "Reflection (artificial intelligence)",
+        "Environmental impact of artificial intelligence",
+        "Existential risk from artificial general intelligence",
+        "Self-improving artificial intelligence"
+      ],
+      "paraphrase": false,
+      "query": "artificial intelligence",
+      "targets": [
+        "Artificial intelligence"
+      ],
+      "tfidf_top5": [
+        "Artificial General Intelligence",
+        "Artificial intelligence visual art",
+        "Self-improving artificial intelligence",
+        "Reflection (artificial intelligence)",
+        "Environmental impact of artificial intelligence"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Data cleaning",
+        "Data transformation",
+        "Data consistency",
+        "Data de-identification",
+        "Data ethics"
+      ],
+      "paraphrase": false,
+      "query": "data mining",
+      "targets": [
+        "Data mining"
+      ],
+      "tfidf_top5": [
+        "Data mining",
+        "Chief data officer",
+        "Business intelligence",
+        "Data farming",
+        "Training data"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Random variable",
+        "Probability distribution",
+        "Stochastic process",
+        "Random sample consensus",
+        "Markov chain"
+      ],
+      "paraphrase": false,
+      "query": "random forest",
+      "targets": [
+        "Random forest"
+      ],
+      "tfidf_top5": [
+        "Random forest",
+        "Flux (text-to-image model)",
+        "Isolation forest",
+        "Random variable",
+        "Stochastic computing"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Gradient descent",
+        "Stochastic gradient descent",
+        "Optimization",
+        "Conjugate gradient method",
+        "Policy gradient method"
+      ],
+      "paraphrase": false,
+      "query": "gradient descent",
+      "targets": [
+        "Gradient descent"
+      ],
+      "tfidf_top5": [
+        "Gradient descent",
+        "Stochastic gradient descent",
+        "Differentiable programming",
+        "Training, validation, and test data sets",
+        "Backpropagation"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Biological neural network",
+        "Artificial neural network",
+        "Neural networks",
+        "Rectifier (neural networks)",
+        "Feedforward neural network"
+      ],
+      "paraphrase": false,
+      "query": "convolutional neural network",
+      "targets": [
+        "Convolutional neural network"
+      ],
+      "tfidf_top5": [
+        "Artificial neural network",
+        "Biological neural network",
+        "LeNet",
+        "U-Net",
+        "Convolutional neural network"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Biological neural network",
+        "Artificial neural network",
+        "Neural networks",
+        "Rectifier (neural networks)",
+        "Feedforward neural network"
+      ],
+      "paraphrase": false,
+      "query": "recurrent neural network",
+      "targets": [
+        "Recurrent neural network"
+      ],
+      "tfidf_top5": [
+        "Artificial neural network",
+        "Biological neural network",
+        "Differentiable neural computer",
+        "Recurrent neural network",
+        "Neural networks"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Machine learning in bioinformatics",
+        "Fine-tuning (machine learning)",
+        "Ensemble learning",
+        "Inference (machine learning)",
+        "Mixture of experts"
+      ],
+      "paraphrase": false,
+      "query": "support vector machine",
+      "targets": [
+        "Support vector machine"
+      ],
+      "tfidf_top5": [
+        "Relevance vector machine",
+        "Support vector machine",
+        "Scikit-learn",
+        "Vector space",
+        "Vector database"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Computer animation",
+        "2D computer graphics",
+        "Rendering (computer graphics)",
+        "Photograph manipulation",
+        "Human image synthesis"
+      ],
+      "paraphrase": true,
+      "query": "how computers understand images",
+      "targets": [
+        "Computer vision",
+        "Convolutional neural network"
+      ],
+      "tfidf_top5": [
+        "Computer",
+        "DeepDream",
+        "Ideogram (text-to-image model)",
+        "Computer animation",
+        "AI21 Labs"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Kernel machines",
+        "User interface",
+        "Automaton",
+        "Technological unemployment",
+        "Active learning (machine learning)"
+      ],
+      "paraphrase": true,
+      "query": "teaching machines from examples",
+      "targets": [
+        "Machine learning",
+        "Supervised learning"
+      ],
+      "tfidf_top5": [
+        "Kernel machines",
+        "Mathematics education",
+        "Educational technology",
+        "Abstract machine",
+        "Association for the Advancement of Artificial Intelligence"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Text summarization",
+        "Text-to-video model",
+        "Dream Machine (text-to-video model)",
+        "Seedance",
+        "Speech recognition"
+      ],
+      "paraphrase": true,
+      "query": "making text understandable to computers",
+      "targets": [
+        "Natural language processing",
+        "Word embedding"
+      ],
+      "tfidf_top5": [
+        "Text summarization",
+        "Natural language generation",
+        "Explainable artificial intelligence",
+        "Aurora (text-to-image model)",
+        "Decision-making"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Word embedding",
+        "Bigram",
+        "Latent semantic analysis",
+        "Bag-of-words model",
+        "GloVe"
+      ],
+      "paraphrase": true,
+      "query": "predicting the next word",
+      "targets": [
+        "Language model",
+        "Recurrent neural network"
+      ],
+      "tfidf_top5": [
+        "Word processor",
+        "Word embedding",
+        "Supervised learning",
+        "Oasis (AI model)",
+        "Perplexity"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "General game playing",
+        "AlphaZero",
+        "Go (game)",
+        "MuZero",
+        "Video game"
+      ],
+      "paraphrase": true,
+      "query": "computers that play games",
+      "targets": [
+        "Reinforcement learning",
+        "AlphaGo"
+      ],
+      "tfidf_top5": [
+        "General game playing",
+        "Self-play (reinforcement learning technique)",
+        "AlphaDev",
+        "Video game",
+        "AlphaZero"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "C++",
+        "JavaScript",
+        "Radar",
+        "Anomaly detection",
+        "Elixir (programming language)"
+      ],
+      "paraphrase": true,
+      "query": "reducing the number of features",
+      "targets": [
+        "Dimensionality reduction",
+        "Principal component analysis"
+      ],
+      "tfidf_top5": [
+        "Normalization (machine learning)",
+        "Artificial intelligence in government",
+        "Integrated development environment",
+        "Feature engineering",
+        "Word processor"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Data cleaning",
+        "Data transformation",
+        "Data de-identification",
+        "Data consistency",
+        "Data ethics"
+      ],
+      "paraphrase": true,
+      "query": "finding groups in data",
+      "targets": [
+        "Cluster analysis",
+        "K-means clustering"
+      ],
+      "tfidf_top5": [
+        "Group theory",
+        "Cluster analysis",
+        "Abstract algebra",
+        "Training data",
+        "Statistical learning theory"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Robot locomotion",
+        "Articulated robot",
+        "Mobile robot",
+        "Robot control",
+        "Robotic navigation"
+      ],
+      "paraphrase": true,
+      "query": "how robots learn to walk",
+      "targets": [
+        "Reinforcement learning",
+        "Robotics"
+      ],
+      "tfidf_top5": [
+        "Scikit-learn",
+        "Robot control",
+        "Adaptable robotics",
+        "Articulated robot",
+        "Robot locomotion"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Speech recognition",
+        "Speech synthesis",
+        "Deep learning speech synthesis",
+        "Natural language generation",
+        "Bigram"
+      ],
+      "paraphrase": true,
+      "query": "understanding speech",
+      "targets": [
+        "Speech recognition",
+        "Natural language processing"
+      ],
+      "tfidf_top5": [
+        "Deep learning speech synthesis",
+        "Speech synthesis",
+        "Whisper (speech recognition system)",
+        "Natural language processing",
+        "Speech recognition"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Constitutional AI",
+        "Sovereign AI",
+        "Statement on AI Risk",
+        "AI nationalism",
+        "AI bubble"
+      ],
+      "paraphrase": true,
+      "query": "ethical concerns about AI",
+      "targets": [
+        "Ethics of artificial intelligence",
+        "AI safety"
+      ],
+      "tfidf_top5": [
+        "Constitutional AI",
+        "Artificial intelligence in healthcare",
+        "Military applications of artificial intelligence",
+        "AI image",
+        "Ethics of artificial intelligence"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Biologically-inspired computing",
+        "Differentiable computing",
+        "High-performance computing",
+        "Communications of the ACM",
+        "Serverless computing"
+      ],
+      "paraphrase": true,
+      "query": "brain-inspired computing",
+      "targets": [
+        "Artificial neural network"
+      ],
+      "tfidf_top5": [
+        "Biologically-inspired computing",
+        "Neuromorphic computing",
+        "Differentiable computing",
+        "Brain mapping",
+        "High-performance computing"
+      ]
+    },
+    {
+      "lsa_top5": [
+        "Text summarization",
+        "Ideogram (text-to-image model)",
+        "Text-to-video model",
+        "Riffusion",
+        "Aurora (text-to-image model)"
+      ],
+      "paraphrase": true,
+      "query": "automatically generating text",
+      "targets": [
+        "Natural language generation",
+        "Language model"
+      ],
+      "tfidf_top5": [
+        "Ideogram (text-to-image model)",
+        "Text summarization",
+        "Flux (text-to-image model)",
+        "Veo (text-to-video model)",
+        "Minerva (model)"
+      ]
+    }
+  ],
+  "tfidf": {
+    "count": 24,
+    "hit1": 4,
+    "hit1_rate": 0.1667,
+    "hit5": 12,
+    "hit5_rate": 0.5,
+    "mrr": 0.2858,
+    "paraphrase_count": 12,
+    "paraphrase_hit1": 0,
+    "paraphrase_hit1_rate": 0.0,
+    "paraphrase_hit5": 3,
+    "paraphrase_hit5_rate": 0.25,
+    "paraphrase_mrr": 0.1
+  }
+}

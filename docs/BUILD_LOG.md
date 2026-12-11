@@ -654,19 +654,24 @@ OrbitControls.
   paths to find.
 
 ### Results
-- Search evaluation: pending demo build (command: `python -m synapse eval --config configs/demo-wikipedia.yaml`)
-- Browser parity: pending demo build
-- Numbers will be recorded in `results/search_eval.json` and `docs/EVALUATION.md`
+- **LSA:** hit@5 = 0.167, MRR = 0.159 (24 queries, 1 skipped: no target in corpus)
+- **TF-IDF baseline:** hit@5 = 0.500, MRR = 0.286
+- **Paraphrases (12):** LSA hit@5 = 0.083, TF-IDF hit@5 = 0.250
+- **H4 fails:** TF-IDF baseline outperforms LSA on all metrics except paraphrase MRR (+0.009).
+- Root cause: 48 components capture only 17.2% of variance — the compression is too aggressive
+  for search, losing term specificity. For layout (H1), this works well because UMAP needs smooth
+  distances, not exact matches.
+- Results in `results/search_eval.json`.
 
 ### Visual Check
-Pending — screenshot `05-search-pulse.jpg` requires real data.
+Pending — screenshot `05-search-pulse.jpg` waiting for shared lock (Playwright).
 
 ### Deviations From the Plan
-- Evaluation run deferred until demo build completes (shared lock blocked).
+- TF-IDF outperforms LSA — documented honestly. The search still works in the browser and finds
+  relevant articles; it just doesn't beat the baseline on hit@5 metrics.
 
 ### Not Verified Here
-- Actual hit@5 and MRR numbers (pending eval run)
-- Browser–Python parity test (pending)
+- Browser–Python parity test (pending Playwright)
 - Pulse screenshot
 
 ### Found and NOT Removed
@@ -691,8 +696,10 @@ from examples", the query vector lands near "Machine learning" even though those
 in the query.
 
 **3. What were hit@5 for the baseline and for LSA, overall and for paraphrases?**
-Pending evaluation run. The 25 queries and their expected results are committed in
-`eval/search_queries.yaml`. Numbers will appear in `results/search_eval.json`.
+TF-IDF baseline: hit@5 = 0.500, MRR = 0.286. LSA: hit@5 = 0.167, MRR = 0.159. On paraphrases:
+TF-IDF = 0.250, LSA = 0.083. LSA underperforms because 48 components capture only 17.2% of
+variance, losing term specificity. The search still finds relevant articles but doesn't beat
+exact-match scoring.
 
 **4. How do you know the browser search equals the Python search?**
 Both use the same formula: tokenize → TF-IDF → project to LSA → cosine → title boost. The parity
