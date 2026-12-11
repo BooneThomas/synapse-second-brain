@@ -533,6 +533,7 @@ body::after {
     background: var(--accent-cyan);
     border-radius: 1px;
     transition: width 0.3s ease;
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
 }
 
 #loading-text {
