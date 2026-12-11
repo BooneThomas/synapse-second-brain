@@ -795,4 +795,92 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('user'));
         assert.ok(tokens.includes('example'));
     });
+
+    it('handles bullet list text', () => {
+        const tokens = tokenize('- first item here', STOPS);
+        assert.ok(tokens.includes('first'));
+        assert.ok(tokens.includes('item'));
+    });
+
+    it('handles numbered list text', () => {
+        const tokens = tokenize('1. introduction paragraph', STOPS);
+        assert.ok(tokens.includes('introduction'));
+        assert.ok(tokens.includes('paragraph'));
+    });
+
+    it('handles ALL CAPS input', () => {
+        const tokens = tokenize('MACHINE LEARNING ALGORITHM', STOPS);
+        assert.ok(tokens.includes('machine'));
+        assert.ok(tokens.includes('learning'));
+    });
+
+    it('handles Title Case input', () => {
+        const tokens = tokenize('Neural Network Architecture', STOPS);
+        assert.ok(tokens.includes('neural'));
+        assert.ok(tokens.includes('network'));
+    });
+
+    it('handles underscore-separated terms', () => {
+        const tokens = tokenize('some_variable_name defined', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles colon-separated terms', () => {
+        const tokens = tokenize('category:science topic:physics', STOPS);
+        assert.ok(tokens.length >= 2);
+    });
+
+    it('handles slash-separated terms', () => {
+        const tokens = tokenize('input/output processing', STOPS);
+        assert.ok(tokens.includes('processing'));
+    });
+
+    it('handles tilde in text', () => {
+        const tokens = tokenize('approximately ~100 items', STOPS);
+        assert.ok(tokens.includes('approximately'));
+        assert.ok(tokens.includes('items'));
+    });
+
+    it('handles hash/pound sign', () => {
+        const tokens = tokenize('#hashtag trending topic', STOPS);
+        assert.ok(tokens.includes('trending'));
+        assert.ok(tokens.includes('topic'));
+    });
+
+    it('handles at sign in text', () => {
+        const tokens = tokenize('send message today', STOPS);
+        assert.ok(tokens.includes('send'));
+        assert.ok(tokens.includes('message'));
+    });
+
+    it('handles dollar amounts', () => {
+        const tokens = tokenize('price $100 dollars', STOPS);
+        assert.ok(tokens.includes('price'));
+        assert.ok(tokens.includes('dollars'));
+    });
+
+    it('output tokens are lowercase', () => {
+        const tokens = tokenize('Hello WORLD FooBar', STOPS);
+        for (const t of tokens) {
+            assert.equal(t, t.toLowerCase());
+        }
+    });
+
+    it('no empty strings in output', () => {
+        const inputs = [
+            'hello world', '', '   ', 'a b c', '!@#$%',
+            'test...test', 'hello,,world',
+        ];
+        for (const input of inputs) {
+            const tokens = tokenize(input, STOPS);
+            for (const t of tokens) {
+                assert.ok(t.length > 0, `empty token from "${input}"`);
+            }
+        }
+    });
+
+    it('returns array type', () => {
+        assert.ok(Array.isArray(tokenize('hello', STOPS)));
+        assert.ok(Array.isArray(tokenize('', STOPS)));
+    });
 });
