@@ -506,4 +506,44 @@ describe('search formula components', () => {
             (Math.sqrt(a2.reduce((s, v) => s + v * v, 0)) * Math.sqrt(b.reduce((s, v) => s + v * v, 0)));
         assert.ok(Math.abs(cos1 - cos2) < 1e-6);
     });
+
+    it('L2 normalization handles negative values', () => {
+        const vec = new Float32Array([-3, 4]);
+        let norm = 0;
+        for (let i = 0; i < vec.length; i++) norm += vec[i] * vec[i];
+        norm = Math.sqrt(norm);
+        for (let i = 0; i < vec.length; i++) vec[i] /= norm;
+        assert.ok(Math.abs(vec[0] + 0.6) < 1e-6);
+        assert.ok(Math.abs(vec[1] - 0.8) < 1e-6);
+    });
+
+    it('title boost varies linearly with overlap', () => {
+        const qs = new Set(['a', 'b', 'c', 'd']);
+        const boosts = [];
+        for (let overlap = 0; overlap <= 4; overlap++) {
+            boosts.push(0.05 * overlap / qs.size);
+        }
+        for (let i = 1; i < boosts.length; i++) {
+            assert.ok(Math.abs((boosts[i] - boosts[i - 1]) - 0.05 / 4) < 1e-10);
+        }
+    });
+
+    it('TF saturates: weight grows slower than count', () => {
+        const idf = 1.0;
+        const w10 = (1 + Math.log(10)) * idf;
+        const w20 = (1 + Math.log(20)) * idf;
+        assert.ok(w20 / w10 < 20 / 10);
+    });
+
+    it('scoring 0 documents returns empty', () => {
+        const scores = [];
+        const topK = scores.sort((a, b) => b - a).slice(0, 8);
+        assert.equal(topK.length, 0);
+    });
+
+    it('accented query tokens match after NFKD normalization', () => {
+        const tokens = tokenize('résumé naïve', new Set());
+        assert.ok(tokens.includes('resume'));
+        assert.ok(tokens.includes('naive'));
+    });
 });

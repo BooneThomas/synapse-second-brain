@@ -236,4 +236,28 @@ describe('easeInOutCubic', () => {
             assert.ok(Math.abs(b - a) < 0.03, `big jump at ${i}`);
         }
     });
+
+    it('never returns negative for t in [0,1]', () => {
+        for (let i = 0; i <= 100; i++) {
+            assert.ok(easeInOutCubic(i / 100) >= 0);
+        }
+    });
+
+    it('never exceeds 1 for t in [0,1]', () => {
+        for (let i = 0; i <= 100; i++) {
+            assert.ok(easeInOutCubic(i / 100) <= 1 + 1e-10);
+        }
+    });
+
+    it('value at t=0.3 is small', () => {
+        const v = easeInOutCubic(0.3);
+        assert.ok(v < 0.3);
+        assert.ok(v > 0);
+    });
+
+    it('value at t=0.7 is large', () => {
+        const v = easeInOutCubic(0.7);
+        assert.ok(v > 0.7);
+        assert.ok(v < 1);
+    });
 });

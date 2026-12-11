@@ -505,4 +505,38 @@ describe('bfsPath stress', () => {
         const adj = buildAdjacency({ nodes: [{ id: 'x' }], edges: [] });
         assert.deepEqual(bfsPath(adj, 'x', 'x'), ['x']);
     });
+
+    it('wheel graph: hub to any spoke is 1 hop', () => {
+        const nodes = [{ id: 'hub' }];
+        const edges = [];
+        for (let i = 0; i < 6; i++) {
+            nodes.push({ id: `s${i}` });
+            edges.push({ source: 'hub', target: `s${i}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        for (let i = 0; i < 6; i++) {
+            const path = bfsPath(adj, 'hub', `s${i}`);
+            assert.equal(path.length, 2);
+        }
+    });
+
+    it('spoke to spoke is 2 hops through hub', () => {
+        const nodes = [{ id: 'hub' }];
+        const edges = [];
+        for (let i = 0; i < 4; i++) {
+            nodes.push({ id: `s${i}` });
+            edges.push({ source: 'hub', target: `s${i}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, 's0', 's3');
+        assert.equal(path.length, 3);
+    });
+
+    it('buildAdjacency creates entry for every node', () => {
+        const nodes = [{ id: '0' }, { id: '1' }, { id: '2' }];
+        const edges = [{ source: '0', target: '1' }];
+        const adj = buildAdjacency({ nodes, edges });
+        assert.ok('2' in adj);
+        assert.equal(adj['2'].size, 0);
+    });
 });

@@ -301,4 +301,45 @@ describe('mulberry32 distribution', () => {
         const b = mulberry32(99);
         for (let i = 0; i < 5; i++) assert.equal(b(), seq[i]);
     });
+
+    it('every 10th value is still in [0,1)', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 100; i++) {
+            const v = rng();
+            if (i % 10 === 0) {
+                assert.ok(v >= 0 && v < 1);
+            }
+        }
+    });
+
+    it('skipping values does not break determinism', () => {
+        const a = mulberry32(42);
+        const b = mulberry32(42);
+        for (let i = 0; i < 50; i++) a();
+        for (let i = 0; i < 50; i++) b();
+        assert.equal(a(), b());
+    });
+
+    it('createRng with seed 0 works', () => {
+        const rng = createRng(0);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('1000 values have at least 500 unique', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 1000; i++) seen.add(rng());
+        assert.ok(seen.size >= 500);
+    });
+
+    it('adjacent values differ', () => {
+        const rng = mulberry32(42);
+        let prev = rng();
+        for (let i = 0; i < 100; i++) {
+            const v = rng();
+            assert.notEqual(v, prev);
+            prev = v;
+        }
+    });
 });
