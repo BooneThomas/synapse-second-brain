@@ -119,6 +119,12 @@ describe('mulberry32 distribution', () => {
         assert.ok(mx > 0.999, `max ${mx} not near 1`);
     });
 
+    it('two seeds 1000 apart produce different sequences', () => {
+        const a = mulberry32(1000);
+        const b = mulberry32(2000);
+        assert.notEqual(a(), b());
+    });
+
     it('variance is roughly uniform', () => {
         const rng = mulberry32(55);
         let sumSq = 0;

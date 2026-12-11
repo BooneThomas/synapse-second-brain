@@ -199,4 +199,21 @@ describe('search formula components', () => {
         const ba = b.reduce((s, v, i) => s + v * a[i], 0);
         assert.ok(Math.abs(ab - ba) < 1e-10);
     });
+
+    it('L2 normalization preserves direction', () => {
+        const vec = [3, 4, 0];
+        const norm = Math.sqrt(vec.reduce((s, v) => s + v * v, 0));
+        const normalized = vec.map(v => v / norm);
+        assert.ok(Math.abs(normalized[0] / normalized[1] - 3 / 4) < 1e-6);
+    });
+
+    it('TF-IDF weight is monotonic with IDF', () => {
+        const count = 2;
+        const tf = 1 + Math.log(count);
+        const w1 = tf * 1.0;
+        const w2 = tf * 2.0;
+        const w3 = tf * 3.0;
+        assert.ok(w1 < w2);
+        assert.ok(w2 < w3);
+    });
 });

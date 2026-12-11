@@ -142,4 +142,18 @@ describe('tokenize', () => {
         const tokens = tokenize('algorithm', STOPS);
         assert.deepEqual(tokens, ['algorithm']);
     });
+
+    it('drops pure digits', () => {
+        const tokens = tokenize('version 42 release', STOPS);
+        assert.deepEqual(tokens, ['version', 'release']);
+    });
+
+    it('handles trailing whitespace', () => {
+        const tokens = tokenize('  hello  ', STOPS);
+        assert.deepEqual(tokens, ['hello']);
+    });
+
+    it('returns empty for single short char', () => {
+        assert.deepEqual(tokenize('I', STOPS), []);
+    });
 });
