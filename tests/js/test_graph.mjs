@@ -1444,4 +1444,64 @@ describe('bfsPath stress', () => {
         assert.notEqual(p, null);
         assert.equal(p.length, 5);
     });
+
+    it('complete graph K3 all pairs reachable in 1 hop', () => {
+        const nodes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+        const edges = [
+            { source: 'a', target: 'b' },
+            { source: 'b', target: 'c' },
+            { source: 'a', target: 'c' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(bfsPath(adj, 'a', 'b', 1).length, 2);
+        assert.equal(bfsPath(adj, 'a', 'c', 1).length, 2);
+        assert.equal(bfsPath(adj, 'b', 'c', 1).length, 2);
+    });
+
+    it('adjacency keys match node ids', () => {
+        const adj = buildAdjacency(GRAPH);
+        const nodeIds = new Set(GRAPH.nodes.map(n => n.id));
+        for (const key of Object.keys(adj)) {
+            assert.ok(nodeIds.has(key));
+        }
+    });
+
+    it('BFS path length is at most maxHops+1', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (let hops = 1; hops <= 5; hops++) {
+            const p = bfsPath(adj, '0', '4', hops);
+            if (p) assert.ok(p.length <= hops + 1);
+        }
+    });
+
+    it('buildAdjacency returns plain object', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.equal(typeof adj, 'object');
+        assert.ok(!Array.isArray(adj));
+    });
+
+    it('getNeighbours result has correct length', () => {
+        const adj = buildAdjacency(GRAPH);
+        const n0 = getNeighbours(GRAPH, '0');
+        assert.equal(n0.length, adj['0'].size);
+    });
+
+    it('path graph endpoints have degree 1', () => {
+        const n = 5;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, n - 1).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['0'].size, 1);
+        assert.equal(adj[`${n - 1}`].size, 1);
+    });
+
+    it('path graph interior nodes have degree 2', () => {
+        const n = 5;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, n - 1).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        for (let i = 1; i < n - 1; i++) {
+            assert.equal(adj[`${i}`].size, 2);
+        }
+    });
 });
