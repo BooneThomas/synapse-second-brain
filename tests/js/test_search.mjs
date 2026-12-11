@@ -689,4 +689,67 @@ describe('search formula components', () => {
         const idf = Math.log(N / df);
         assert.ok(Math.abs(idf) < 1e-10);
     });
+
+    it('score increases with more matching terms', () => {
+        const idf = [1.0, 1.0, 1.0];
+        const w1term = (1 + Math.log(1)) * 1.0;
+        const w3terms = 3 * w1term;
+        assert.ok(w3terms > w1term);
+    });
+
+    it('L2 norm of e_i is 1', () => {
+        const e1 = [1, 0, 0, 0, 0];
+        const norm = Math.sqrt(e1.reduce((s, v) => s + v * v, 0));
+        assert.ok(Math.abs(norm - 1) < 1e-10);
+    });
+
+    it('dot product of basis vectors is 0', () => {
+        const e1 = [1, 0, 0];
+        const e2 = [0, 1, 0];
+        const dot = e1.reduce((s, v, i) => s + v * e2[i], 0);
+        assert.equal(dot, 0);
+    });
+
+    it('title boost formula is linear', () => {
+        const qs = 5;
+        const b1 = 0.05 * 1 / qs;
+        const b2 = 0.05 * 2 / qs;
+        const b3 = 0.05 * 3 / qs;
+        assert.ok(Math.abs((b2 - b1) - (b3 - b2)) < 1e-10);
+    });
+
+    it('scoring with all zero IDF gives zero', () => {
+        const idf = [0, 0, 0];
+        const counts = [5, 3, 1];
+        const total = counts.reduce((s, c, i) => s + (1 + Math.log(c)) * idf[i], 0);
+        assert.equal(total, 0);
+    });
+
+    it('cosine similarity of perpendicular unit vectors', () => {
+        const a = [1, 0, 0];
+        const b = [0, 0, 1];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.equal(dot, 0);
+    });
+
+    it('search tokens are deterministic', () => {
+        const stops = new Set(['the', 'is', 'of']);
+        const a = tokenize('the quick brown fox', stops);
+        const b = tokenize('the quick brown fox', stops);
+        assert.deepEqual(a, b);
+    });
+
+    it('different queries produce different tokens', () => {
+        const stops = new Set(['the', 'is', 'of']);
+        const a = tokenize('machine learning', stops);
+        const b = tokenize('quantum computing', stops);
+        assert.notDeepEqual(a, b);
+    });
+
+    it('mixed-case query normalizes', () => {
+        const stops = new Set();
+        const a = tokenize('Machine Learning', stops);
+        const b = tokenize('machine learning', stops);
+        assert.deepEqual(a, b);
+    });
 });

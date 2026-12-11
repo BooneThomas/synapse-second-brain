@@ -226,3 +226,29 @@ class TestBlankCanvas:
         arr[40:60, 20:80] = [220, 220, 220]
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
+
+    def test_narrow_image(self) -> None:
+        arr = np.zeros((200, 10, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_wide_image(self) -> None:
+        arr = np.zeros((10, 200, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_cross_pattern_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[45:55, :] = 200
+        arr[:, 45:55] = 200
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_corner_pixels_only(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[0, 0] = [255, 0, 0]
+        arr[0, 99] = [0, 255, 0]
+        arr[99, 0] = [0, 0, 255]
+        arr[99, 99] = [255, 255, 0]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True

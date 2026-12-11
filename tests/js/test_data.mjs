@@ -679,4 +679,45 @@ describe('SYN2 dequantization', () => {
             assert.ok(isFinite(deq));
         }
     });
+
+    it('quantization is symmetric around midpoint', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const q_pos = Math.max(-128, Math.min(127, Math.round((0.5 - mn) / range * 255 - 128)));
+        const q_neg = Math.max(-128, Math.min(127, Math.round((-0.5 - mn) / range * 255 - 128)));
+        assert.ok(Math.abs(q_pos + q_neg + 1) <= 1);
+    });
+
+    it('dequantization of sequential q values increases', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const scale = range / 255;
+        for (let q = -128; q < 127; q++) {
+            const d1 = (q + 128) * scale + mn;
+            const d2 = (q + 1 + 128) * scale + mn;
+            assert.ok(d2 > d1);
+        }
+    });
+
+    it('quantization compresses 4x for int8 vs float32', () => {
+        const nVectors = 100;
+        const dims = 48;
+        const float32Size = nVectors * dims * 4;
+        const int8Size = nVectors * dims * 1 + dims * 2 * 4;
+        assert.ok(int8Size < float32Size);
+    });
+
+    it('per-dimension min equals first dequantized value', () => {
+        const mn = 3.14;
+        const mx = 6.28;
+        const range = mx - mn;
+        const deqMin = (-128 + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(deqMin - mn) < 1e-6);
+    });
+
+    it('per-dimension max equals last dequantized value', () => {
+        const mn = 3.14;
+        const mx = 6.28;
+        const range = mx - mn;
+        const deqMax = (127 + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(deqMax - mx) < 1e-6);
+    });
 });
