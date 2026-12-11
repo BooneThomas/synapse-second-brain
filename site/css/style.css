@@ -372,6 +372,7 @@ body::after {
 .icon-btn.active {
     border-color: var(--accent-cyan);
     color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.15);
 }
 
 .modal-content h3 {
@@ -433,7 +434,8 @@ body::after {
     white-space: nowrap;
 }
 
-.legend-item:hover {
+.legend-item:hover,
+.legend-item:focus-visible {
     border-color: rgba(255,255,255,0.2);
     color: var(--text-primary);
     box-shadow: 0 0 8px rgba(100, 140, 255, 0.1);
@@ -446,6 +448,7 @@ body::after {
 
 .legend-item.dimmed {
     opacity: 0.3;
+    transition: opacity var(--transition-fast);
 }
 
 .legend-dot {
