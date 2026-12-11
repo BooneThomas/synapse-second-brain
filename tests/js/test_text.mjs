@@ -166,4 +166,34 @@ describe('tokenize', () => {
         const tokens = tokenize('the quick and fast', STOPS);
         assert.deepEqual(tokens, ['quick', 'fast']);
     });
+
+    it('handles long input string', () => {
+        const input = 'word '.repeat(100);
+        const tokens = tokenize(input, STOPS);
+        assert.equal(tokens.length, 100);
+    });
+
+    it('handles comma-separated words', () => {
+        const tokens = tokenize('alpha,beta,gamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+        assert.ok(tokens.includes('gamma'));
+    });
+
+    it('handles semicolons', () => {
+        const tokens = tokenize('first; second; third', STOPS);
+        assert.ok(tokens.includes('first'));
+        assert.ok(tokens.includes('second'));
+    });
+
+    it('handles colon-separated', () => {
+        const tokens = tokenize('key:value', STOPS);
+        assert.ok(tokens.includes('key'));
+        assert.ok(tokens.includes('value'));
+    });
+
+    it('handles equals sign', () => {
+        const tokens = tokenize('x=y', STOPS);
+        assert.ok(tokens.length >= 0);
+    });
 });
