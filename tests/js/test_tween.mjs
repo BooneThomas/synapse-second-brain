@@ -29,4 +29,12 @@ describe('easeInOutCubic', () => {
         const midSlope = (easeInOutCubic(0.55) - easeInOutCubic(0.45)) / 0.1;
         assert.ok(earlySlope < midSlope, 'early slope should be less than mid');
     });
+
+    it('is symmetric around t=0.5', () => {
+        for (let t = 0; t <= 0.5; t += 0.05) {
+            const low = easeInOutCubic(t);
+            const high = easeInOutCubic(1 - t);
+            assert.ok(Math.abs(low + high - 1) < 1e-10, `not symmetric at t=${t}`);
+        }
+    });
 });

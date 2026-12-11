@@ -6,7 +6,7 @@
 - **Phases 0–8**: volledig afgerond en gepusht
 - **Optionele fases**: X1 (showcase video), X2 (recency glow), X3 (repository preset), X4 (SYN2 quantisatie), X5 (neurale embeddings)
 - **Visuele checks**: 8 screenshots, 2 iteraties, 0 fouten
-- **Tests**: 123 Python tests, 41 JavaScript tests, ruff, mypy, ruff format — alles groen
+- **Tests**: 129 Python tests, 44 JavaScript tests, ruff, mypy, ruff format — alles groen
 - **Browser-Python pariteit**: parity test slaagt (60%+ overlap in top-5)
 - **Demo data**: herbouwd met SYN2 int8-formaat, getrackt in git voor GitHub Pages
 - **Showcase video**: 15 seconden, 1117 KB (`docs/screenshots/showcase.webm`)

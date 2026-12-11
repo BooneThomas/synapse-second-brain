@@ -25,6 +25,17 @@ class TestMakeSummary:
     def test_empty_text(self) -> None:
         assert _make_summary("") == ""
 
+    def test_single_long_word(self) -> None:
+        text = "x" * 500
+        result = _make_summary(text, max_len=50)
+        assert result.endswith("…")
+        assert len(result) <= 51
+
+    def test_max_len_one_over(self) -> None:
+        text = "a" * 301
+        result = _make_summary(text, max_len=300)
+        assert result.endswith("…")
+
 
 class TestBinaryFormat:
     def test_search_bin_header(self) -> None:

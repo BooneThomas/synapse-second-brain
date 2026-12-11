@@ -2,7 +2,7 @@
 
 ## Current State
 - **Phase:** All phases (0-8) + all optional (X1-X5) complete
-- **Last updated:** 2026-12-11 08:18 CET
+- **Last updated:** 2026-12-11 08:25 CET
 - **Next step:** Polish and improvements until 11:30 wrap-up
 - **Lock holder:** None active
 - **Background jobs:** None
@@ -21,7 +21,7 @@
 - CI: Python tests + ruff + mypy + JS tests
 
 ## Polish (post-compaction, 07:44–08:10 CET)
-- Tests: 125 Python (was 112), 44 JS — ruff, mypy, ruff format all clean
+- Tests: 129 Python (was 112), 44 JS — ruff, mypy, ruff format all clean
 - ARIA: search activedescendant, result IDs, noscript fallback
 - Modal: Escape key closes about modal, focus management
 - Search: "No results found" message
@@ -32,13 +32,13 @@
 
 ## Project Stats
 - Python: ~2,740 lines | JS: ~2,200 lines | CSS: 678 | Tests: ~1,500 | Docs: ~2,330
-- 125 Python tests (124 unit + 1 browser parity), 44 JS tests
+- 129 Python tests (128 unit + 1 browser parity), 44 JS tests
 - 15 ADRs, 33 glossary entries
 - ruff, mypy, ruff format: all clean
 
 ## Push Status
-- Last push: 80ca343 (all pushed to origin main)
-- Last push time: 08:15 CET
+- Last push: 2e1060e (all pushed to origin main)
+- Last push time: 08:25 CET
 
 ## Wrap-up Checklist (from 11:30)
 1. Green state check

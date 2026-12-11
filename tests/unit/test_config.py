@@ -92,6 +92,43 @@ def test_load_config_custom_k_range(tmp_path: Path) -> None:
     assert cfg.k_range == (4, 12)
 
 
+def test_load_config_multiple_sources(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "multi",
+        "sources": [
+            {"type": "wikipedia", "seeds_file": "seeds.txt"},
+            {"type": "markdown", "folders": ["/tmp/notes"]},
+        ],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert len(cfg.sources) == 2
+    assert cfg.sources[0].type == "wikipedia"
+    assert cfg.sources[1].type == "markdown"
+
+
+def test_load_config_defaults(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "defaults",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.corpus_dir == "data/corpus"
+    assert cfg.cache_dir == "data/cache"
+    assert cfg.n_neighbors == 15
+    assert cfg.min_dist == 0.15
+    assert cfg.stopwords_file == "configs/stopwords.txt"
+    assert cfg.embed_model is None
+    assert cfg.cluster_names == {}
+
+
 def test_config_path_properties(tmp_path: Path) -> None:
     cfg_data = {
         "name": "paths",
