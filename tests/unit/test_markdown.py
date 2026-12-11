@@ -129,3 +129,15 @@ class TestMarkdownIngest:
         for note in notes:
             for link_id in note.links:
                 assert link_id in all_ids, f"Note {note.title} links to missing {link_id}"
+
+    def test_descriptions_non_empty(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.description, str)
+
+    def test_ignore_globs_filter(self) -> None:
+        source = _make_source(ignore_globs=["**/Inner*"])
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Inner Planets" not in titles

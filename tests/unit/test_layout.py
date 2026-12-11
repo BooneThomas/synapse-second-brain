@@ -59,3 +59,21 @@ def test_layout_scaled_to_100(tmp_path: Path) -> None:
     radii = np.linalg.norm(positions, axis=1)
     p98 = float(np.percentile(radii, 98))
     assert 95.0 < p98 < 105.0
+
+
+def test_layout_all_finite(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    assert np.all(np.isfinite(positions))
+
+
+def test_layout_quality_keys(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert "n_nodes" in quality
+    assert "trustworthiness_10" in quality
+    assert "random_baseline" in quality

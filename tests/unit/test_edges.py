@@ -193,3 +193,16 @@ class TestEdges:
         ]
         result = compute_edges([center] + spokes)
         assert result["degrees"][0] == 3
+
+    def test_all_pairs_sorted(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for a, b in result["all_pairs"]:
+            assert a < b
+
+    def test_display_pairs_subset_of_all(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        all_set = set(result["all_pairs"])
+        for pair in result["display_pairs"]:
+            assert tuple(pair) in all_set

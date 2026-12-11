@@ -96,3 +96,16 @@ class TestExclusionRules:
         excluded, reason = _is_excluded("1999", {})
         assert excluded
         assert reason == "number"
+
+    def test_bibliography_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Bibliography of machine learning", {})
+        assert not excluded
+
+    def test_normal_title_with_colon(self) -> None:
+        excluded, _ = _is_excluded("Python: A Programming Language", {})
+        assert not excluded
+
+    def test_number_zero(self) -> None:
+        excluded, reason = _is_excluded("0", {})
+        assert excluded
+        assert reason == "number"

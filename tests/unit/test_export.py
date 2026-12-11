@@ -149,3 +149,15 @@ class TestMakeSummaryEdgeCases:
         result = _make_summary(text, max_len=300)
         assert result == text
         assert not result.endswith("…")
+
+    def test_newlines_only(self) -> None:
+        result = _make_summary("\n\n\n")
+        assert isinstance(result, str)
+
+    def test_make_summary_tabs(self) -> None:
+        result = _make_summary("\t\ttabbed\t\tcontent")
+        assert "tabbed" in result
+
+    def test_now_utc_year(self) -> None:
+        ts = _now_utc()
+        assert ts.startswith("2026") or ts.startswith("2027")
