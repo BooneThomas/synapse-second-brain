@@ -40,3 +40,14 @@ class TestBlankCanvas:
             arr[y, x] = [rng.randint(50, 255), rng.randint(50, 255), rng.randint(50, 255)]
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
+
+    def test_uniform_white_is_blank(self) -> None:
+        arr = np.full((100, 100, 3), 255, dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_half_split_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[:50] = 255
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
