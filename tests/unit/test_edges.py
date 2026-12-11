@@ -227,20 +227,40 @@ class TestEdges:
     def test_chain_topology(self) -> None:
         notes = [
             Note(
-                id="a", title="A", description="", text="t",
-                url="u", links=["b"], source="test",
+                id="a",
+                title="A",
+                description="",
+                text="t",
+                url="u",
+                links=["b"],
+                source="test",
             ),
             Note(
-                id="b", title="B", description="", text="t",
-                url="u", links=["a", "c"], source="test",
+                id="b",
+                title="B",
+                description="",
+                text="t",
+                url="u",
+                links=["a", "c"],
+                source="test",
             ),
             Note(
-                id="c", title="C", description="", text="t",
-                url="u", links=["b", "d"], source="test",
+                id="c",
+                title="C",
+                description="",
+                text="t",
+                url="u",
+                links=["b", "d"],
+                source="test",
             ),
             Note(
-                id="d", title="D", description="", text="t",
-                url="u", links=["c"], source="test",
+                id="d",
+                title="D",
+                description="",
+                text="t",
+                url="u",
+                links=["c"],
+                source="test",
             ),
         ]
         result = compute_edges(notes)
@@ -252,12 +272,24 @@ class TestEdges:
 
     def test_hub_has_highest_degree(self) -> None:
         hub = Note(
-            id="hub", title="Hub", description="", text="t", url="u",
-            links=["a", "b", "c", "d"], source="test",
+            id="hub",
+            title="Hub",
+            description="",
+            text="t",
+            url="u",
+            links=["a", "b", "c", "d"],
+            source="test",
         )
         spokes = [
-            Note(id=sid, title=sid.upper(), description="", text="t", url="u",
-                 links=["hub"], source="test")
+            Note(
+                id=sid,
+                title=sid.upper(),
+                description="",
+                text="t",
+                url="u",
+                links=["hub"],
+                source="test",
+            )
             for sid in ["a", "b", "c", "d"]
         ]
         result = compute_edges([hub] + spokes)

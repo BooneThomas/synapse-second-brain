@@ -202,9 +202,9 @@ class TestKSelection:
             for i in range(60)
         ]
         result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
-        all_ids = {n.id for n in notes}
+        all_titles = {n.title for n in notes}
         for c in result["clusters"]:
-            assert c["anchor"] in all_ids
+            assert c["anchor"] in all_titles
 
     def test_two_blobs_find_k2(self, tmp_path: Path) -> None:
         X, _ = make_blobs(n_samples=100, centers=2, n_features=10, random_state=42)
