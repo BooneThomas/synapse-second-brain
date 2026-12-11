@@ -422,6 +422,7 @@ function setupSearchUI() {
             const query = input.value.trim();
             if (query.length < 2) {
                 resultsEl.classList.add('hidden');
+                input.setAttribute('aria-expanded', 'false');
                 resultsEl.innerHTML = '';
                 return;
             }
@@ -451,27 +452,36 @@ function setupSearchUI() {
         } else if (e.key === 'Escape') {
             input.blur();
             resultsEl.classList.add('hidden');
+            input.setAttribute('aria-expanded', 'false');
             activeIdx = -1;
         }
     });
 
     input.addEventListener('focus', () => {
-        if (resultsEl.children.length > 0) resultsEl.classList.remove('hidden');
+        if (resultsEl.children.length > 0) {
+            resultsEl.classList.remove('hidden');
+            input.setAttribute('aria-expanded', 'true');
+        }
     });
 
     document.addEventListener('click', (e) => {
         if (!e.target.closest('#ui-top-center')) {
             resultsEl.classList.add('hidden');
+            input.setAttribute('aria-expanded', 'false');
         }
     });
 }
 
 function showSearchResults(results, container) {
     container.innerHTML = '';
+    const input = document.getElementById('search-input');
     if (!results || results.length === 0) {
         container.classList.add('hidden');
+        if (input) input.setAttribute('aria-expanded', 'false');
         return;
     }
+    container.classList.remove('hidden');
+    if (input) input.setAttribute('aria-expanded', 'true');
 
     const clusterMap = {};
     if (graphData) {
@@ -481,6 +491,7 @@ function showSearchResults(results, container) {
     for (const r of results) {
         const item = document.createElement('div');
         item.className = 'search-result-item';
+        item.setAttribute('role', 'option');
 
         const node = graphData?.nodes[r.index];
         const cluster = node ? clusterMap[node.cluster] : null;
