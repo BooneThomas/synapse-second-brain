@@ -105,6 +105,20 @@ describe('mulberry32 distribution', () => {
         }
     });
 
+    it('min of 10000 calls is near 0', () => {
+        const rng = mulberry32(123);
+        let mn = 1;
+        for (let i = 0; i < 10000; i++) mn = Math.min(mn, rng());
+        assert.ok(mn < 0.001, `min ${mn} not near 0`);
+    });
+
+    it('max of 10000 calls is near 1', () => {
+        const rng = mulberry32(456);
+        let mx = 0;
+        for (let i = 0; i < 10000; i++) mx = Math.max(mx, rng());
+        assert.ok(mx > 0.999, `max ${mx} not near 1`);
+    });
+
     it('variance is roughly uniform', () => {
         const rng = mulberry32(55);
         let sumSq = 0;

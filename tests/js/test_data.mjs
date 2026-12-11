@@ -141,6 +141,22 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(deq - val) <= maxError + 1e-6);
     });
 
+    it('large array round-trip stays within tolerance', () => {
+        const mn = -5.0, mx = 5.0;
+        const range = mx - mn;
+        const n = 100;
+        const original = Array.from({ length: n }, (_, i) => mn + (i / (n - 1)) * range);
+        const quantized = original.map(v =>
+            Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)))
+        );
+        const scale = range / 255;
+        const dequantized = quantized.map(q => (q + 128) * scale + mn);
+        const maxError = range / 255;
+        for (let i = 0; i < n; i++) {
+            assert.ok(Math.abs(dequantized[i] - original[i]) <= maxError + 1e-6);
+        }
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

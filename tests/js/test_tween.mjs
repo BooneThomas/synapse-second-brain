@@ -76,4 +76,33 @@ describe('easeInOutCubic', () => {
         const slopeStart = (easeInOutCubic(eps) - easeInOutCubic(0)) / eps;
         assert.ok(slopeMid > slopeStart, 'midpoint slope should be steeper than start');
     });
+
+    it('first half uses cubic formula 4t^3', () => {
+        for (const t of [0.1, 0.2, 0.3, 0.4]) {
+            const expected = 4 * t * t * t;
+            assert.ok(Math.abs(easeInOutCubic(t) - expected) < 1e-10, `4t^3 at t=${t}`);
+        }
+    });
+
+    it('second half uses flipped cubic', () => {
+        for (const t of [0.6, 0.7, 0.8, 0.9]) {
+            const expected = 1 - Math.pow(-2 * t + 2, 3) / 2;
+            assert.ok(Math.abs(easeInOutCubic(t) - expected) < 1e-10, `flipped cubic at t=${t}`);
+        }
+    });
+
+    it('value at t=0.1 is small', () => {
+        assert.ok(easeInOutCubic(0.1) < 0.05);
+    });
+
+    it('value at t=0.9 is close to 1', () => {
+        assert.ok(easeInOutCubic(0.9) > 0.95);
+    });
+
+    it('continuous at the join point t=0.5', () => {
+        const eps = 1e-8;
+        const left = easeInOutCubic(0.5 - eps);
+        const right = easeInOutCubic(0.5 + eps);
+        assert.ok(Math.abs(left - right) < 1e-6);
+    });
 });

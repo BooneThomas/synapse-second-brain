@@ -161,4 +161,42 @@ describe('search formula components', () => {
             assert.ok(boost >= 0);
         }
     });
+
+    it('cosine similarity of opposite vectors is -1', () => {
+        const a = [1, 0];
+        const b = [-1, 0];
+        const dot = a[0] * b[0] + a[1] * b[1];
+        assert.ok(Math.abs(dot + 1) < 1e-10);
+    });
+
+    it('TF-IDF log-sublinear growth', () => {
+        const idf = 1.0;
+        const w10 = (1 + Math.log(10)) * idf;
+        const w100 = (1 + Math.log(100)) * idf;
+        assert.ok(w100 < 2 * w10, 'TF growth should be sub-linear');
+    });
+
+    it('L2 normalization of single-element vector', () => {
+        const vec = new Float32Array([7]);
+        const norm = Math.sqrt(vec[0] * vec[0]);
+        vec[0] /= norm;
+        assert.ok(Math.abs(vec[0] - 1) < 1e-6);
+    });
+
+    it('title boost maxes at 0.05', () => {
+        const queryTokens = new Set(['a', 'b', 'c']);
+        const titleTokens = new Set(['a', 'b', 'c']);
+        let overlap = 0;
+        for (const t of queryTokens) if (titleTokens.has(t)) overlap++;
+        const boost = 0.05 * overlap / queryTokens.size;
+        assert.ok(Math.abs(boost - 0.05) < 1e-10);
+    });
+
+    it('dot product is commutative', () => {
+        const a = [0.3, -0.5, 0.8];
+        const b = [0.1, 0.4, -0.2];
+        const ab = a.reduce((s, v, i) => s + v * b[i], 0);
+        const ba = b.reduce((s, v, i) => s + v * a[i], 0);
+        assert.ok(Math.abs(ab - ba) < 1e-10);
+    });
 });

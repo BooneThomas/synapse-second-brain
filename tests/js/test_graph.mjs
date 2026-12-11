@@ -190,6 +190,16 @@ describe('bfsPath stress', () => {
         assert.deepEqual(bfsPath(adj, 'a', 'b'), ['a', 'b']);
     });
 
+    it('handles self-loop edge gracefully', () => {
+        const adj = buildAdjacency({
+            nodes: [{ id: '0' }, { id: '1' }],
+            edges: [{ source: '0', target: '0' }, { source: '0', target: '1' }],
+        });
+        assert.ok(adj['0'].has('1'));
+        const path = bfsPath(adj, '0', '1');
+        assert.deepEqual(path, ['0', '1']);
+    });
+
     it('finds shortest path in complete graph', () => {
         const nodes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
         const edges = [

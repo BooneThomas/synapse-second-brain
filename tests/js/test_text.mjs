@@ -127,4 +127,19 @@ describe('tokenize', () => {
         const b = tokenize('machine learning algorithms', STOPS);
         assert.deepEqual(a, b);
     });
+
+    it('handles multiple spaces between words', () => {
+        const tokens = tokenize('hello    world', STOPS);
+        assert.deepEqual(tokens, ['hello', 'world']);
+    });
+
+    it('handles all-stopwords input', () => {
+        const tokens = tokenize('the is of and in to', STOPS);
+        assert.deepEqual(tokens, []);
+    });
+
+    it('handles single valid word', () => {
+        const tokens = tokenize('algorithm', STOPS);
+        assert.deepEqual(tokens, ['algorithm']);
+    });
 });
