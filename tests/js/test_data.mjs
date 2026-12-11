@@ -198,6 +198,27 @@ describe('SYN2 dequantization', () => {
         assert.equal(range, 1.0);
     });
 
+    it('per-dimension quantization independent', () => {
+        const dim1 = { mn: 0, mx: 1 };
+        const dim2 = { mn: -10, mx: 10 };
+        const val1 = 0.5, val2 = 5.0;
+        const range1 = dim1.mx - dim1.mn;
+        const range2 = dim2.mx - dim2.mn;
+        const q1 = Math.round((val1 - dim1.mn) / range1 * 255 - 128);
+        const q2 = Math.round((val2 - dim2.mn) / range2 * 255 - 128);
+        const d1 = (q1 + 128) * (range1 / 255) + dim1.mn;
+        const d2 = (q2 + 128) * (range2 / 255) + dim2.mn;
+        assert.ok(Math.abs(d1 - val1) <= range1 / 255 + 1e-6);
+        assert.ok(Math.abs(d2 - val2) <= range2 / 255 + 1e-6);
+    });
+
+    it('quantization clamps extreme outliers', () => {
+        const mn = 0, mx = 1;
+        const range = mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((2.0 - mn) / range * 255 - 128)));
+        assert.equal(q, 127);
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

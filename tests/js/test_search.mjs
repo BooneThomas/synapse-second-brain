@@ -216,4 +216,35 @@ describe('search formula components', () => {
         assert.ok(w1 < w2);
         assert.ok(w2 < w3);
     });
+
+    it('cosine with self after normalization is 1', () => {
+        const vec = [3, 1, 4, 1, 5];
+        const norm = Math.sqrt(vec.reduce((s, v) => s + v * v, 0));
+        const n = vec.map(v => v / norm);
+        const cos = n.reduce((s, v, i) => s + v * n[i], 0);
+        assert.ok(Math.abs(cos - 1) < 1e-6);
+    });
+
+    it('title boost formula: single-token partial match', () => {
+        const queryTokens = new Set(['machine']);
+        const titleTokens = new Set(['machine', 'learning']);
+        let overlap = 0;
+        for (const t of queryTokens) if (titleTokens.has(t)) overlap++;
+        const boost = 0.05 * overlap / queryTokens.size;
+        assert.ok(Math.abs(boost - 0.05) < 1e-10);
+    });
+
+    it('zero-norm vector detection', () => {
+        const vec = new Float32Array(5);
+        let norm = 0;
+        for (let i = 0; i < 5; i++) norm += vec[i] * vec[i];
+        assert.ok(Math.sqrt(norm) < 1e-10);
+    });
+
+    it('TF-IDF weight for high count converges', () => {
+        const idf = 1.0;
+        const w100 = (1 + Math.log(100)) * idf;
+        const w1000 = (1 + Math.log(1000)) * idf;
+        assert.ok(w1000 - w100 < w100, 'diminishing returns');
+    });
 });

@@ -137,4 +137,16 @@ describe('mulberry32 distribution', () => {
         // Uniform [0,1) has variance 1/12 ≈ 0.0833
         assert.ok(Math.abs(variance - 1/12) < 0.01, `variance ${variance} too far from 1/12`);
     });
+
+    it('sum of 10 calls is between 0 and 10', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 10; i++) sum += rng();
+        assert.ok(sum > 0 && sum < 10);
+    });
+
+    it('createRng returns a function', () => {
+        const rng = createRng(42);
+        assert.equal(typeof rng, 'function');
+    });
 });

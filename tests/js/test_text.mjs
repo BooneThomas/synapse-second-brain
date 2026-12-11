@@ -156,4 +156,14 @@ describe('tokenize', () => {
     it('returns empty for single short char', () => {
         assert.deepEqual(tokenize('I', STOPS), []);
     });
+
+    it('handles repeated stopwords', () => {
+        const tokens = tokenize('the the the', STOPS);
+        assert.deepEqual(tokens, []);
+    });
+
+    it('handles mixed stopwords and valid words', () => {
+        const tokens = tokenize('the quick and fast', STOPS);
+        assert.deepEqual(tokens, ['quick', 'fast']);
+    });
 });

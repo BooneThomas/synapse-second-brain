@@ -244,4 +244,29 @@ describe('bfsPath stress', () => {
         });
         assert.equal(adj['0'].size, 1);
     });
+
+    it('getNeighbours returns correct types', () => {
+        const neighbours = getNeighbours(GRAPH, '0');
+        for (const n of neighbours) {
+            assert.ok(typeof n.id === 'string');
+            assert.ok(typeof n.title === 'string');
+        }
+    });
+
+    it('bfsPath returns array type', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '1');
+        assert.ok(Array.isArray(path));
+    });
+
+    it('adjacency is consistent with node edges', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const node of GRAPH.nodes) {
+            if (node.edges) {
+                for (const nId of node.edges) {
+                    assert.ok(adj[node.id].has(nId), `${node.id} should have ${nId}`);
+                }
+            }
+        }
+    });
 });

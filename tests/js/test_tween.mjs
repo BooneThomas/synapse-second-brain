@@ -123,4 +123,23 @@ describe('easeInOutCubic', () => {
     it('value at t=0.75 is greater than 0.75', () => {
         assert.ok(easeInOutCubic(0.75) > 0.75);
     });
+
+    it('returns number for all sample inputs', () => {
+        for (const t of [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]) {
+            assert.equal(typeof easeInOutCubic(t), 'number');
+        }
+    });
+
+    it('no NaN for edge values', () => {
+        assert.ok(!isNaN(easeInOutCubic(0)));
+        assert.ok(!isNaN(easeInOutCubic(1)));
+        assert.ok(!isNaN(easeInOutCubic(0.5)));
+    });
+
+    it('steeper at 0.4 than at 0.1', () => {
+        const eps = 0.001;
+        const slope01 = (easeInOutCubic(0.1 + eps) - easeInOutCubic(0.1 - eps)) / (2 * eps);
+        const slope04 = (easeInOutCubic(0.4 + eps) - easeInOutCubic(0.4 - eps)) / (2 * eps);
+        assert.ok(slope04 > slope01);
+    });
 });
