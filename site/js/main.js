@@ -206,6 +206,8 @@ function buildLegend() {
     for (const cluster of graphData.clusters) {
         const item = document.createElement('div');
         item.className = 'legend-item';
+        item.setAttribute('role', 'listitem');
+        item.setAttribute('tabindex', '0');
 
         const dot = document.createElement('span');
         dot.className = 'legend-dot';
@@ -218,7 +220,7 @@ function buildLegend() {
         item.appendChild(dot);
         item.appendChild(label);
 
-        item.addEventListener('click', () => {
+        const toggle = () => {
             if (soloCluster === cluster.id) {
                 soloCluster = null;
                 resetHighlights();
@@ -233,6 +235,10 @@ function buildLegend() {
                 });
                 item.classList.remove('dimmed');
             }
+        };
+        item.addEventListener('click', toggle);
+        item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
         });
 
         legend.appendChild(item);
