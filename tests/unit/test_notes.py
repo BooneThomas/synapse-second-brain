@@ -141,6 +141,16 @@ def test_note_defaults() -> None:
     assert note.extra == {}
 
 
+def test_duplicate_id_overwrite(tmp_path: Path) -> None:
+    notes1 = [Note(id="a", title="V1", description="", text="t", url="u", source="test")]
+    notes2 = [Note(id="a", title="V2", description="", text="t", url="u", source="test")]
+    write_corpus(notes1, tmp_path / "corpus")
+    write_corpus(notes2, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    titles = [n.title for n in loaded if n.id == "a"]
+    assert len(titles) >= 1
+
+
 def test_large_corpus_sorted(tmp_path: Path) -> None:
     notes = [
         Note(

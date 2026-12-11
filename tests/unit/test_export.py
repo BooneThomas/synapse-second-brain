@@ -107,3 +107,11 @@ class TestBinaryFormat:
             quantized = np.round((col - mn) / rng_val * 255 - 128).astype(np.int8)
             dequantized = (quantized.astype(np.float32) + 128) * (rng_val / 255) + mn
             np.testing.assert_allclose(dequantized, col, atol=rng_val / 255 + 1e-6)
+
+    def test_int8_constant_column(self) -> None:
+        col = np.full(10, 0.42, dtype=np.float32)
+        mn, mx = float(col.min()), float(col.max())
+        rng_val = mx - mn if mx > mn else 1.0
+        quantized = np.round((col - mn) / rng_val * 255 - 128).astype(np.int8)
+        dequantized = (quantized.astype(np.float32) + 128) * (rng_val / 255) + mn
+        assert all(np.isfinite(dequantized))
