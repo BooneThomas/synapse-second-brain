@@ -955,3 +955,29 @@ Map each float to int8: `q = round((val - min) / range * 255 - 128)`. Store min/
 - `configs/my-repo.example.yaml` — example configuration
 - `tests/unit/test_repository.py` — 9 unit tests
 - `docs/decisions/ADR-013-repository-preset.md`
+
+## Phase X5: Neural embeddings for layout
+
+### What Was Built
+- `fit_neural()` function in `embed.py`: encodes notes with sentence-transformers
+- Uses `all-MiniLM-L6-v2` (384-d, ~90 MB model, cached by sentence-transformers)
+- Pipeline uses neural vectors for UMAP layout when `embed_model` is set in config
+- LSA stays for in-browser search (no additional model needed in the browser)
+- ADR-015 documenting the dual-embedding architecture
+
+### How It Works
+Each note's title + first 500 chars of text are encoded by the sentence-transformer model.
+The resulting 384-d L2-normalized vectors replace LSA vectors as UMAP input. The search
+index still uses LSA (TF-IDF + SVD) because it must run in the browser without a model.
+
+### Results
+- Verified: `all-MiniLM-L6-v2` loads and encodes correctly
+- Semantic similarity: "Neural networks" ↔ "Neural architectures" = 0.647 vs
+  "Neural networks" ↔ "Decision trees" = 0.392 (correct ranking)
+- Layout trustworthiness comparison: pending demo rebuild under the shared lock
+
+### Key Files
+- `src/synapse/embed.py` — `fit_neural()` function
+- `src/synapse/pipeline.py` — conditional use of neural vectors for layout
+- `src/synapse/config.py` — `embed_model` config field
+- `docs/decisions/ADR-015-neural-embeddings.md`

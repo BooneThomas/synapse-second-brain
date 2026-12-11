@@ -57,6 +57,10 @@ Stel dat de gebruiker zoekt op "teaching machines from examples".
 | 9 | Rendering | ShaderMaterial + bloom | InstancedMesh | ...we meer dan 50.000 nodes hadden |
 | 10 | Zoeken | Binair SYN1-formaat in browser | JSON-index / server | ...het corpus groter was dan 50.000 |
 | 11 | Persoonlijk | Output naar gitignored `local/` | Apart repo | ...we data wilden delen |
+| 12 | Zoekindex-grootte | Int8-quantisatie (SYN2) | Float32 (SYN1) | ...de waarden hogere precisie nodig hadden |
+| 13 | Repository-preset | AST docstring-extractie | Markdown hergebruiken | ...we niet-Python talen ondersteunden |
+| 14 | Recentie-weergave | Helderheidsmodulatie van mtime | Kleurgradiënt | ...er meer visuele kanalen beschikbaar waren |
+| 15 | Neurale embeddings | Layout-only met sentence-transformers | Alles neuraal | ...we een server hadden voor zoeken |
 
 ## 15 mogelijke interviewvragen met antwoorden
 
@@ -113,8 +117,9 @@ De tokenizer in `text.js` volgt exact dezelfde regels als `text.py`. We testen d
 25 queries in `eval/search_queries.yaml` en vergelijken de top-5 resultaten.
 
 **12. Wat zou je verbeteren?**
-Neurale embeddings (sentence-transformers) voor betere parafrasezoekopdrachten. Een HNSW-
-index voor grotere corpora. Een echte brain atlas in plaats van parametrische ellipsoïden.
+De neurale embeddings (sentence-transformers) zijn al toegevoegd als optie voor de layout
+(ADR-015). Volgende stap: een HNSW-index voor grotere corpora. Een echte brain atlas in
+plaats van parametrische ellipsoïden.
 
 **13. Waarom geen bundler?**
 Import maps laten de browser ES-modules resolven zonder build step. Dit houdt het project
@@ -173,7 +178,7 @@ Pulse: BFS kortste pad
 
 Bestanden:
   graph.json = nodes + clusters + edges
-  search.bin = SYN1 header + vectors + components + idf + vocab
+  search.bin = SYN2 header + int8 vectors + int8 components + idf + vocab
   shell.bin  = SHL1 header + 3D punten
 
 Commando's:
