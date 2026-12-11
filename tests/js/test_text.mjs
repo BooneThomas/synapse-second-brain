@@ -370,4 +370,46 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('alpha'));
         assert.ok(tokens.includes('beta'));
     });
+
+    it('handles tilde', () => {
+        const tokens = tokenize('approximately ~100', STOPS);
+        assert.ok(tokens.includes('approximately'));
+    });
+
+    it('handles dollar sign', () => {
+        const tokens = tokenize('costs $500 total', STOPS);
+        assert.ok(tokens.includes('costs'));
+        assert.ok(tokens.includes('total'));
+    });
+
+    it('handles asterisk', () => {
+        const tokens = tokenize('bold *text* here', STOPS);
+        assert.ok(tokens.includes('bold'));
+        assert.ok(tokens.includes('text'));
+        assert.ok(tokens.includes('here'));
+    });
+
+    it('handles double quotes', () => {
+        const tokens = tokenize('"machine" "learning"', STOPS);
+        assert.ok(tokens.includes('machine'));
+        assert.ok(tokens.includes('learning'));
+    });
+
+    it('single character after stopword removal', () => {
+        const tokens = tokenize('the a', STOPS);
+        assert.deepEqual(tokens, []);
+    });
+
+    it('mixed accented and plain text', () => {
+        const tokens = tokenize('über cool café', STOPS);
+        assert.ok(tokens.includes('uber'));
+        assert.ok(tokens.includes('cool'));
+        assert.ok(tokens.includes('cafe'));
+    });
+
+    it('handles markdown-like formatting', () => {
+        const tokens = tokenize('**bold** _italic_ ~strikethrough~', STOPS);
+        assert.ok(tokens.includes('bold'));
+        assert.ok(tokens.includes('italic'));
+    });
 });

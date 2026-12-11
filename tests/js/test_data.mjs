@@ -504,4 +504,41 @@ describe('SYN2 dequantization', () => {
             assert.ok(Math.abs(deq - val) <= range / 255 + 1e-6);
         }
     });
+
+    it('dequantization of q=-128 gives min', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        const deq = (-128 + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(deq - mn) < 1e-6);
+    });
+
+    it('dequantization of q=127 gives max', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        const deq = (127 + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(deq - mx) < 1e-6);
+    });
+
+    it('quantization step size is consistent', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const scale = range / 255;
+        const deq1 = (0 + 128) * scale + mn;
+        const deq2 = (1 + 128) * scale + mn;
+        assert.ok(Math.abs((deq2 - deq1) - scale) < 1e-10);
+    });
+
+    it('round-trip of zero in symmetric range', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((0 - mn) / range * 255 - 128)));
+        const deq = (q + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(deq) < range / 255 + 1e-6);
+    });
+
+    it('all 256 int8 values produce unique dequantized values', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const scale = range / 255;
+        const values = new Set();
+        for (let q = -128; q <= 127; q++) {
+            values.add((q + 128) * scale + mn);
+        }
+        assert.equal(values.size, 256);
+    });
 });
