@@ -15,3 +15,4 @@ Decisions not settled by the plan, made during the build. Each links to its ADR.
 | 9 | Rendering | ShaderMaterial Points + LineSegments + bloom | InstancedMesh + standard material | [ADR-009](decisions/ADR-009-rendering.md) | High (rewrite shaders) |
 | 10 | Search + binary format | Custom SYN1 binary with in-browser cosine | JSON index / server search | [ADR-010](decisions/ADR-010-search-binary.md) | Medium (change format + loader) |
 | 11 | Personal mode | Output to gitignored `local/` | Separate repo / encrypted data | [ADR-011](decisions/ADR-011-personal-mode.md) | Low (change output path) |
+| 12 | Search index size | Int8 quantization (SYN2) | Keep float32 (SYN1) | [ADR-012](decisions/ADR-012-int8-quantization.md) | Low (change magic back to SYN1) |

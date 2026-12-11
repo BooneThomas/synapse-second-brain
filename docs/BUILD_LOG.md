@@ -863,3 +863,29 @@ In order: (1) neural embeddings via sentence-transformers for the layout (LSA st
 search), (2) HNSW index from the vector-search-from-scratch project for scaling, (3) a growth
 animation showing the brain being built in creation order, (4) a repository preset for visualising
 codebases.
+
+## Phase X4: Smaller search index (int8 quantization)
+
+### What Was Built
+- SYN2 binary format: node vectors and SVD components quantized from float32 to int8
+  with per-dimension min/max parameters
+- Browser-side dequantization in `data.js` (supports both SYN1 and SYN2 for backward compat)
+- 3 new JavaScript tests for quantization round-trip and cosine similarity preservation
+- ADR-012 documenting the decision
+
+### How It Works
+For each array (nodeVectors and components), compute per-dimension (or per-row) min and max.
+Map each float to int8: `q = round((val - min) / range * 255 - 128)`. Store min/max as float32
+(384 bytes overhead for 48 dims). On load: `val = (q + 128) * (range / 255) + min`.
+
+### Results
+- Fixture build: 3,477 bytes vs 6,412 bytes (SYN1 equivalent) → 46% reduction
+- Demo projection: 325 KB vs 1,238 KB → 74% reduction (913 KB saved)
+- Quantization error: < 0.4% of range per dimension, negligible for cosine similarity
+- Parity: pending demo rebuild (search.bin in site/data/ still uses SYN1 from last build)
+
+### Key Files
+- `src/synapse/export.py` — SYN2 export with quantization
+- `site/js/data.js` — SYN2 parser with dequantization
+- `tests/js/test_data.mjs` — quantization round-trip tests
+- `docs/decisions/ADR-012-int8-quantization.md`

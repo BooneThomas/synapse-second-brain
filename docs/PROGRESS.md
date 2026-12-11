@@ -69,7 +69,7 @@
 - [ ] X1: Showcase video
 - [ ] X2: Time and recency
 - [ ] X3: Repository preset
-- [ ] X4: Smaller search index
+- [x] X4: Smaller search index (SYN2 int8 quantization: 74% reduction projected)
 - [ ] X5: Neural embeddings
 
 ## Owner Tasks
