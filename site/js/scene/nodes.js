@@ -5,15 +5,17 @@ const vertexShader = `
 attribute float aSize;
 attribute float aHighlight;
 attribute float aFire;
+attribute float aRecency;
 varying vec3 vColor;
 varying float vHighlight;
 varying float vFire;
+varying float vRecency;
 void main() {
     vColor = color;
     vHighlight = aHighlight;
     vFire = aFire;
+    vRecency = aRecency;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    // size attenuation: shrink with distance
     gl_PointSize = aSize * (300.0 / -mvPos.z);
     gl_PointSize = clamp(gl_PointSize, 1.0, 64.0);
     gl_Position = projectionMatrix * mvPos;
@@ -24,18 +26,16 @@ const fragmentShader = `
 varying vec3 vColor;
 varying float vHighlight;
 varying float vFire;
+varying float vRecency;
 void main() {
-    // distance from centre of the point sprite
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
-    // soft core + gaussian halo (wider spread for bloom pickup)
     float core = smoothstep(0.5, 0.05, d);
     float halo = exp(-4.5 * d * d);
     float alpha = mix(core, halo, 0.6);
-    // dim / normal / focus via highlight attribute
     float brightness = mix(0.15, 1.0, vHighlight);
-    // fire flash
     brightness += vFire * 2.0;
+    brightness *= (0.6 + 0.4 * vRecency);
     vec3 col = vColor * brightness;
     gl_FragColor = vec4(col, alpha * brightness);
 }
@@ -50,10 +50,21 @@ export function createNodes(graph) {
     const sizes = new Float32Array(n);
     const highlights = new Float32Array(n);
     const fires = new Float32Array(n);
+    const recency = new Float32Array(n);
 
     const clusterMap = {};
     for (const c of graph.clusters) {
         clusterMap[c.id] = c;
+    }
+
+    // Compute recency: 0 = oldest, 1 = most recent
+    const mtimes = nodes.map(nd => nd.mtime).filter(m => m != null);
+    const hasMtime = mtimes.length > 0;
+    let minTime = 0, timeRange = 1;
+    if (hasMtime) {
+        minTime = Math.min(...mtimes);
+        const maxTime = Math.max(...mtimes);
+        timeRange = maxTime - minTime || 1;
     }
 
     for (let i = 0; i < n; i++) {
@@ -73,6 +84,9 @@ export function createNodes(graph) {
         sizes[i] = 3.0 + 2.0 * Math.log(1 + degree);
         highlights[i] = 1.0;
         fires[i] = 0.0;
+        recency[i] = hasMtime && node.mtime != null
+            ? (node.mtime - minTime) / timeRange
+            : 1.0;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -81,6 +95,7 @@ export function createNodes(graph) {
     geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
     geo.setAttribute('aHighlight', new THREE.BufferAttribute(highlights, 1));
     geo.setAttribute('aFire', new THREE.BufferAttribute(fires, 1));
+    geo.setAttribute('aRecency', new THREE.BufferAttribute(recency, 1));
 
     const mat = new THREE.ShaderMaterial({
         vertexShader,

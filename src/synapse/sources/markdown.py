@@ -127,6 +127,7 @@ def ingest_markdown(source: Any, cfg: Any) -> list[Note]:
 
         note_id = f"md:{md_file.relative_to(base_folder)}"
         rel_path = str(md_file.relative_to(base_folder))
+        mtime = md_file.stat().st_mtime
 
         note = Note(
             id=note_id,
@@ -142,6 +143,7 @@ def ingest_markdown(source: Any, cfg: Any) -> list[Note]:
                 "aliases": fm.get("aliases", []),
                 "raw_wikilinks": _extract_wikilinks(body),
                 "raw_md_links": _extract_md_links(body),
+                "mtime": mtime,
             },
         )
 
@@ -191,6 +193,7 @@ def ingest_markdown(source: Any, cfg: Any) -> list[Note]:
         note.extra = {
             "path": note.extra["path"],
             "aliases": note.extra.get("aliases", []),
+            "mtime": note.extra.get("mtime"),
         }
 
     all_notes = sorted(notes_by_path.values(), key=lambda n: n.id)

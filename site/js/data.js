@@ -139,6 +139,7 @@ function expandGraph(raw) {
         cluster: n.c !== undefined ? n.c : (n.cluster !== undefined ? n.cluster : 0),
         pos: n.p || n.pos || [0, 0, 0],
         brain_pos: n.b || n.brain_pos || n.p || n.pos || [0, 0, 0],
+        mtime: n.m || null,
         edges: [],
         source: n.source || 'wikipedia',
     }));

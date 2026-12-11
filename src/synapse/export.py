@@ -54,18 +54,20 @@ def export_package(
     # graph.json
     nodes = []
     for i, note in enumerate(notes):
-        nodes.append(
-            {
-                "t": note.title,
-                "d": note.description,
-                "s": _make_summary(note.text),
-                "u": note.url,
-                "c": int(labels[i]),
-                "g": degrees[i],
-                "p": positions[i].round(2).tolist(),
-                "b": brain_positions[i].round(2).tolist(),
-            }
-        )
+        node: dict[str, Any] = {
+            "t": note.title,
+            "d": note.description,
+            "s": _make_summary(note.text),
+            "u": note.url,
+            "c": int(labels[i]),
+            "g": degrees[i],
+            "p": positions[i].round(2).tolist(),
+            "b": brain_positions[i].round(2).tolist(),
+        }
+        mtime = note.extra.get("mtime")
+        if mtime is not None:
+            node["m"] = round(mtime)
+        nodes.append(node)
 
     # Cluster info with brain centroids
     cluster_export = []

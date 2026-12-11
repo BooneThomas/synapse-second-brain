@@ -122,7 +122,7 @@ def ingest_repository(source: Any, cfg: Any) -> list[Note]:
                 links=[],
                 tags=["readme", "hub"],
                 source="repository",
-                extra={"path": rel, "repo": repo_name},
+                extra={"path": rel, "repo": repo_name, "mtime": readme.stat().st_mtime},
             )
             all_notes.append(note)
             readme_ids[parent_dir] = note_id
@@ -156,7 +156,7 @@ def ingest_repository(source: Any, cfg: Any) -> list[Note]:
                     links=[],
                     tags=["python", "module"],
                     source="repository",
-                    extra={"path": rel, "repo": repo_name},
+                    extra={"path": rel, "repo": repo_name, "mtime": py_file.stat().st_mtime},
                 )
                 all_notes.append(note)
 
@@ -176,7 +176,10 @@ def ingest_repository(source: Any, cfg: Any) -> list[Note]:
                     links=[],
                     tags=["python", name.split()[0]],
                     source="repository",
-                    extra={"path": rel, "repo": repo_name, "symbol": name},
+                    extra={
+                        "path": rel, "repo": repo_name,
+                        "symbol": name, "mtime": py_file.stat().st_mtime,
+                    },
                 )
                 all_notes.append(note)
 
