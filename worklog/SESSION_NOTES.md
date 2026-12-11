@@ -2,7 +2,7 @@
 
 ## Current State
 - **Phase:** All phases (0-8) + all optional (X1-X5) complete
-- **Last updated:** 2026-12-11 08:25 CET
+- **Last updated:** 2026-12-11 08:32 CET
 - **Next step:** Polish and improvements until 11:30 wrap-up
 - **Lock holder:** None active
 - **Background jobs:** None
@@ -29,16 +29,18 @@
 - CI: uv cache, preload hints, touch-action, WebGL context loss handling
 - About modal: dataset stats, close focus management
 - Tests: HSL edge cases (yellow/cyan/magenta), export empty text
+- Tests (08:18–08:32): config defaults/multi-source, export idempotency, embed stopwords/variance, layout scaling, notes unicode/multi-file, CLI eval/serve, graph isolated node, tween symmetry, cluster white/black/grey
+- Skip link, legend keyboard nav, og:url, twitter:description, MIT LICENSE
 
 ## Project Stats
 - Python: ~2,740 lines | JS: ~2,200 lines | CSS: 678 | Tests: ~1,500 | Docs: ~2,330
-- 129 Python tests (128 unit + 1 browser parity), 44 JS tests
+- 144 Python tests (143 unit + 1 browser parity), 46 JS tests
 - 15 ADRs, 33 glossary entries
 - ruff, mypy, ruff format: all clean
 
 ## Push Status
-- Last push: 2e1060e (all pushed to origin main)
-- Last push time: 08:25 CET
+- Last push: cf798da (all pushed to origin main)
+- Last push time: 08:30 CET
 
 ## Wrap-up Checklist (from 11:30)
 1. Green state check

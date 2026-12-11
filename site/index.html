@@ -48,7 +48,7 @@
     </div>
 
     <div id="ui-top-right" class="ui-panel">
-        <div class="btn-group">
+        <div class="btn-group" role="group" aria-label="View mode">
             <button id="btn-brain" class="view-btn active" title="Brain view">Brain</button>
             <button id="btn-galaxy" class="view-btn" title="Galaxy view">Galaxy</button>
         </div>
@@ -73,7 +73,7 @@
     <div id="legend" class="legend" role="list" aria-label="Cluster legend"></div>
 
     <!-- Loading overlay -->
-    <div id="loading-overlay" class="loading-overlay">
+    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
         <div class="loading-content">
             <h2>Synapse</h2>
             <div class="loading-bar"><div id="loading-progress" class="loading-progress"></div></div>
