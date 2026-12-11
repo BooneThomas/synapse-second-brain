@@ -455,3 +455,63 @@ def test_config_output_path_type(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert isinstance(cfg.output_path, Path)
+
+
+def test_config_cluster_names_default_empty(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "cn",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.cluster_names == {}
+
+
+def test_config_embed_model_default_none(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "em",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.embed_model is None
+
+
+def test_config_k_range_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "kr",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.k_range == (8, 16)
+
+
+def test_config_n_components_default_48(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "nc48",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.n_components == 48
+
+
+def test_config_min_dist_is_float(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "mdf",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.min_dist, float)

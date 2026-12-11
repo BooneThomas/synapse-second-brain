@@ -389,6 +389,17 @@ class TestLoadStopwordsFixture:
         tokens = tokenize("alpha beta gamma delta")
         assert tokens == ["alpha", "beta", "gamma", "delta"]
 
+    def test_load_caches_result(self) -> None:
+        sw1 = load_stopwords("configs/stopwords.txt")
+        sw2 = load_stopwords("configs/stopwords.txt")
+        assert sw1 == sw2
+
+    def test_tokenize_returns_new_list(self) -> None:
+        a = tokenize("hello world")
+        b = tokenize("hello world")
+        assert a == b
+        assert a is not b
+
     def test_tokenize_deduplicates_stopwords(self) -> None:
         sw = {"the"}
         tokens = tokenize("the the the hello", sw)
