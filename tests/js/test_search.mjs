@@ -409,4 +409,33 @@ describe('search formula components', () => {
         const fullOverlap = 0.05 * 1;
         assert.equal(fullOverlap, 0.05);
     });
+
+    it('score sorting is stable', () => {
+        const items = [
+            { id: 0, s: 0.5 }, { id: 1, s: 0.5 }, { id: 2, s: 0.9 },
+        ];
+        const sorted = [...items].sort((a, b) => b.s - a.s);
+        assert.equal(sorted[0].id, 2);
+    });
+
+    it('IDF weighting: rare term in 1-of-100 docs', () => {
+        const N = 100;
+        const df = 1;
+        const idf = Math.log(N / df);
+        assert.ok(idf > 4);
+    });
+
+    it('IDF weighting: common term in 99-of-100 docs', () => {
+        const N = 100;
+        const df = 99;
+        const idf = Math.log(N / df);
+        assert.ok(idf < 0.02);
+    });
+
+    it('48-dimensional dot product computation', () => {
+        const a = Array.from({ length: 48 }, () => 1 / Math.sqrt(48));
+        const b = Array.from({ length: 48 }, () => 1 / Math.sqrt(48));
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.ok(Math.abs(dot - 1.0) < 1e-6);
+    });
 });

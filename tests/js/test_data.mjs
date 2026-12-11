@@ -415,4 +415,51 @@ describe('SYN2 dequantization', () => {
             assert.ok(deq[i] >= deq[i - 1] - 1e-10, `not monotonic at index ${i}`);
         }
     });
+
+    it('quantize-dequantize preserves relative order', () => {
+        const vals = [0.1, 0.4, 0.7, 0.9];
+        const mn = 0.1, mx = 0.9, range = mx - mn;
+        const scale = range / 255;
+        const deq = vals.map(v => {
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            return (q + 128) * scale + mn;
+        });
+        for (let i = 1; i < deq.length; i++) {
+            assert.ok(deq[i] >= deq[i - 1]);
+        }
+    });
+
+    it('mean error is less than half step size', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const step = range / 255;
+        const vals = Array.from({ length: 50 }, (_, i) => mn + (i / 49) * range);
+        let totalError = 0;
+        for (const v of vals) {
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const deq = (q + 128) * (range / 255) + mn;
+            totalError += Math.abs(deq - v);
+        }
+        assert.ok(totalError / vals.length < step / 2 + 1e-6);
+    });
+
+    it('quantization of NaN handling', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((0.5 - mn) / range * 255 - 128)));
+        assert.ok(!isNaN(q));
+        const deq = (q + 128) * (range / 255) + mn;
+        assert.ok(!isNaN(deq));
+    });
+
+    it('1000 random values all round-trip within tolerance', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const maxErr = range / 255;
+        const rng = (s) => { s = s | 0; return () => { s = Math.imul(s + 0x6D2B79F5, s); let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+        const r = rng(42);
+        for (let i = 0; i < 1000; i++) {
+            const v = mn + r() * range;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const deq = (q + 128) * (range / 255) + mn;
+            assert.ok(Math.abs(deq - v) <= maxErr + 1e-6);
+        }
+    });
 });

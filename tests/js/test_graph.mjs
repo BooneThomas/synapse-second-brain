@@ -434,4 +434,30 @@ describe('bfsPath stress', () => {
         const path = bfsPath(adj, '0', '2', 10);
         assert.equal(path, null);
     });
+
+    it('buildAdjacency with 100 nodes', () => {
+        const nodes = Array.from({ length: 100 }, (_, i) => ({ id: `${i}` }));
+        const edges = Array.from({ length: 99 }, (_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(Object.keys(adj).length, 100);
+        assert.equal(adj['50'].size, 2);
+    });
+
+    it('bfsPath with default maxHops covers test graph', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const a of GRAPH.nodes) {
+            for (const b of GRAPH.nodes) {
+                const path = bfsPath(adj, a.id, b.id, 6);
+                assert.ok(path !== null, `should find path from ${a.id} to ${b.id}`);
+            }
+        }
+    });
+
+    it('getNeighbours maintains referential integrity', () => {
+        const neighbours = getNeighbours(GRAPH, '1');
+        const nodeMap = new Map(GRAPH.nodes.map(n => [n.id, n]));
+        for (const n of neighbours) {
+            assert.strictEqual(n, nodeMap.get(n.id));
+        }
+    });
 });
