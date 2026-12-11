@@ -1,10 +1,11 @@
 """Tests for the export module."""
 
+import re
 import struct
 
 import numpy as np
 
-from synapse.export import _make_summary
+from synapse.export import _make_summary, _now_utc
 
 
 class TestMakeSummary:
@@ -41,6 +42,15 @@ class TestMakeSummary:
         once = _make_summary(text, max_len=50)
         twice = _make_summary(once, max_len=50)
         assert once == twice
+
+
+class TestNowUtc:
+    def test_format(self) -> None:
+        ts = _now_utc()
+        assert re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", ts)
+
+    def test_ends_with_z(self) -> None:
+        assert _now_utc().endswith("Z")
 
 
 class TestMakeSummaryHypothesis:
