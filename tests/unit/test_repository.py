@@ -578,3 +578,57 @@ class TestRepositoryIngest:
         titles = [n.title.lower() for n in notes]
         assert any("alpha" in t for t in titles)
         assert any("beta" in t for t in titles)
+
+    def test_all_notes_have_url(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert isinstance(n.url, str)
+
+    def test_all_notes_have_description(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert isinstance(n.description, str)
+
+    def test_module_docstring_long_enough(self, tmp_path: Path) -> None:
+        py = tmp_path / "good.py"
+        py.write_text('"""This is a good docstring with enough length."""\n')
+        result = _extract_module_docstring(py)
+        assert result is not None
+
+    def test_module_docstring_too_short(self, tmp_path: Path) -> None:
+        py = tmp_path / "tiny.py"
+        py.write_text('"""Tiny."""\n')
+        result = _extract_module_docstring(py)
+        assert result is None
+
+    def test_binary_file_ignored(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation.\n")
+        (tmp_path / "image.png").write_bytes(b"\x89PNG\r\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("image" in n.title.lower() for n in notes)
+
+    def test_gitignore_not_ingested(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation.\n")
+        (tmp_path / ".gitignore").write_text("*.pyc\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("gitignore" in n.title.lower() for n in notes)
+
+    def test_notes_have_links_list(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert isinstance(n.links, list)
+
+    def test_notes_have_tags_list(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert isinstance(n.tags, list)
