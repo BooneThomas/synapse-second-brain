@@ -274,4 +274,27 @@ describe('easeInOutCubic', () => {
         for (let i = 0; i <= 100; i++) sum += easeInOutCubic(i / 100);
         assert.ok(sum > 45 && sum < 55);
     });
+
+    it('function is C1 continuous everywhere', () => {
+        const eps = 0.0001;
+        for (let t = 0.05; t <= 0.95; t += 0.05) {
+            const left = (easeInOutCubic(t) - easeInOutCubic(t - eps)) / eps;
+            const right = (easeInOutCubic(t + eps) - easeInOutCubic(t)) / eps;
+            assert.ok(Math.abs(left - right) < 0.1, `discontinuity at ${t}`);
+        }
+    });
+
+    it('value at t=0.4 follows first-half formula', () => {
+        const expected = 4 * 0.4 * 0.4 * 0.4;
+        assert.ok(Math.abs(easeInOutCubic(0.4) - expected) < 1e-10);
+    });
+
+    it('value at t=0.6 follows second-half formula', () => {
+        const expected = 1 - Math.pow(-2 * 0.6 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.6) - expected) < 1e-10);
+    });
+
+    it('easeInOutCubic(0) is exactly 0', () => {
+        assert.strictEqual(easeInOutCubic(0), 0);
+    });
 });

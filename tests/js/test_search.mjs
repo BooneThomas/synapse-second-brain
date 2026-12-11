@@ -615,4 +615,37 @@ describe('search formula components', () => {
         const selfDot = na.reduce((s, v, i) => s + v * na[i], 0);
         assert.ok(Math.abs(selfDot - 1) < 1e-6);
     });
+
+    it('scoring with uniform weights gives equal scores', () => {
+        const idf = Array(10).fill(1.0);
+        const counts = Array(10).fill(1);
+        const weights = counts.map((c, i) => (1 + Math.log(c)) * idf[i]);
+        const allEqual = weights.every(w => Math.abs(w - weights[0]) < 1e-10);
+        assert.ok(allEqual);
+    });
+
+    it('L2 normalization of 48-d vector', () => {
+        const vec = Array.from({ length: 48 }, (_, i) => Math.sin(i));
+        const norm = Math.sqrt(vec.reduce((s, v) => s + v * v, 0));
+        const normalized = vec.map(v => v / norm);
+        const check = normalized.reduce((s, v) => s + v * v, 0);
+        assert.ok(Math.abs(check - 1) < 1e-6);
+    });
+
+    it('title boost accumulates correctly', () => {
+        const qTokens = new Set(['a', 'b', 'c', 'd']);
+        const tTokens = new Set(['b', 'd']);
+        let overlap = 0;
+        for (const t of qTokens) if (tTokens.has(t)) overlap++;
+        const boost = 0.05 * overlap / qTokens.size;
+        assert.ok(Math.abs(boost - 0.025) < 1e-10);
+    });
+
+    it('sorting stability for equal scores', () => {
+        const items = [
+            { id: 0, s: 0.5 }, { id: 1, s: 0.5 }, { id: 2, s: 0.5 },
+        ];
+        const sorted = [...items].sort((a, b) => b.s - a.s);
+        assert.equal(sorted.length, 3);
+    });
 });

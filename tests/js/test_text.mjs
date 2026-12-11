@@ -490,4 +490,76 @@ describe('tokenize', () => {
             assert.ok(t.length > 0);
         }
     });
+
+    it('handles mathematical symbols', () => {
+        const tokens = tokenize('alpha = beta + gamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+        assert.ok(tokens.includes('gamma'));
+    });
+
+    it('handles parenthesized text', () => {
+        const tokens = tokenize('python (programming language)', STOPS);
+        assert.ok(tokens.includes('python'));
+        assert.ok(tokens.includes('programming'));
+        assert.ok(tokens.includes('language'));
+    });
+
+    it('all results are lowercase', () => {
+        const tokens = tokenize('MiXeD CaSe TeXt', STOPS);
+        for (const t of tokens) {
+            assert.equal(t, t.toLowerCase());
+        }
+    });
+
+    it('handles successive stopwords', () => {
+        const tokens = tokenize('the the the hello the the', STOPS);
+        assert.deepEqual(tokens, ['hello']);
+    });
+
+    it('handles unicode dash', () => {
+        const tokens = tokenize('self–attention mechanism', STOPS);
+        assert.ok(tokens.includes('mechanism'));
+    });
+
+    it('handles fullwidth characters', () => {
+        const tokens = tokenize('ＡＩ neural network', STOPS);
+        assert.ok(tokens.includes('neural'));
+        assert.ok(tokens.includes('network'));
+    });
+
+    it('handles ordinal numbers', () => {
+        const tokens = tokenize('1st 2nd 3rd place', STOPS);
+        assert.ok(tokens.includes('place'));
+    });
+
+    it('handles roman numerals', () => {
+        const tokens = tokenize('part III chapter IV', STOPS);
+        assert.ok(tokens.includes('part'));
+    });
+
+    it('handles mixed numeric and text', () => {
+        const tokens = tokenize('python3 node18 gcc12', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles trailing period', () => {
+        const tokens = tokenize('sentence ends here.', STOPS);
+        assert.ok(tokens.includes('sentence'));
+        assert.ok(tokens.includes('ends'));
+        assert.ok(tokens.includes('here'));
+    });
+
+    it('handles leading period', () => {
+        const tokens = tokenize('.hidden file', STOPS);
+        assert.ok(tokens.includes('file'));
+    });
+
+    it('handles colon-separated pairs', () => {
+        const tokens = tokenize('key: value pair: data', STOPS);
+        assert.ok(tokens.includes('key'));
+        assert.ok(tokens.includes('value'));
+        assert.ok(tokens.includes('pair'));
+        assert.ok(tokens.includes('data'));
+    });
 });

@@ -560,4 +560,38 @@ describe('bfsPath stress', () => {
         const n4 = getNeighbours(GRAPH, '4');
         assert.notDeepEqual(n0, n4);
     });
+
+    it('BFS explores level by level', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path02 = bfsPath(adj, '0', '2');
+        const path04 = bfsPath(adj, '0', '4');
+        assert.ok(path02.length <= path04.length);
+    });
+
+    it('adjacency is immutable between queries', () => {
+        const adj = buildAdjacency(GRAPH);
+        const size1 = adj['1'].size;
+        bfsPath(adj, '0', '4');
+        assert.equal(adj['1'].size, size1);
+    });
+
+    it('node with most connections has highest neighbour count', () => {
+        const maxNode = GRAPH.nodes.reduce((best, n) =>
+            getNeighbours(GRAPH, n.id).length > getNeighbours(GRAPH, best.id).length ? n : best
+        );
+        assert.equal(maxNode.id, '1');
+    });
+
+    it('buildAdjacency returns plain object', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.equal(typeof adj, 'object');
+        assert.ok(!Array.isArray(adj));
+    });
+
+    it('adjacency values are Set instances', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const s of Object.values(adj)) {
+            assert.ok(s instanceof Set);
+        }
+    });
 });
