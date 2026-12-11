@@ -333,3 +333,59 @@ class TestHslEdgeCases:
         assert result.startswith("#")
         g = int(result[3:5], 16)
         assert g > int(result[1:3], 16)
+
+
+class TestHslToRgbAdditional:
+    def test_hsl_15_deg_steps_all_valid(self) -> None:
+        for h in range(0, 360, 15):
+            result = _hsl_to_rgb(h, 0.7, 0.5)
+            assert result.startswith("#")
+            assert len(result) == 7
+
+    def test_hsl_rgb_deterministic(self) -> None:
+        for _ in range(10):
+            assert _hsl_to_rgb(42, 0.8, 0.5) == _hsl_to_rgb(42, 0.8, 0.5)
+
+    def test_hsl_full_saturation_zero_lightness(self) -> None:
+        result = _hsl_to_rgb(180, 1.0, 0.0)
+        assert result == "#000000"
+
+    def test_hsl_primary_colors_distinct(self) -> None:
+        red = _hsl_to_rgb(0, 1.0, 0.5)
+        green = _hsl_to_rgb(120, 1.0, 0.5)
+        blue = _hsl_to_rgb(240, 1.0, 0.5)
+        assert len({red, green, blue}) == 3
+
+    def test_hsl_complementary_colors_differ(self) -> None:
+        c1 = _hsl_to_rgb(0, 1.0, 0.5)
+        c2 = _hsl_to_rgb(180, 1.0, 0.5)
+        assert c1 != c2
+
+    def test_hsl_all_saturation_levels(self) -> None:
+        for s_int in range(0, 11):
+            s = s_int / 10.0
+            result = _hsl_to_rgb(200, s, 0.5)
+            assert result.startswith("#")
+            assert len(result) == 7
+
+    def test_hsl_all_lightness_levels(self) -> None:
+        for l_int in range(0, 11):
+            lightness = l_int / 10.0
+            result = _hsl_to_rgb(200, 0.5, lightness)
+            assert result.startswith("#")
+            assert len(result) == 7
+
+    def test_cluster_grid_has_entries(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=40, centers=2, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(40, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(40)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
+        assert len(result["grid"]) >= 1
+        for entry in result["grid"]:
+            assert "k" in entry
+            assert "silhouette" in entry

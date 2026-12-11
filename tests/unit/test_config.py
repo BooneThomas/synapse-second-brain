@@ -515,3 +515,96 @@ def test_config_min_dist_is_float(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert isinstance(cfg.min_dist, float)
+
+
+def test_config_n_neighbors_is_int(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ni",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.n_neighbors, int)
+
+
+def test_config_results_dir_is_string(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "rd",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.results_dir, str)
+
+
+def test_config_source_default_ignore_globs(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ig",
+        "sources": [{"type": "repository", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert ".git/**" in cfg.sources[0].ignore_globs
+
+
+def test_config_source_max_articles_custom(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "ma",
+        "sources": [{"type": "wikipedia", "seeds_file": "s.txt", "max_articles": 42}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.sources[0].max_articles == 42
+
+
+def test_config_cache_path_is_path(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "cp",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "cache_dir": str(tmp_path / "cache"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.cache_path, Path)
+
+
+def test_config_three_sources(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "three",
+        "sources": [
+            {"type": "wikipedia", "seeds_file": "s.txt"},
+            {"type": "markdown", "folders": ["/tmp/a"]},
+            {"type": "repository", "folders": ["/tmp/b"]},
+        ],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert len(cfg.sources) == 3
+    types = [s.type for s in cfg.sources]
+    assert "wikipedia" in types
+    assert "markdown" in types
+    assert "repository" in types
+
+
+def test_config_stopwords_file_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "sd",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.stopwords_file == "configs/stopwords.txt"

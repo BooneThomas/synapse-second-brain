@@ -258,3 +258,78 @@ def test_layout_min_radius_non_negative(tmp_path: Path) -> None:
     positions, _ = compute_layout(vectors, results_dir=tmp_path)
     radii = np.linalg.norm(positions, axis=1)
     assert all(r >= 0 for r in radii)
+
+
+def test_layout_quality_file_contains_method(tmp_path: Path) -> None:
+    import json
+
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    compute_layout(vectors, results_dir=tmp_path)
+    with open(tmp_path / "layout_quality.json") as f:
+        data = json.load(f)
+    assert data["method"] in ("umap", "tsne")
+
+
+def test_layout_variance_per_axis(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(60, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    for axis in range(3):
+        var = np.var(positions[:, axis])
+        assert var > 0, f"zero variance on axis {axis}"
+
+
+def test_layout_quality_trust_is_float(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert isinstance(quality["trustworthiness_10"], float)
+    assert isinstance(quality["random_baseline"], float)
+
+
+def test_layout_10_nodes(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(10, 6).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert positions.shape == (10, 3)
+    assert quality["n_nodes"] == 10
+
+
+def test_layout_high_dimensional_input(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(40, 48).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    assert positions.shape == (40, 3)
+    assert np.all(np.isfinite(positions))
+
+
+def test_layout_different_n_neighbors_both_work(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(40, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    pos_5, _ = compute_layout(vectors, n_neighbors=5, results_dir=tmp_path)
+    pos_10, _ = compute_layout(vectors, n_neighbors=10, results_dir=tmp_path)
+    assert pos_5.shape == pos_10.shape
+
+
+def test_layout_all_positions_unique(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    unique_rows = {tuple(row) for row in positions}
+    assert len(unique_rows) == 30
+
+
+def test_layout_quality_method_key_exists(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert "method" in quality

@@ -487,3 +487,92 @@ class TestEdges:
         result_no_vec = compute_edges(notes)
         result_vec = compute_edges(notes, node_vectors=vectors)
         assert len(result_no_vec["all_pairs"]) == len(result_vec["all_pairs"])
+
+    def test_display_pairs_sorted(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for a, b in result["display_pairs"]:
+            assert a < b
+
+    def test_mutual_pairs_sorted(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for a, b in result["mutual_pairs"]:
+            assert a < b
+
+    def test_adjacency_no_self_loops(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for i, adj in enumerate(result["adjacency"]):
+            assert i not in adj
+
+    def test_degree_distribution(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        degrees = result["degrees"]
+        assert max(degrees) >= 1
+        assert min(degrees) >= 0
+
+    def test_triangle_all_degree_two(self) -> None:
+        notes = [
+            Note(
+                id="a", title="A", description="", text="t", url="u",
+                links=["b", "c"], source="test",
+            ),
+            Note(
+                id="b", title="B", description="", text="t", url="u",
+                links=["a", "c"], source="test",
+            ),
+            Note(
+                id="c", title="C", description="", text="t", url="u",
+                links=["a", "b"], source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert all(d == 2 for d in result["degrees"])
+
+    def test_large_star_graph(self) -> None:
+        n = 20
+        ids = [f"n{i}" for i in range(n)]
+        center = Note(
+            id=ids[0], title="Hub", description="", text="t", url="u",
+            links=ids[1:], source="test",
+        )
+        spokes = [
+            Note(
+                id=ids[i], title=f"S{i}", description="", text="t", url="u",
+                links=[ids[0]], source="test",
+            )
+            for i in range(1, n)
+        ]
+        result = compute_edges([center] + spokes)
+        assert result["degrees"][0] == n - 1
+        assert len(result["all_pairs"]) == n - 1
+
+    def test_bipartite_graph(self) -> None:
+        a_ids = [f"a{i}" for i in range(3)]
+        b_ids = [f"b{i}" for i in range(3)]
+        a_notes = [
+            Note(
+                id=a_ids[i], title=f"A{i}", description="", text="t", url="u",
+                links=b_ids, source="test",
+            )
+            for i in range(3)
+        ]
+        b_notes = [
+            Note(
+                id=b_ids[i], title=f"B{i}", description="", text="t", url="u",
+                links=a_ids, source="test",
+            )
+            for i in range(3)
+        ]
+        result = compute_edges(a_notes + b_notes)
+        assert len(result["all_pairs"]) == 9
+        for d in result["degrees"]:
+            assert d == 3
+
+    def test_result_keys(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        expected = {"all_pairs", "display_pairs", "mutual_pairs", "adjacency", "degrees"}
+        assert set(result.keys()) == expected

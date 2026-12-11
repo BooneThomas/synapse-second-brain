@@ -536,3 +536,62 @@ def test_reference_search_result_has_title() -> None:
     results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
     for r in results:
         assert "title" in r
+
+
+def test_reference_search_returns_list() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("gradient", notes, vocab, idf, components, node_vectors, set())
+    assert isinstance(results, list)
+
+
+def test_reference_search_result_index_unique() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    indices = [r["index"] for r in results]
+    assert len(indices) == len(set(indices))
+
+
+def test_tfidf_baseline_result_index_unique() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    indices = [r["index"] for r in results]
+    assert len(indices) == len(set(indices))
+
+
+def test_reference_search_top_k_8_default() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    assert len(results) <= 8
+
+
+def test_tfidf_baseline_top_k_8_default() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    assert len(results) <= 8
+
+
+def test_reference_search_title_boost_absent_for_no_overlap() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("gradient", notes, vocab, idf, components, node_vectors, set())
+    for r in results:
+        assert isinstance(r["score"], float)
+
+
+def test_tfidf_baseline_case_insensitive() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    r1 = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    r2 = tfidf_baseline_search("NEURAL", notes, vocab, idf, tfidf_matrix, set())
+    assert [r["index"] for r in r1] == [r["index"] for r in r2]

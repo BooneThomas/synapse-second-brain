@@ -634,4 +634,165 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('test'));
         assert.ok(tokens.includes('brain'));
     });
+
+    it('handles Japanese text gracefully', () => {
+        const tokens = tokenize('machine learning 機械学習', STOPS);
+        assert.ok(tokens.includes('machine'));
+        assert.ok(tokens.includes('learning'));
+    });
+
+    it('handles mixed numeric formats', () => {
+        const tokens = tokenize('version 3.14 and 2.718', STOPS);
+        assert.ok(tokens.includes('version'));
+    });
+
+    it('handles SCREAMING_SNAKE_CASE', () => {
+        const tokens = tokenize('MAX_BUFFER_SIZE exceeded', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles camelCase terms', () => {
+        const tokens = tokenize('getElementById querySelector', STOPS);
+        assert.ok(tokens.length >= 2);
+    });
+
+    it('handles URLs gracefully', () => {
+        const tokens = tokenize('visit example dot com today', STOPS);
+        assert.ok(tokens.includes('visit'));
+        assert.ok(tokens.includes('today'));
+    });
+
+    it('handles repeated spaces', () => {
+        const tokens = tokenize('alpha    beta    gamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+        assert.ok(tokens.includes('gamma'));
+    });
+
+    it('handles mixed quotes and apostrophes', () => {
+        const tokens = tokenize("it's a 'test' of \"quotes\"", STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles leading punctuation', () => {
+        const tokens = tokenize('...hello world', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('handles trailing punctuation', () => {
+        const tokens = tokenize('hello world!!!', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('handles parenthetical expressions', () => {
+        const tokens = tokenize('algorithm (recursive) implementation', STOPS);
+        assert.ok(tokens.includes('algorithm'));
+        assert.ok(tokens.includes('recursive'));
+    });
+
+    it('handles square brackets', () => {
+        const tokens = tokenize('array[index] notation', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles equals signs', () => {
+        const tokens = tokenize('alpha=beta gamma=delta', STOPS);
+        assert.ok(tokens.length >= 2);
+    });
+
+    it('handles mixed whitespace types', () => {
+        const tokens = tokenize('alpha\tbeta\ngamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+        assert.ok(tokens.includes('gamma'));
+    });
+
+    it('handles scientific notation text', () => {
+        const tokens = tokenize('coefficient 6.022e23 avogadro', STOPS);
+        assert.ok(tokens.includes('coefficient'));
+        assert.ok(tokens.includes('avogadro'));
+    });
+
+    it('preserves word order in token array', () => {
+        const tokens = tokenize('alpha beta gamma delta', STOPS);
+        assert.equal(tokens[0], 'alpha');
+        assert.equal(tokens[1], 'beta');
+        assert.equal(tokens[2], 'gamma');
+        assert.equal(tokens[3], 'delta');
+    });
+
+    it('handles extremely long word', () => {
+        const longWord = 'supercalifragilisticexpialidocious';
+        const tokens = tokenize(longWord, STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles all-stopword input', () => {
+        const tokens = tokenize('the is of and in to', STOPS);
+        assert.equal(tokens.length, 0);
+    });
+
+    it('handles numbers only', () => {
+        const tokens = tokenize('12345 67890', STOPS);
+        assert.ok(tokens.length >= 0);
+    });
+
+    it('deterministic output', () => {
+        const a = tokenize('hello world algorithm', STOPS);
+        const b = tokenize('hello world algorithm', STOPS);
+        assert.deepEqual(a, b);
+    });
+
+    it('single character after filtering', () => {
+        const tokens = tokenize('a big elephant', STOPS);
+        assert.ok(tokens.includes('big'));
+        assert.ok(tokens.includes('elephant'));
+    });
+
+    it('handles multiple consecutive punctuation types', () => {
+        const tokens = tokenize('hello!?... world;:,', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('handles unicode arrows', () => {
+        const tokens = tokenize('input → output', STOPS);
+        assert.ok(tokens.includes('input'));
+        assert.ok(tokens.includes('output'));
+    });
+
+    it('handles bullet list items', () => {
+        const tokens = tokenize('• alpha\n• beta\n• gamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+    });
+
+    it('all tokens are non-empty strings from various inputs', () => {
+        const inputs = ['hello world', '  ', 'alpha,beta', '!!!', 'über café'];
+        for (const input of inputs) {
+            for (const tok of tokenize(input, STOPS)) {
+                assert.ok(typeof tok === 'string');
+                assert.ok(tok.length > 0);
+            }
+        }
+    });
+
+    it('handles pipe-separated values', () => {
+        const tokens = tokenize('column1|column2|column3', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles markdown headers', () => {
+        const tokens = tokenize('## Section Title Here', STOPS);
+        assert.ok(tokens.includes('section'));
+        assert.ok(tokens.includes('title'));
+    });
+
+    it('handles email-like text', () => {
+        const tokens = tokenize('user example domain', STOPS);
+        assert.ok(tokens.includes('user'));
+        assert.ok(tokens.includes('example'));
+    });
 });

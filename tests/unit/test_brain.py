@@ -298,3 +298,68 @@ class TestBrainPointsProperties:
         pts = _sample_brain_points(100, seed=42)
         z_range = pts[:, 2].max() - pts[:, 2].min()
         assert z_range > 5
+
+    def test_brain_points_y_range(self) -> None:
+        pts = _sample_brain_points(100, seed=42)
+        y_range = pts[:, 1].max() - pts[:, 1].min()
+        assert y_range > 10
+
+    def test_ellipsoid_large_radii(self) -> None:
+        center = np.zeros(3)
+        radii = np.array([1000.0, 1000.0, 1000.0])
+        assert _inside_ellipsoid(np.array([999.0, 0.0, 0.0]), center, radii) is True
+
+    def test_shell_points_no_nan(self) -> None:
+        pts = _sample_shell_points(50, seed=42)
+        assert not np.isnan(pts).any()
+
+    def test_brain_points_no_nan(self) -> None:
+        pts = _sample_brain_points(50, seed=42)
+        assert not np.isnan(pts).any()
+
+    def test_ellipsoid_with_fold(self) -> None:
+        center = np.array([0.0, 0.0, 0.0])
+        radii = np.array([50.0, 50.0, 50.0])
+        assert _inside_ellipsoid(center, center, radii, fold=True) is True
+
+    def test_brain_right_hemisphere_inside(self) -> None:
+        point = np.array([20.0, 20.0, 10.0])
+        inside, region = _inside_brain(point)
+        assert inside
+        assert "hemisphere" in region
+
+    def test_brain_left_hemisphere_inside(self) -> None:
+        point = np.array([-20.0, 20.0, 10.0])
+        inside, region = _inside_brain(point)
+        assert inside
+        assert "hemisphere" in region
+
+    def test_brain_points_cover_both_hemispheres(self) -> None:
+        pts = _sample_brain_points(200, seed=42)
+        has_right = any(p[0] > 10 for p in pts)
+        has_left = any(p[0] < -10 for p in pts)
+        assert has_right and has_left
+
+    def test_shell_points_dtype(self) -> None:
+        pts = _sample_shell_points(50, seed=1)
+        assert pts.dtype in (np.float32, np.float64)
+
+    def test_brain_points_float_type(self) -> None:
+        pts = _sample_brain_points(50, seed=1)
+        assert pts.dtype in (np.float32, np.float64)
+
+    def test_shell_returns_points(self) -> None:
+        pts = _sample_shell_points(75, seed=1)
+        assert len(pts) > 0
+
+    def test_brain_returns_points(self) -> None:
+        pts = _sample_brain_points(60, seed=1)
+        assert len(pts) > 0
+
+    def test_ellipsoid_asymmetric_radii(self) -> None:
+        center = np.zeros(3)
+        radii = np.array([10.0, 5.0, 3.0])
+        assert _inside_ellipsoid(np.array([9.0, 0.0, 0.0]), center, radii) is True
+        assert _inside_ellipsoid(np.array([0.0, 4.0, 0.0]), center, radii) is True
+        assert _inside_ellipsoid(np.array([0.0, 0.0, 2.5]), center, radii) is True
+        assert _inside_ellipsoid(np.array([0.0, 6.0, 0.0]), center, radii) is False
