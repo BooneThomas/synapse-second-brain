@@ -194,3 +194,35 @@ class TestBlankCanvas:
         arr[20:80, 20:80] = [0, 150, 255]
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
+
+    def test_gradient_image_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for i in range(100):
+            arr[:, i] = [int(255 * i / 99), 0, int(255 * (99 - i) / 99)]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_very_large_blank_image(self) -> None:
+        arr = np.zeros((500, 500, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_fine_checkerboard_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for y in range(100):
+            for x in range(100):
+                if (x // 10 + y // 10) % 2 == 0:
+                    arr[y, x] = [200, 200, 200]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_rgba_image_converted(self) -> None:
+        arr = np.zeros((50, 50, 4), dtype=np.uint8)
+        img = Image.fromarray(arr, "RGBA").convert("RGB")
+        assert is_blank_canvas(img) is True
+
+    def test_text_color_on_dark_not_blank(self) -> None:
+        arr = np.full((100, 100, 3), 10, dtype=np.uint8)
+        arr[40:60, 20:80] = [220, 220, 220]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False

@@ -381,3 +381,77 @@ def test_source_has_type_field() -> None:
     for source in cfg.sources:
         assert hasattr(source, "type")
         assert source.type in ("markdown", "wikipedia", "repository")
+
+
+def test_load_config_name_is_string(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "test-str",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.name, str)
+
+
+def test_load_config_sources_is_list(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "list-check",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.sources, list)
+
+
+def test_load_config_k_range_is_tuple(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "kr",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "k_range": [3, 10],
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.k_range, tuple)
+    assert len(cfg.k_range) == 2
+
+
+def test_load_config_markdown_folders_list(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "folders",
+        "sources": [{"type": "markdown", "folders": ["/tmp/a", "/tmp/b"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert len(cfg.sources[0].folders) == 2
+
+
+def test_load_config_wikipedia_seeds_file(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "seeds",
+        "sources": [{"type": "wikipedia", "seeds_file": "my_seeds.txt", "max_articles": 50}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.sources[0].seeds_file == "my_seeds.txt"
+
+
+def test_config_output_path_type(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "op",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.output_path, Path)

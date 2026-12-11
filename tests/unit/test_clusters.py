@@ -231,3 +231,77 @@ class TestKSelection:
         for c in result["clusters"]:
             assert c["color"].startswith("#")
             assert len(c["color"]) == 7
+
+
+class TestHslToRgbMore:
+    def test_hsl_30_deg_increments_all_distinct(self) -> None:
+        colors = [_hsl_to_rgb(h, 0.8, 0.5) for h in range(0, 360, 30)]
+        assert len(set(colors)) == 12
+
+    def test_low_saturation_near_grey(self) -> None:
+        result = _hsl_to_rgb(200, 0.05, 0.5)
+        r = int(result[1:3], 16)
+        g = int(result[3:5], 16)
+        b = int(result[5:7], 16)
+        assert abs(r - g) < 15
+        assert abs(g - b) < 15
+
+    def test_high_lightness_near_white(self) -> None:
+        result = _hsl_to_rgb(100, 0.5, 0.95)
+        r = int(result[1:3], 16)
+        g = int(result[3:5], 16)
+        b = int(result[5:7], 16)
+        assert r > 220 and g > 220 and b > 220
+
+    def test_low_lightness_near_black(self) -> None:
+        result = _hsl_to_rgb(100, 0.5, 0.05)
+        r = int(result[1:3], 16)
+        g = int(result[3:5], 16)
+        b = int(result[5:7], 16)
+        assert r < 30 and g < 30 and b < 30
+
+    def test_hsl_360_equals_0(self) -> None:
+        assert _hsl_to_rgb(0, 1.0, 0.5) == _hsl_to_rgb(360, 1.0, 0.5)
+
+    def test_hsl_returns_string(self) -> None:
+        result = _hsl_to_rgb(42, 0.6, 0.4)
+        assert isinstance(result, str)
+
+    def test_cluster_labels_are_integers(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=40, centers=2, n_features=5, random_state=7)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(7).randn(40, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(40)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
+        for label in result["labels"]:
+            assert isinstance(label, int | np.integer)
+
+    def test_every_node_assigned_cluster(self, tmp_path: Path) -> None:
+        n = 50
+        X, _ = make_blobs(n_samples=n, centers=3, n_features=5, random_state=11)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(11).randn(n, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(n)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
+        assert len(result["labels"]) == n
+
+    def test_cluster_positions_are_3d(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=40, centers=2, n_features=5, random_state=13)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(13).randn(40, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(40)
+        ]
+        result = compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
+        for c in result["clusters"]:
+            assert len(c["centroid_p"]) == 3

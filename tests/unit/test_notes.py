@@ -355,3 +355,57 @@ def test_read_corpus_fixture_vault() -> None:
 
     notes = ingest_markdown(source, FakeCfg())
     assert len(notes) == 12
+
+
+def test_note_links_is_list() -> None:
+    note = Note(id="n", title="N", description="d", text="t", url="u")
+    assert isinstance(note.links, list)
+
+
+def test_note_tags_is_list() -> None:
+    note = Note(id="n", title="N", description="d", text="t", url="u")
+    assert isinstance(note.tags, list)
+
+
+def test_note_extra_is_dict() -> None:
+    note = Note(id="n", title="N", description="d", text="t", url="u")
+    assert isinstance(note.extra, dict)
+
+
+def test_corpus_preserves_description(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="d",
+            title="D",
+            description="A detailed description",
+            text="t",
+            url="u",
+            source="test",
+        )
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].description == "A detailed description"
+
+
+def test_corpus_preserves_url(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="u",
+            title="U",
+            description="d",
+            text="t",
+            url="https://example.com/page",
+            source="test",
+        )
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].url == "https://example.com/page"
+
+
+def test_corpus_preserves_source(tmp_path: Path) -> None:
+    notes = [Note(id="s", title="S", description="d", text="t", url="u", source="wikipedia")]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].source == "wikipedia"

@@ -246,3 +246,27 @@ class TestBrainPointsProperties:
         a = _sample_shell_points(100, seed=5)
         b = _sample_shell_points(100, seed=5)
         assert len(a) == len(b)
+
+    def test_ellipsoid_tiny_radii(self) -> None:
+        center = np.zeros(3)
+        radii = np.array([0.001, 0.001, 0.001])
+        assert _inside_ellipsoid(center, center, radii) is True
+        assert _inside_ellipsoid(np.array([0.01, 0.0, 0.0]), center, radii) is False
+
+    def test_shell_points_all_finite(self) -> None:
+        pts = _sample_shell_points(100, seed=42)
+        assert np.all(np.isfinite(pts))
+
+    def test_brain_points_all_finite(self) -> None:
+        pts = _sample_brain_points(50, seed=42)
+        assert np.all(np.isfinite(pts))
+
+    def test_origin_not_inside_brain(self) -> None:
+        point = np.array([0.0, 0.0, 0.0])
+        inside, _ = _inside_brain(point)
+        assert not inside
+
+    def test_brain_points_x_range_nonzero(self) -> None:
+        pts = _sample_brain_points(100, seed=42)
+        x_range = pts[:, 0].max() - pts[:, 0].min()
+        assert x_range > 10

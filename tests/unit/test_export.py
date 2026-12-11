@@ -237,3 +237,32 @@ class TestMakeSummaryMore:
         long_text = "a " * 300
         result = _make_summary(long_text)
         assert len(result) <= 302
+
+
+class TestMakeSummaryPunctuation:
+    def test_preserves_leading_content(self) -> None:
+        result = _make_summary("Hello, world! This is a test.", max_len=15)
+        assert result.startswith("Hello")
+
+    def test_no_trailing_space_before_ellipsis(self) -> None:
+        result = _make_summary("word " * 100, max_len=20)
+        if result.endswith("…"):
+            assert not result.endswith(" …")
+
+    def test_single_char_max_len(self) -> None:
+        result = _make_summary("hello world", max_len=1)
+        assert len(result) <= 3
+
+    def test_summary_of_numbers(self) -> None:
+        result = _make_summary("123 456 789 012 345 678")
+        assert "123" in result
+
+    def test_now_utc_minutes_valid(self) -> None:
+        ts = _now_utc()
+        minutes = int(ts[14:16])
+        assert 0 <= minutes <= 59
+
+    def test_now_utc_hours_valid(self) -> None:
+        ts = _now_utc()
+        hours = int(ts[11:13])
+        assert 0 <= hours <= 23

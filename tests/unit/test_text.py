@@ -388,3 +388,35 @@ class TestLoadStopwordsFixture:
     def test_tokenize_preserves_order(self) -> None:
         tokens = tokenize("alpha beta gamma delta")
         assert tokens == ["alpha", "beta", "gamma", "delta"]
+
+    def test_tokenize_deduplicates_stopwords(self) -> None:
+        sw = {"the"}
+        tokens = tokenize("the the the hello", sw)
+        assert tokens == ["hello"]
+
+    def test_tokenize_parentheses_stripped(self) -> None:
+        tokens = tokenize("Python (programming language)")
+        assert "python" in tokens
+        assert "programming" in tokens
+        assert "language" in tokens
+
+    def test_tokenize_quotes_stripped(self) -> None:
+        tokens = tokenize('"machine" "learning"')
+        assert "machine" in tokens
+        assert "learning" in tokens
+
+    def test_tokenize_mixed_case_accent(self) -> None:
+        tokens = tokenize("CAFÉ RÉSUMÉ")
+        assert "cafe" in tokens
+        assert "resume" in tokens
+
+    def test_tokenize_returns_empty_for_numbers_only(self) -> None:
+        tokens = tokenize("123 456 7890")
+        assert tokens == []
+
+    def test_load_stopwords_strips_whitespace(self, tmp_path: Path) -> None:
+        sw_file = tmp_path / "sw.txt"
+        sw_file.write_text("  the  \n  and  \n")
+        result = load_stopwords(str(sw_file))
+        assert "the" in result
+        assert "and" in result
