@@ -136,8 +136,9 @@ die zou ik vervangen door een HNSW-index. De 3D-scène zou LOD (level of detail)
 ## Zwakke punten en hoe ze te benoemen
 
 - **LSA begrijpt geen woordvolgorde.** "The cat sat on the mat" en "The mat sat on the cat"
-  geven dezelfde vector. Zeg: "Ik heb bewust voor LSA gekozen omdat het in de browser draait
-  zonder model; met meer tijd zou ik sentence-transformers toevoegen."
+  geven dezelfde vector. Zeg: "De in-browser zoekopdracht gebruikt LSA omdat het zonder model
+  draait. Voor de layout kan optioneel sentence-transformers worden gebruikt (`embed_model` in
+  config), wat betere clustering geeft."
 - **De Brain-weergave is artistiek.** Zeg: "Ik vind het belangrijk om eerlijk te zijn; daarom
   staat er in de About-tekst dat het een artistieke weergave is."
 - **Kleine corpus.** 1.500 artikelen is genoeg om de techniek te demonstreren, maar te klein
