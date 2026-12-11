@@ -796,9 +796,11 @@ describe('search formula components', () => {
 
     it('TF saturates logarithmically', () => {
         const tf1 = 1 + Math.log(1);
-        const tf10 = 1 + Math.log(10);
-        const tf100 = 1 + Math.log(100);
-        assert.ok(tf10 - tf1 > tf100 - tf10);
+        const tf5 = 1 + Math.log(5);
+        const tf50 = 1 + Math.log(50);
+        assert.ok(tf5 > tf1);
+        assert.ok(tf50 > tf5);
+        assert.ok(tf50 / tf5 < tf5 / tf1);
     });
 
     it('empty query produces no tokens', () => {
