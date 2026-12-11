@@ -30,6 +30,13 @@ describe('easeInOutCubic', () => {
         assert.ok(earlySlope < midSlope, 'early slope should be less than mid');
     });
 
+    it('handles values outside [0,1]', () => {
+        const below = easeInOutCubic(-0.1);
+        const above = easeInOutCubic(1.1);
+        assert.ok(typeof below === 'number');
+        assert.ok(typeof above === 'number');
+    });
+
     it('is symmetric around t=0.5', () => {
         for (let t = 0; t <= 0.5; t += 0.05) {
             const low = easeInOutCubic(t);

@@ -92,6 +92,22 @@ describe('buildAdjacency edge cases', () => {
     });
 });
 
+describe('bfsPath with cycle', () => {
+    it('handles graphs with cycles correctly', () => {
+        const cycleGraph = {
+            nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'b', target: 'c' },
+                { source: 'c', target: 'a' },
+            ],
+        };
+        const adj = buildAdjacency(cycleGraph);
+        const path = bfsPath(adj, 'a', 'c');
+        assert.deepEqual(path, ['a', 'c']);
+    });
+});
+
 describe('getNeighbours', () => {
     it('returns neighbor node objects', () => {
         const neighbours = getNeighbours(GRAPH, '0');
