@@ -66,3 +66,7 @@ class TestExclusionRules:
     def test_history_of_not_excluded(self) -> None:
         excluded, _ = _is_excluded("History of artificial intelligence", {})
         assert not excluded
+
+    def test_introduction_to_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Introduction to algorithms", {})
+        assert not excluded

@@ -108,3 +108,14 @@ class TestBrainPoints:
         a = _sample_brain_points(20, seed=5)
         b = _sample_brain_points(20, seed=5)
         np.testing.assert_array_equal(a, b)
+
+    def test_different_seeds(self) -> None:
+        a = _sample_brain_points(20, seed=1)
+        b = _sample_brain_points(20, seed=2)
+        assert not np.array_equal(a, b)
+
+    def test_single_point(self) -> None:
+        pts = _sample_brain_points(1)
+        assert pts.shape == (1, 3)
+        inside, _ = _inside_brain(pts[0])
+        assert inside

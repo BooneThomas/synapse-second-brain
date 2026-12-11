@@ -171,6 +171,20 @@ def test_load_config_stopwords_file(tmp_path: Path) -> None:
     assert cfg.stopwords_file == "custom_stopwords.txt"
 
 
+def test_load_config_n_neighbors(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "nn",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "n_neighbors": 20,
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.n_neighbors == 20
+
+
 def test_config_path_properties(tmp_path: Path) -> None:
     cfg_data = {
         "name": "paths",
