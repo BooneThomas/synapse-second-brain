@@ -737,6 +737,8 @@ function populateAbout() {
         <h3>Keyboard shortcuts</h3>
         <p><kbd>/</kbd> Search · <kbd>B</kbd> Toggle view · <kbd>F</kbd> Toggle firing ·
         <kbd>R</kbd> Reset · <kbd>Esc</kbd> Close panel</p>
+        <h3>This dataset</h3>
+        <p>${graphData ? `${graphData.nodes.length} concepts · ${graphData.clusters.length} clusters · ${graphData.edges.length} synapses` : 'No data loaded'}</p>
         <h3>Credits</h3>
         <p>Data: Wikipedia (CC BY-SA 4.0) · Rendering: three.js (MIT) ·
         Layout: UMAP + scikit-learn</p>
