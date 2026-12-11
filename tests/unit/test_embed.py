@@ -473,3 +473,65 @@ class TestLSA:
         notes = _make_notes(10)
         _, _, _, _, idf = fit_lsa(notes, set(), n_components=4)
         assert np.all(idf > 0)
+
+    def test_tfidf_has_max_df(self) -> None:
+        notes = _make_notes(20)
+        tfidf, _, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert hasattr(tfidf, "max_df")
+
+    def test_tfidf_has_min_df(self) -> None:
+        notes = _make_notes(20)
+        tfidf, _, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert hasattr(tfidf, "min_df")
+
+    def test_svd_n_components_matches(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert svd.n_components == 8
+
+    def test_vectors_shape_matches_notes_count(self) -> None:
+        notes = _make_notes(15)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert vectors.shape[0] == 15
+
+    def test_vocab_no_empty_strings(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, vocab, _ = fit_lsa(notes, set(), n_components=8)
+        for w in vocab:
+            assert len(w) > 0
+
+    def test_search_index_idf_no_nan(self) -> None:
+        notes = _make_notes(20)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert not np.isnan(index["idf"]).any()
+
+    def test_search_index_components_no_inf(self) -> None:
+        notes = _make_notes(20)
+        _, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert not np.isinf(index["components"]).any()
+
+    def test_make_document_with_all_fields(self) -> None:
+        note = Note(
+            id="x", title="Graph Theory",
+            description="Study of graphs",
+            text="Graphs are mathematical structures",
+            url="http://example.com",
+        )
+        doc = _make_document(note)
+        assert "Graph Theory" in doc
+        assert "Study of graphs" in doc
+        assert "mathematical" in doc
+
+    def test_vectors_between_neg1_and_1(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert np.all(vectors >= -1.01)
+        assert np.all(vectors <= 1.01)
+
+    def test_different_n_components_different_shapes(self) -> None:
+        notes = _make_notes(20)
+        _, _, v4, _, _ = fit_lsa(notes, set(), n_components=4)
+        _, _, v6, _, _ = fit_lsa(notes, set(), n_components=6)
+        assert v4.shape[1] != v6.shape[1]
