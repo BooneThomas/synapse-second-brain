@@ -103,3 +103,15 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         ids = [n.id for n in notes]
         assert len(ids) == len(set(ids))
+
+    def test_all_notes_have_text(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.text.strip()) > 0, f"Note {note.title} has no text"
+
+    def test_all_notes_have_title(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.title.strip()) > 0
