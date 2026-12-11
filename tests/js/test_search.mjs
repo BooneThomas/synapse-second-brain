@@ -114,4 +114,27 @@ describe('search formula components', () => {
         const expected = 0.05 * 2 / 3;
         assert.ok(Math.abs(boost - expected) < 1e-10);
     });
+
+    it('title boost is zero for no overlap', () => {
+        const queryTokens = new Set(['quantum', 'computing']);
+        const titleTokens = new Set(['machine', 'learning']);
+        let overlap = 0;
+        for (const t of queryTokens) {
+            if (titleTokens.has(t)) overlap++;
+        }
+        const boost = 0.05 * overlap / queryTokens.size;
+        assert.equal(boost, 0);
+    });
+
+    it('L2 normalization produces unit vector', () => {
+        const vec = new Float32Array([1, 2, 3, 4, 5]);
+        let norm = 0;
+        for (let i = 0; i < vec.length; i++) norm += vec[i] * vec[i];
+        norm = Math.sqrt(norm);
+        for (let i = 0; i < vec.length; i++) vec[i] /= norm;
+
+        let check = 0;
+        for (let i = 0; i < vec.length; i++) check += vec[i] * vec[i];
+        assert.ok(Math.abs(check - 1) < 1e-6);
+    });
 });
