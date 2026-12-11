@@ -409,4 +409,11 @@ describe('mulberry32 distribution', () => {
         for (let i = 0; i < 99; i++) { a(); b(); }
         assert.equal(a(), b());
     });
+
+    it('sum of 100 values is roughly 50', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 100; i++) sum += rng();
+        assert.ok(sum > 35 && sum < 65, `sum ${sum}`);
+    });
 });
