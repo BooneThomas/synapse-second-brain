@@ -115,3 +115,17 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         for note in notes:
             assert len(note.title.strip()) > 0
+
+    def test_all_notes_have_id(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.id) > 0
+
+    def test_links_reference_existing_ids(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        all_ids = {n.id for n in notes}
+        for note in notes:
+            for link_id in note.links:
+                assert link_id in all_ids, f"Note {note.title} links to missing {link_id}"

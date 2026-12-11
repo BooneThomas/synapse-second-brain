@@ -53,6 +53,18 @@ class TestHslToRgb:
         assert len(result) == 7
 
 
+    def test_hsl_orange(self) -> None:
+        result = _hsl_to_rgb(30, 1.0, 0.5)
+        assert result.startswith("#")
+        r = int(result[1:3], 16)
+        assert r > 200
+
+    def test_hsl_saturation_zero_is_grey(self) -> None:
+        for h in [0, 60, 120, 180, 240, 300]:
+            result = _hsl_to_rgb(h, 0.0, 0.5)
+            assert result == "#808080"
+
+
 class TestHslToRgbHypothesis:
     @staticmethod
     def test_output_is_valid_hex() -> None:

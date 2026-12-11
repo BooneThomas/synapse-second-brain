@@ -80,3 +80,10 @@ class TestBlankCanvas:
         arr[95:100, 95:100] = 200
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is True
+
+    def test_striped_pattern_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for i in range(0, 100, 2):
+            arr[i, :] = 255
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
