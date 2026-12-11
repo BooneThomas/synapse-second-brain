@@ -1,0 +1,16 @@
+name: "Solar System Test"
+sources:
+  - type: markdown
+    folders:
+      - tests/fixture/vault
+    ignore_globs:
+      - ".git/**"
+    folder_nodes: false
+    drop_code_blocks: false
+output_dir: local/fixture-build
+corpus_dir: local/fixture-build/corpus
+cache_dir: local/fixture-build/cache
+n_components: 8
+n_neighbors: 5
+min_dist: 0.15
+k_range: [2, 5]

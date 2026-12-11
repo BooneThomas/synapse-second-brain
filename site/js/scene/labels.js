@@ -16,33 +16,21 @@ export function initLabels(container) {
     return labelRenderer;
 }
 
-export function createClusterLabels(graph, scene) {
+let cachedGraph = null;
+
+export function createClusterLabels(graph, scene, view = 'brain') {
+    cachedGraph = graph;
+
     for (const label of clusterLabels) {
         scene.remove(label);
     }
     clusterLabels.length = 0;
 
-    const clusterPositions = {};
-    const clusterCounts = {};
-
-    for (const node of graph.nodes) {
-        const cid = node.cluster;
-        const pos = node.brain_pos || node.pos;
-        if (!clusterPositions[cid]) {
-            clusterPositions[cid] = [0, 0, 0];
-            clusterCounts[cid] = 0;
-        }
-        clusterPositions[cid][0] += pos[0];
-        clusterPositions[cid][1] += pos[1];
-        clusterPositions[cid][2] += pos[2];
-        clusterCounts[cid]++;
-    }
+    const centroids = computeClusterCentroids(graph, view);
 
     for (const cluster of graph.clusters) {
-        const count = clusterCounts[cluster.id] || 1;
-        const cx = clusterPositions[cluster.id][0] / count;
-        const cy = clusterPositions[cluster.id][1] / count;
-        const cz = clusterPositions[cluster.id][2] / count;
+        const c = centroids[cluster.id];
+        if (!c) continue;
 
         const el = document.createElement('div');
         el.className = 'cluster-label';
@@ -50,14 +38,52 @@ export function createClusterLabels(graph, scene) {
         el.style.color = cluster.color;
 
         const label = new CSS2DObject(el);
-        label.position.set(cx, cy + 5, cz);
+        label.position.set(c[0], c[1] + 5, c[2]);
         label.userData.clusterId = cluster.id;
         scene.add(label);
         clusterLabels.push(label);
     }
 }
 
-export function showNodeLabel(node, scene) {
+export function updateClusterLabelPositions(view) {
+    if (!cachedGraph || clusterLabels.length === 0) return;
+    const centroids = computeClusterCentroids(cachedGraph, view);
+    for (const label of clusterLabels) {
+        const c = centroids[label.userData.clusterId];
+        if (c) label.position.set(c[0], c[1] + 5, c[2]);
+    }
+}
+
+function computeClusterCentroids(graph, view) {
+    const positions = {};
+    const counts = {};
+
+    for (const node of graph.nodes) {
+        const cid = node.cluster;
+        const pos = view === 'brain' ? (node.brain_pos || node.pos) : node.pos;
+        if (!positions[cid]) {
+            positions[cid] = [0, 0, 0];
+            counts[cid] = 0;
+        }
+        positions[cid][0] += pos[0];
+        positions[cid][1] += pos[1];
+        positions[cid][2] += pos[2];
+        counts[cid]++;
+    }
+
+    const centroids = {};
+    for (const cid in positions) {
+        const count = counts[cid] || 1;
+        centroids[cid] = [
+            positions[cid][0] / count,
+            positions[cid][1] / count,
+            positions[cid][2] / count,
+        ];
+    }
+    return centroids;
+}
+
+export function showNodeLabel(node, scene, view = 'brain') {
     hideNodeLabels(scene);
 
     const el = document.createElement('div');
@@ -65,7 +91,7 @@ export function showNodeLabel(node, scene) {
     el.textContent = node.title;
 
     const label = new CSS2DObject(el);
-    const pos = node.brain_pos || node.pos;
+    const pos = view === 'brain' ? (node.brain_pos || node.pos) : node.pos;
     label.position.set(pos[0], pos[1] + 4, pos[2]);
     scene.add(label);
     nodeLabels.set('hover', label);

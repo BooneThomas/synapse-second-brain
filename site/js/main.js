@@ -10,7 +10,8 @@ import { createNodes } from './scene/nodes.js';
 import { createEdges } from './scene/edges.js';
 import { createStarfield } from './scene/starfield.js';
 import { createShell } from './scene/shell.js';
-import { initLabels, createClusterLabels, updateLabels, resizeLabels,
+import { initLabels, createClusterLabels, updateClusterLabelPositions,
+         updateLabels, resizeLabels,
          showNodeLabel, hideNodeLabels } from './scene/labels.js';
 import { setView, updateMorph, isMorphing } from './scene/view.js';
 import { search as doSearch, loadStopwords } from './search.js';
@@ -319,6 +320,7 @@ function setupUI() {
         if (shellMesh) {
             shellMesh.material.uniforms.uOpacity.value = name === 'brain' ? 0.3 : 0.0;
         }
+        updateClusterLabelPositions(name);
         btnBrain.classList.toggle('active', name === 'brain');
         btnGalaxy.classList.toggle('active', name === 'galaxy');
     }
@@ -496,7 +498,7 @@ function setupRaycasting() {
             const node = graphData.nodes[idx];
             if (hoveredNode !== node) {
                 hoveredNode = node;
-                showNodeLabel(node, scene);
+                showNodeLabel(node, scene, currentView);
                 highlightNodeNeighbours(idx);
                 container.style.cursor = 'pointer';
             }
@@ -676,6 +678,7 @@ function setupTestHooks() {
             if (shellMesh) {
                 shellMesh.material.uniforms.uOpacity.value = name === 'brain' ? 0.3 : 0.0;
             }
+            updateClusterLabelPositions(name);
         },
         select: (title) => {
             if (!graphData) return;
@@ -687,14 +690,14 @@ function setupTestHooks() {
             const node = graphData.nodes.find(n => n.title === title);
             if (node) {
                 hoveredNode = node;
-                showNodeLabel(node, scene);
+                showNodeLabel(node, scene, currentView);
             }
         },
         search: (query) => doSearch(query, graphData, searchIndex),
         pulse: (query) => {
             const results = doSearch(query, graphData, searchIndex);
             if (results.length >= 2 && adjacency && nodesMesh) {
-                startPulse(results, graphData, adjacency, nodesMesh, camera, controls);
+                startPulse(results, graphData, adjacency, nodesMesh, camera, controls, currentView);
             }
             return results;
         },

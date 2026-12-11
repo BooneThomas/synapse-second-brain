@@ -10,7 +10,7 @@ import { easeInOutCubic } from './tween.js';
 const PULSE_SPEED = 90;
 let pulseState = null;
 
-export function startPulse(results, graphData, adjacency, nodesMesh, camera, controls) {
+export function startPulse(results, graphData, adjacency, nodesMesh, camera, controls, view = 'brain') {
     if (!results || results.length < 2) return;
 
     const nodeIndex = {};
@@ -35,7 +35,7 @@ export function startPulse(results, graphData, adjacency, nodesMesh, camera, con
         path.map(nodeId => {
             const idx = nodeIndex[nodeId];
             const node = graphData.nodes[idx];
-            const pos = node.brain_pos || node.pos;
+            const pos = view === 'brain' ? (node.brain_pos || node.pos) : node.pos;
             return new THREE.Vector3(pos[0], pos[1], pos[2]);
         })
     );
@@ -52,7 +52,7 @@ export function startPulse(results, graphData, adjacency, nodesMesh, camera, con
     // Frame camera to show all results
     const resultPositions = results.slice(0, 3).map(r => {
         const node = graphData.nodes[r.index];
-        const pos = node.brain_pos || node.pos;
+        const pos = view === 'brain' ? (node.brain_pos || node.pos) : node.pos;
         return new THREE.Vector3(pos[0], pos[1], pos[2]);
     });
 
