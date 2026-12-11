@@ -157,6 +157,32 @@ describe('SYN2 dequantization', () => {
         }
     });
 
+    it('negative-only range round-trips', () => {
+        const original = [-10, -7, -5, -3, -1];
+        const mn = -10, mx = -1;
+        const range = mx - mn;
+        const quantized = original.map(v =>
+            Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)))
+        );
+        const scale = range / 255;
+        const dequantized = quantized.map(q => (q + 128) * scale + mn);
+        const maxError = range / 255;
+        for (let i = 0; i < original.length; i++) {
+            assert.ok(Math.abs(dequantized[i] - original[i]) <= maxError + 1e-6);
+        }
+    });
+
+    it('two-value array round-trips', () => {
+        const original = [0.0, 1.0];
+        const mn = 0.0, mx = 1.0;
+        const range = mx - mn;
+        const quantized = original.map(v =>
+            Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)))
+        );
+        assert.equal(quantized[0], -128);
+        assert.equal(quantized[1], 127);
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

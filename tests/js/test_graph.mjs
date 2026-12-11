@@ -214,4 +214,17 @@ describe('bfsPath stress', () => {
         const path = bfsPath(adj, 'a', 'd');
         assert.equal(path.length, 2);
     });
+
+    it('path is symmetric', () => {
+        const adj = buildAdjacency(GRAPH);
+        const forward = bfsPath(adj, '0', '4');
+        const backward = bfsPath(adj, '4', '0');
+        assert.equal(forward.length, backward.length);
+    });
+
+    it('maxHops 0 only allows same node', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.deepEqual(bfsPath(adj, '0', '0', 0), ['0']);
+        assert.equal(bfsPath(adj, '0', '1', 0), null);
+    });
 });
