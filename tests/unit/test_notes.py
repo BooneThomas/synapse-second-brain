@@ -74,6 +74,36 @@ def test_extra_field_roundtrip(tmp_path: Path) -> None:
     assert loaded[0].extra["folder"] == "docs"
 
 
+def test_unicode_roundtrip(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="u",
+            title="Erdős number",
+            description="Résumé",
+            text="café naïve",
+            url="url",
+            source="test",
+        ),
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].title == "Erdős number"
+    assert loaded[0].text == "café naïve"
+
+
+def test_multiple_source_files(tmp_path: Path) -> None:
+    corpus_dir = tmp_path / "corpus"
+    notes_a = [Note(id="a:1", title="A1", description="", text="t", url="u", source="alpha")]
+    notes_b = [Note(id="b:1", title="B1", description="", text="t", url="u", source="beta")]
+    write_corpus(notes_a, corpus_dir)
+    write_corpus(notes_b, corpus_dir)
+    loaded = read_corpus(corpus_dir)
+    assert len(loaded) == 2
+    ids = [n.id for n in loaded]
+    assert "a:1" in ids
+    assert "b:1" in ids
+
+
 def test_note_defaults() -> None:
     """Note should have sensible defaults for optional fields."""
     note = Note(id="n", title="N", description="d", text="t", url="u")
