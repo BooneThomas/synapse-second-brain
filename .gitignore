@@ -11,6 +11,7 @@ build/
 
 # Data (gitignored; rebuild from cache or API)
 data/
+!site/data/
 local/
 
 # Environment and secrets

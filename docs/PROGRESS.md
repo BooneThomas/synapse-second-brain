@@ -66,7 +66,7 @@
 - None
 
 ## Optional Phases (after Phase 8)
-- [ ] X1: Showcase video (script ready at `scripts/record_video.py`, blocked by shared lock)
+- [x] X1: Showcase video (`docs/screenshots/showcase.webm`, 1117 KB)
 - [x] X2: Time and recency (brightness modulation from file mtime)
 - [x] X3: Repository preset (README hubs + Python docstring extraction)
 - [x] X4: Smaller search index (SYN2 int8 quantization: 74% reduction projected)

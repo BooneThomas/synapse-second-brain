@@ -801,9 +801,9 @@ disabled.
 *not* claim neuroscientific accuracy. The Galaxy view shows the true semantic positions."
 
 **4. How large is the full download, and what dominates it?**
-graph.json: 1.9 MB, search.bin: 1.5 MB, shell.bin: 78 KB, three.js: ~700 KB, other JS/CSS/HTML: ~50 KB.
-Total data: 3.5 MB. Total with three.js: ~4.2 MB. The two largest files are the node data (positions,
-edges, metadata) and the search index (vectors, components, IDF, vocabulary).
+graph.json: 1.9 MB, search.bin: 427 KB (SYN2 int8), shell.bin: 78 KB, three.js: ~700 KB, other JS/CSS/HTML: ~50 KB.
+Total data: 2.4 MB. Total with three.js: ~3.1 MB. The largest file is graph.json (positions,
+edges, metadata); search.bin dropped 71% thanks to int8 quantization (SYN2).
 
 **5. Which visual choices did you change after looking at screenshots, and why?**
 Between iteration 1 and 2: increased node base size from 2.0 to 3.0, widened halo exponent from
@@ -921,9 +921,9 @@ Map each float to int8: `q = round((val - min) / range * 255 - 128)`. Store min/
 
 ### Results
 - Fixture build: 3,477 bytes vs 6,412 bytes (SYN1 equivalent) → 46% reduction
-- Demo projection: 325 KB vs 1,238 KB → 74% reduction (913 KB saved)
+- Demo actual: 427 KB vs 1,481 KB (SYN1) → 71.2% reduction (1,054 KB saved)
 - Quantization error: < 0.4% of range per dimension, negligible for cosine similarity
-- Parity: pending demo rebuild (search.bin in site/data/ still uses SYN1 from last build)
+- Parity: verified — browser-Python parity test passes with SYN2 data
 
 ### Key Files
 - `src/synapse/export.py` — SYN2 export with quantization
@@ -1010,5 +1010,11 @@ index still uses LSA (TF-IDF + SVD) because it must run in the browser without a
 - Output: `docs/screenshots/showcase.webm`
 - Runs under the shared lock (uses Chromium with SwiftShader)
 
-### Status
-Pending — waiting for shared lock to free for Playwright recording.
+### Results
+- Video: `docs/screenshots/showcase.webm` (1117 KB, ~15 seconds)
+- Sequence: intro boot → galaxy morph → brain morph → search pulse → hover → select
+- Recorded with SwiftShader (CPU rendering), frame rate may differ on real GPU
+
+### Key Files
+- `scripts/record_video.py` — Playwright-based recorder
+- `docs/screenshots/showcase.webm` — output video
