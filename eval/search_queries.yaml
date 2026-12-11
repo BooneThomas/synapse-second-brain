@@ -1,0 +1,105 @@
+# Search evaluation queries — committed before first evaluation run.
+# Each query has 1-3 target articles (titles) and a paraphrase flag.
+# No tuning on these queries after commit.
+
+# Direct queries (target matches the query closely)
+- query: "neural network"
+  targets: ["Neural network"]
+  paraphrase: false
+
+- query: "machine learning"
+  targets: ["Machine learning"]
+  paraphrase: false
+
+- query: "natural language processing"
+  targets: ["Natural language processing"]
+  paraphrase: false
+
+- query: "computer vision"
+  targets: ["Computer vision"]
+  paraphrase: false
+
+- query: "reinforcement learning"
+  targets: ["Reinforcement learning"]
+  paraphrase: false
+
+- query: "deep learning"
+  targets: ["Deep learning"]
+  paraphrase: false
+
+- query: "artificial intelligence"
+  targets: ["Artificial intelligence"]
+  paraphrase: false
+
+- query: "data mining"
+  targets: ["Data mining"]
+  paraphrase: false
+
+- query: "random forest"
+  targets: ["Random forest"]
+  paraphrase: false
+
+- query: "gradient descent"
+  targets: ["Gradient descent"]
+  paraphrase: false
+
+- query: "convolutional neural network"
+  targets: ["Convolutional neural network"]
+  paraphrase: false
+
+- query: "recurrent neural network"
+  targets: ["Recurrent neural network"]
+  paraphrase: false
+
+- query: "support vector machine"
+  targets: ["Support vector machine"]
+  paraphrase: false
+
+# Paraphrase queries (conceptual, not matching titles)
+- query: "how computers understand images"
+  targets: ["Computer vision", "Convolutional neural network"]
+  paraphrase: true
+
+- query: "teaching machines from examples"
+  targets: ["Machine learning", "Supervised learning"]
+  paraphrase: true
+
+- query: "making text understandable to computers"
+  targets: ["Natural language processing", "Word embedding"]
+  paraphrase: true
+
+- query: "predicting the next word"
+  targets: ["Language model", "Recurrent neural network"]
+  paraphrase: true
+
+- query: "computers that play games"
+  targets: ["Reinforcement learning", "AlphaGo"]
+  paraphrase: true
+
+- query: "reducing the number of features"
+  targets: ["Dimensionality reduction", "Principal component analysis"]
+  paraphrase: true
+
+- query: "finding groups in data"
+  targets: ["Cluster analysis", "K-means clustering"]
+  paraphrase: true
+
+- query: "how robots learn to walk"
+  targets: ["Reinforcement learning", "Robotics"]
+  paraphrase: true
+
+- query: "understanding speech"
+  targets: ["Speech recognition", "Natural language processing"]
+  paraphrase: true
+
+- query: "ethical concerns about AI"
+  targets: ["Ethics of artificial intelligence", "AI safety"]
+  paraphrase: true
+
+- query: "brain-inspired computing"
+  targets: ["Neural network", "Artificial neural network"]
+  paraphrase: true
+
+- query: "automatically generating text"
+  targets: ["Natural language generation", "Language model"]
+  paraphrase: true
