@@ -992,4 +992,112 @@ describe('bfsPath stress', () => {
         const adj = buildAdjacency(GRAPH);
         assert.equal(Object.keys(adj).length, GRAPH.nodes.length);
     });
+
+    it('ladder graph has correct degrees', () => {
+        const nodes = [];
+        const edges = [];
+        for (let i = 0; i < 4; i++) {
+            nodes.push({ id: `a${i}` }, { id: `b${i}` });
+            edges.push({ source: `a${i}`, target: `b${i}` });
+            if (i < 3) {
+                edges.push({ source: `a${i}`, target: `a${i+1}` });
+                edges.push({ source: `b${i}`, target: `b${i+1}` });
+            }
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['a0'].size, 2);
+        assert.equal(adj['a1'].size, 3);
+        assert.equal(adj['a3'].size, 2);
+    });
+
+    it('complete bipartite K3,3 has degree 3 for all nodes', () => {
+        const nodes = [
+            { id: 'a1' }, { id: 'a2' }, { id: 'a3' },
+            { id: 'b1' }, { id: 'b2' }, { id: 'b3' },
+        ];
+        const edges = [];
+        for (const a of ['a1', 'a2', 'a3']) {
+            for (const b of ['b1', 'b2', 'b3']) {
+                edges.push({ source: a, target: b });
+            }
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        for (const [, s] of Object.entries(adj)) assert.equal(s.size, 3);
+    });
+
+    it('path graph with 20 nodes has diameter 19', () => {
+        const n = 20;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, n - 1).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '19', 20);
+        assert.ok(path !== null);
+        assert.equal(path.length, 20);
+    });
+
+    it('BFS returns null when maxHops is 0 and nodes differ', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '1', 0);
+        assert.equal(path, null);
+    });
+
+    it('BFS with maxHops=0 still finds self-path', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '0', 0);
+        assert.deepEqual(path, ['0']);
+    });
+
+    it('cubic graph (Petersen) has diameter 2', () => {
+        const nodes = Array.from({ length: 10 }, (_, i) => ({ id: `${i}` }));
+        const edges = [
+            { source: '0', target: '1' }, { source: '1', target: '2' },
+            { source: '2', target: '3' }, { source: '3', target: '4' },
+            { source: '4', target: '0' },
+            { source: '5', target: '7' }, { source: '7', target: '9' },
+            { source: '9', target: '6' }, { source: '6', target: '8' },
+            { source: '8', target: '5' },
+            { source: '0', target: '5' }, { source: '1', target: '6' },
+            { source: '2', target: '7' }, { source: '3', target: '8' },
+            { source: '4', target: '9' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        let maxDist = 0;
+        for (const a of nodes) {
+            for (const b of nodes) {
+                if (a.id !== b.id) {
+                    const p = bfsPath(adj, a.id, b.id, 10);
+                    if (p && p.length - 1 > maxDist) maxDist = p.length - 1;
+                }
+            }
+        }
+        assert.equal(maxDist, 2);
+    });
+
+    it('empty edges means all nodes isolated', () => {
+        const nodes = Array.from({ length: 5 }, (_, i) => ({ id: `${i}` }));
+        const adj = buildAdjacency({ nodes, edges: [] });
+        for (const [, s] of Object.entries(adj)) assert.equal(s.size, 0);
+    });
+
+    it('buildAdjacency does not modify original graph object', () => {
+        const graph = JSON.parse(JSON.stringify(GRAPH));
+        buildAdjacency(GRAPH);
+        assert.deepEqual(GRAPH.nodes.length, graph.nodes.length);
+        assert.deepEqual(GRAPH.edges.length, graph.edges.length);
+    });
+
+    it('BFS always returns shortest path', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const a of GRAPH.nodes) {
+            for (const b of GRAPH.nodes) {
+                const path = bfsPath(adj, a.id, b.id, 10);
+                if (path) {
+                    for (let k = path.length - 2; k >= 1; k--) {
+                        const shorter = bfsPath(adj, a.id, b.id, k);
+                        assert.equal(shorter, null);
+                    }
+                }
+            }
+        }
+    });
 });
