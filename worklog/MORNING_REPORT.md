@@ -75,5 +75,5 @@ python -m synapse serve --data local/my-brain
 
 ## 7. Laatste commit
 
-- Hash: (wordt ingevuld bij afsluiting)
-- Alles gepusht: (wordt ingevuld bij afsluiting)
+- Hash: 83083ca
+- Alles gepusht: ja
