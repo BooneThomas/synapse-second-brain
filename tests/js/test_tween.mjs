@@ -962,4 +962,49 @@ describe('easeInOutCubic', () => {
             assert.ok(!isNaN(easeInOutCubic(i / 100)));
         }
     });
+
+    it('easeInOutCubic(0.5-epsilon) < 0.5', () => {
+        assert.ok(easeInOutCubic(0.5 - 1e-10) < 0.5);
+    });
+
+    it('easeInOutCubic(0.5+epsilon) > 0.5', () => {
+        assert.ok(easeInOutCubic(0.5 + 1e-10) > 0.5);
+    });
+
+    it('symmetry: f(t) = 1 - f(1-t) for 20 points', () => {
+        for (let i = 0; i <= 20; i++) {
+            const t = i / 20;
+            assert.ok(Math.abs(easeInOutCubic(t) + easeInOutCubic(1 - t) - 1) < 1e-10);
+        }
+    });
+
+    it('easeInOutCubic(0.1) < 0.1 (slow start)', () => {
+        assert.ok(easeInOutCubic(0.1) < 0.1);
+    });
+
+    it('easeInOutCubic(0.9) > 0.9 (fast end)', () => {
+        assert.ok(easeInOutCubic(0.9) > 0.9);
+    });
+
+    it('t=1/3 value using first-half formula', () => {
+        const expected = 4 * Math.pow(1/3, 3);
+        assert.ok(Math.abs(easeInOutCubic(1/3) - expected) < 1e-10);
+    });
+
+    it('t=2/3 value using second-half formula', () => {
+        const expected = 1 - Math.pow(-2 * (2/3) + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(2/3) - expected) < 1e-10);
+    });
+
+    it('easeInOutCubic never exceeds 1', () => {
+        for (let i = 0; i <= 1000; i++) {
+            assert.ok(easeInOutCubic(i / 1000) <= 1.0);
+        }
+    });
+
+    it('easeInOutCubic never goes below 0', () => {
+        for (let i = 0; i <= 1000; i++) {
+            assert.ok(easeInOutCubic(i / 1000) >= 0.0);
+        }
+    });
 });

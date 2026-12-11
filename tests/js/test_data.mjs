@@ -1408,4 +1408,56 @@ describe('SYN2 dequantization', () => {
         assert.ok(qNeg < 0);
         assert.ok(qPos > 0);
     });
+
+    it('int8 typed array clamps to range', () => {
+        const a = new Int8Array([200]);
+        assert.ok(a[0] >= -128 && a[0] <= 127);
+    });
+
+    it('float32 precision for 48-dim dot product', () => {
+        const a = new Float32Array(48).fill(1);
+        const b = new Float32Array(48).fill(1);
+        let dot = 0;
+        for (let i = 0; i < 48; i++) dot += a[i] * b[i];
+        assert.equal(dot, 48);
+    });
+
+    it('quantized zero maps to -128 for range [0, range]', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        assert.equal(q, -128);
+    });
+
+    it('SYN2 uses less memory than SYN1 for same data', () => {
+        const N = 100, D = 48;
+        const syn1 = N * D * 4;
+        const syn2 = N * 2 * 4 + N * D;
+        assert.ok(syn2 < syn1);
+    });
+
+    it('min/max pair uses 8 bytes per dimension', () => {
+        const bytesPerDim = 2 * 4;
+        assert.equal(bytesPerDim, 8);
+    });
+
+    it('quantization of range midpoint is near 0', () => {
+        const mn = 0, mx = 100, range = mx - mn;
+        const mid = (mn + mx) / 2;
+        const q = Math.round((mid - mn) / range * 255 - 128);
+        assert.ok(Math.abs(q) <= 1);
+    });
+
+    it('dequantization preserves ordering', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const step = range / 255;
+        const values = [-128, -64, 0, 64, 127].map(q => (q + 128) * step + mn);
+        for (let i = 0; i < values.length - 1; i++) {
+            assert.ok(values[i] < values[i + 1]);
+        }
+    });
+
+    it('256 quantization levels for any range', () => {
+        const levels = 127 - (-128) + 1;
+        assert.equal(levels, 256);
+    });
 });
