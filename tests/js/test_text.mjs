@@ -43,4 +43,14 @@ describe('tokenize', () => {
         const tokens = tokenize('the quick fox');
         assert.deepEqual(tokens, ['the', 'quick', 'fox']);
     });
+
+    it('strips non-Latin characters', () => {
+        const tokens = tokenize('AI 人工知能 machine', STOPS);
+        assert.deepEqual(tokens, ['ai', 'machine']);
+    });
+
+    it('handles NFKD ligature decomposition', () => {
+        const tokens = tokenize('the ﬁrst oﬃce', STOPS);
+        assert.deepEqual(tokens, ['first', 'office']);
+    });
 });
