@@ -62,6 +62,17 @@ async function init() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        const overlay = document.getElementById('loading-overlay');
+        if (overlay) {
+            overlay.style.display = 'flex';
+            overlay.classList.remove('hidden');
+            const text = document.getElementById('loading-text');
+            if (text) text.textContent = 'WebGL context lost — please reload the page.';
+        }
+    });
+
     scene = new THREE.Scene();
 
     camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 2000);
