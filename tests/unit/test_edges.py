@@ -854,3 +854,54 @@ class TestEdges:
         result = compute_edges(notes)
         expected = {"all_pairs", "display_pairs", "mutual_pairs", "adjacency", "degrees"}
         assert set(result.keys()) == expected
+
+    def test_two_mutual_links(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=["b"], source="test"),
+            Note(id="b", title="B", description="", text="t", url="u", links=["a"], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["mutual_pairs"]) == 1
+
+    def test_three_node_chain_no_mutual(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=["b"], source="test"),
+            Note(id="b", title="B", description="", text="t", url="u", links=["c"], source="test"),
+            Note(id="c", title="C", description="", text="t", url="u", links=[], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 2
+        assert len(result["mutual_pairs"]) == 0
+
+    def test_display_pairs_bounded(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert len(result["display_pairs"]) <= len(result["all_pairs"])
+
+    def test_adjacency_values_are_lists(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for neighbors in result["adjacency"]:
+            assert isinstance(neighbors, list | set)
+
+    def test_all_pairs_no_duplicates(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        pairs = [tuple(p) for p in result["all_pairs"]]
+        assert len(pairs) == len(set(pairs))
+
+    def test_mutual_pairs_no_duplicates(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        pairs = [tuple(p) for p in result["mutual_pairs"]]
+        assert len(pairs) == len(set(pairs))
+
+    def test_link_to_nonexistent_id_ignored(self) -> None:
+        notes = [
+            Note(
+                id="a", title="A", description="", text="t", url="u",
+                links=["nonexistent"], source="test",
+            ),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 0
