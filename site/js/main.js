@@ -687,6 +687,9 @@ function populateAbout() {
         <p>The Brain view is an <em>artistic</em> arrangement: it maps clusters to
         brain-like regions but does <strong>not</strong> claim neuroscientific accuracy.
         The Galaxy view shows the true semantic positions.</p>
+        <h3>Keyboard shortcuts</h3>
+        <p><kbd>/</kbd> Search · <kbd>B</kbd> Toggle view · <kbd>F</kbd> Toggle firing ·
+        <kbd>R</kbd> Reset · <kbd>Esc</kbd> Close panel</p>
         <h3>Credits</h3>
         <p>Data: Wikipedia (CC BY-SA 4.0) · Rendering: three.js (MIT) ·
         Layout: UMAP + scikit-learn</p>
