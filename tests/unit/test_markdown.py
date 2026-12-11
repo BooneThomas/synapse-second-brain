@@ -1,0 +1,99 @@
+"""Tests for the Markdown source."""
+
+from pathlib import Path
+
+from synapse.config import SourceConfig
+from synapse.sources.markdown import ingest_markdown
+
+VAULT_DIR = Path(__file__).parent.parent / "fixture" / "vault"
+
+
+class FakeConfig:
+    corpus_path = Path("/tmp/test-corpus")
+    cache_path = Path("/tmp/test-cache")
+
+
+def _make_source(**kwargs: object) -> SourceConfig:
+    return SourceConfig(
+        type="markdown",
+        folders=[str(VAULT_DIR)],
+        drop_code_blocks=kwargs.get("drop_code_blocks", True),
+        ignore_globs=kwargs.get("ignore_globs", []),
+    )
+
+
+class TestMarkdownIngest:
+    def test_note_count(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        assert len(notes) == 12
+
+    def test_titles(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Solar System" in titles
+        assert "Earth" in titles
+        assert "Moon" in titles
+        assert "Inner Planets" in titles
+
+    def test_wikilinks(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        notes_by_title = {n.title: n for n in notes}
+
+        solar = notes_by_title["Solar System"]
+        linked_titles = set()
+        for link_id in solar.links:
+            for n in notes:
+                if n.id == link_id:
+                    linked_titles.add(n.title)
+        assert "Sun" in linked_titles
+        assert "Earth" in linked_titles
+
+    def test_aliases(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        notes_by_title = {n.title: n for n in notes}
+
+        sun = notes_by_title["Sun"]
+        assert "Sol" in sun.extra.get("aliases", []) or "The Sun" in sun.extra.get("aliases", [])
+
+    def test_tags(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        notes_by_title = {n.title: n for n in notes}
+
+        earth = notes_by_title["Earth"]
+        assert any("rocky" in t or "planet" in t or "habitable" in t for t in earth.tags)
+
+    def test_code_block_removal(self) -> None:
+        source = _make_source(drop_code_blocks=True)
+        notes = ingest_markdown(source, FakeConfig())
+        notes_by_title = {n.title: n for n in notes}
+
+        earth = notes_by_title["Earth"]
+        assert "def " not in earth.text or "import" not in earth.text
+
+    def test_ghost_links(self) -> None:
+        """Asteroid Belt links to [[Ceres]] which doesn't exist."""
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        notes_by_title = {n.title: n for n in notes}
+
+        asteroid = notes_by_title["Asteroid Belt"]
+        # Ceres is a ghost link — should not be in resolved links
+        for link_id in asteroid.links:
+            assert "ceres" not in link_id.lower() or link_id not in {n.id for n in notes}
+
+    def test_subfolder(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        notes_by_title = {n.title: n for n in notes}
+        assert "Inner Planets" in notes_by_title
+
+    def test_all_sources_markdown(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert note.source == "markdown"

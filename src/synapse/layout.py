@@ -72,16 +72,17 @@ def compute_layout(
     # Round
     positions = np.round(positions, 2)
 
-    # Quality: trustworthiness
-    trust = float(
-        _trustworthiness(node_vectors, positions, n_neighbors=min(10, n - 2), metric="cosine")
-    )
+    # Quality: trustworthiness (n_neighbors must be < n_samples / 2)
+    trust_k = min(10, n // 2 - 1)
+    if trust_k < 1:
+        trust_k = 1
+    trust = float(_trustworthiness(node_vectors, positions, n_neighbors=trust_k, metric="cosine"))
 
     # Random baseline
     rng = np.random.RandomState(42)
     random_pos = rng.randn(n, 3)
     random_trust = float(
-        _trustworthiness(node_vectors, random_pos, n_neighbors=min(10, n - 2), metric="cosine")
+        _trustworthiness(node_vectors, random_pos, n_neighbors=trust_k, metric="cosine")
     )
 
     quality = {

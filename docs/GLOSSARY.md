@@ -25,3 +25,36 @@ A post-processing effect that makes bright areas bleed light into their surround
 
 ## SwiftShader
 A CPU-based implementation of Vulkan/OpenGL ES used by Chromium when no GPU is available. It renders correctly but slowly; frame rates from SwiftShader are meaningless for performance testing.
+
+## TF-IDF
+Term Frequency–Inverse Document Frequency: a weighting scheme that gives higher weight to words that are frequent in a document but rare across the corpus. In Synapse, `sublinear_tf=True` uses `1 + ln(count)` instead of raw frequency. TF-IDF is the starting point for LSA.
+
+## LSA (Latent Semantic Analysis)
+A method that reduces the high-dimensional TF-IDF matrix to a smaller number of dimensions using SVD. Words that co-occur in similar contexts end up close in the reduced space, so "reinforcement" and "reward" may be near each other even without exact word matches. Synapse uses 48 LSA dimensions.
+
+## SVD (Singular Value Decomposition)
+A matrix factorisation that decomposes a matrix into three factors: U, Σ, V^T. TruncatedSVD keeps only the top k components (the most important "topics"). In Synapse, `TruncatedSVD(n_components=48)` extracts 48 latent dimensions from the TF-IDF matrix.
+
+## UMAP (Uniform Manifold Approximation and Projection)
+A dimensionality reduction method that preserves local neighbourhood structure. Given high-dimensional points, it finds a low-dimensional layout where nearby points stay nearby. Synapse uses UMAP to go from 48-d LSA vectors to 3D positions for the Galaxy view.
+
+## Trustworthiness
+A metric that measures how well a low-dimensional layout preserves the original high-dimensional neighbourhoods. If a point's k nearest neighbours in the original space are also near it in the layout, trustworthiness is high. Random positions give a low baseline; a good layout is well above it.
+
+## k-means
+A clustering algorithm that partitions n points into k groups by iteratively assigning each point to its nearest centroid and recomputing centroids. Synapse runs k-means for each k from 8 to 16 and picks the k with the highest silhouette score.
+
+## Silhouette Score
+A measure of how well each point fits its assigned cluster compared to the nearest other cluster. Ranges from -1 (wrong cluster) to +1 (well-clustered). The mean silhouette across all points summarises the overall clustering quality. Synapse compares the best k's silhouette to a random labelling.
+
+## c-TF-IDF (Class-based TF-IDF)
+A variant of TF-IDF computed per cluster: the mean TF-IDF of a cluster's documents minus the mean of all documents. The highest-scoring terms characterise the cluster. Synapse uses the top 3 c-TF-IDF terms as the automatic cluster label.
+
+## Ellipsoid
+A 3D shape like a stretched sphere, defined by a centre and three radii (one per axis). The brain volume in Synapse is built from several ellipsoids: two for the hemispheres, one for the cerebellum, and one for the brainstem. Surface folds are added with sinusoidal modulation.
+
+## Hungarian Algorithm
+An assignment algorithm that finds the minimum-cost one-to-one matching between two sets. Synapse uses it twice: to assign clusters to brain regions, and to place individual nodes inside their regions so that galaxy neighbours stay close in the brain.
+
+## PCA (Principal Component Analysis)
+A linear method that finds the directions of maximum variance in a dataset. Used in Synapse to orient the galaxy positions along consistent axes (so the layout does not randomly rotate between builds) and to align the galaxy to the brain frame.

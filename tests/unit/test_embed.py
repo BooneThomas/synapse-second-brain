@@ -1,0 +1,99 @@
+"""Tests for the LSA embedding module."""
+
+import numpy as np
+
+from synapse.embed import fit_lsa
+from synapse.notes import Note
+
+
+def _make_notes(n: int = 20) -> list[Note]:
+    """Create a small set of notes for testing."""
+    topics = [
+        ("Neural networks", "Deep learning",
+         "Neural networks use layers of neurons to learn"),
+        ("Machine learning", "AI technique",
+         "Machine learning algorithms learn from data"),
+        ("Database systems", "Data storage",
+         "Database systems store and retrieve data"),
+        ("SQL queries", "Query language",
+         "SQL queries relational databases for records"),
+        ("Graph theory", "Mathematics",
+         "Graph theory studies nodes connected by edges"),
+        ("Python programming", "Coding language",
+         "Python is popular for data science tasks"),
+        ("Statistics", "Mathematics",
+         "Statistics analyzes and interprets numerical data"),
+        ("Linear algebra", "Mathematics",
+         "Linear algebra studies vectors and matrices"),
+        ("Computer vision", "AI field",
+         "Computer vision interprets visual information"),
+        ("NLP", "AI field",
+         "NLP processes human language computationally"),
+        ("Reinforcement learning", "AI technique",
+         "An agent learns by environment interaction"),
+        ("Data visualization", "Presentation",
+         "Data visualization communicates via charts"),
+        ("Cloud computing", "Infrastructure",
+         "Cloud computing provides on demand resources"),
+        ("Cryptography", "Security",
+         "Cryptography protects information with math"),
+        ("Operating systems", "Software",
+         "Operating systems manage hardware and software"),
+        ("Algorithm design", "Computer science",
+         "Algorithm design creates efficient procedures"),
+        ("Information retrieval", "Search",
+         "Information retrieval finds relevant documents"),
+        ("Robotics", "Engineering",
+         "Robotics combines engineering with computing"),
+        ("Quantum computing", "Computing",
+         "Quantum computers use qubits for computation"),
+        ("Ethics of AI", "Philosophy",
+         "AI ethics examines moral implications of AI"),
+    ]
+
+    notes = []
+    for i in range(min(n, len(topics))):
+        title, desc, text = topics[i]
+        notes.append(Note(
+            id=f"test:{i}",
+            title=title,
+            description=desc,
+            text=text,
+            url=f"https://example.com/{i}",
+            source="test",
+        ))
+    return notes
+
+
+class TestLSA:
+    def test_shapes(self) -> None:
+        notes = _make_notes(20)
+        stopwords: set[str] = set()
+        _, svd, vectors, vocab, idf = fit_lsa(notes, stopwords, n_components=8)
+
+        assert vectors.shape == (20, 8)
+        assert len(vocab) > 0
+        assert len(idf) == len(vocab)
+        assert svd.components_.shape[0] == 8
+
+    def test_l2_normalized(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+
+        norms = np.linalg.norm(vectors, axis=1)
+        np.testing.assert_allclose(norms, 1.0, atol=1e-5)
+
+    def test_deterministic(self) -> None:
+        notes = _make_notes(20)
+        _, _, v1, _, _ = fit_lsa(notes, set(), n_components=8)
+        _, _, v2, _, _ = fit_lsa(notes, set(), n_components=8)
+
+        np.testing.assert_array_equal(v1, v2)
+
+    def test_small_corpus(self) -> None:
+        notes = _make_notes(5)
+        _, svd, vectors, _, _ = fit_lsa(notes, set(), n_components=48)
+
+        # With 5 notes, components should be min(48, 4) = 4
+        assert vectors.shape[1] <= 4
+        assert svd.components_.shape[0] <= 4

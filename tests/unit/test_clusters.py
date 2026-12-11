@@ -1,0 +1,45 @@
+"""Tests for the clustering module."""
+
+import numpy as np
+from sklearn.datasets import make_blobs
+
+from synapse.clusters import _hsl_to_rgb, compute_clusters
+from synapse.notes import Note
+
+
+class TestHslToRgb:
+    def test_red(self) -> None:
+        assert _hsl_to_rgb(0, 1.0, 0.5) == "#ff0000"
+
+    def test_green(self) -> None:
+        assert _hsl_to_rgb(120, 1.0, 0.5) == "#00ff00"
+
+    def test_blue(self) -> None:
+        assert _hsl_to_rgb(240, 1.0, 0.5) == "#0000ff"
+
+    def test_stable(self) -> None:
+        """Same input always gives same output."""
+        assert _hsl_to_rgb(180, 0.85, 0.62) == _hsl_to_rgb(180, 0.85, 0.62)
+
+
+class TestKSelection:
+    def test_three_blobs(self) -> None:
+        """k-means should find k=3 on a seeded three-blob dataset."""
+        X, _ = make_blobs(n_samples=150, centers=3, n_features=10, random_state=42)
+        X = X.astype(np.float32)
+        norms = np.linalg.norm(X, axis=1, keepdims=True)
+        X = X / np.maximum(norms, 1e-10)
+
+        positions = np.random.RandomState(42).randn(150, 3).astype(np.float64)
+
+        notes = [
+            Note(
+                id=f"test:{i}", title=f"Note {i}", description="", text=f"text {i}",
+                url=f"https://example.com/{i}", source="test",
+            )
+            for i in range(150)
+        ]
+
+        result = compute_clusters(X, positions, notes, k_range=(2, 5))
+        assert result["k"] == 3
+        assert result["silhouette"] > result["random_silhouette"]

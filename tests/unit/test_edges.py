@@ -1,0 +1,46 @@
+"""Tests for the edge computation module."""
+
+from synapse.edges import compute_edges
+from synapse.notes import Note
+
+
+def _make_linked_notes() -> list[Note]:
+    """Create notes with known links for testing."""
+    return [
+        Note(id="a", title="A", description="", text="a", url="a", links=["b", "c"], source="test"),
+        Note(id="b", title="B", description="", text="b", url="b", links=["a", "c"], source="test"),
+        Note(id="c", title="C", description="", text="c", url="c", links=["a"], source="test"),
+        Note(id="d", title="D", description="", text="d", url="d", links=[], source="test"),
+    ]
+
+
+class TestEdges:
+    def test_pair_count(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        # a→b, a→c, b→a, b→c, c→a → unique pairs: (a,b), (a,c), (b,c)
+        assert len(result["all_pairs"]) == 3
+
+    def test_mutual(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        # a↔b (both link to each other), a↔c (a→c and c→a)
+        assert len(result["mutual_pairs"]) == 2
+
+    def test_isolated_node(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        # d has no links
+        assert result["degrees"][3] == 0
+
+    def test_adjacency(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        # a connects to b and c
+        assert set(result["adjacency"][0]) == {1, 2}
+
+    def test_display_edge_cap(self) -> None:
+        """With the default cap of 8, all edges here should be display edges."""
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert len(result["display_pairs"]) == len(result["all_pairs"])
