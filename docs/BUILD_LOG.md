@@ -757,3 +757,95 @@ three.js (~700 KB), other JS/CSS (~50 KB). Total under the 4 MB budget.
 
 **5. Which visual choices did you change after looking at screenshots, and why?**
 Pending — visual iterations will be documented here after the first check-visual run with real data.
+
+---
+
+## Phase 8: Personal mode, README and study guide
+
+### What Was Built
+- `configs/my-brain.example.yaml`: template config for personal Obsidian/Markdown builds
+- `scripts/reproduce.sh`: full pipeline reproduction (ingest → build → eval → test → visual check)
+- `README.md`: hero screenshot, live demo link, features, Mermaid diagram, quick start, "Build your
+  own second brain" with privacy note, evaluation table (pending real numbers), limitations, credits
+- `docs/STUDY_GUIDE.md`: in Dutch — 30-second and 2-minute pitches, full search trace, ADR table,
+  15 interview Q&A with model answers, weak points, demo script, cheat sheet
+- `docs/GLOSSARY.md`: 24 terms (corpus, TF-IDF, LSA, SVD, UMAP, trustworthiness, k-means,
+  silhouette, c-TF-IDF, ellipsoid, Hungarian algorithm, PCA, shader, bloom, raycasting, easing,
+  hit@k, MRR, parity, BFS, and more)
+- 27 JavaScript unit tests (random, tween, graph, text modules)
+- `docs/EVALUATION.md`: evaluation framework with hypotheses and pending numbers
+- All 11 ADRs complete
+
+### Key Files
+- `configs/my-brain.example.yaml` — personal mode template
+- `scripts/reproduce.sh` — full reproduction pipeline
+- `README.md` — project documentation
+- `docs/STUDY_GUIDE.md` — Dutch study guide
+- `docs/GLOSSARY.md` — term explanations
+- `docs/EVALUATION.md` — evaluation report
+
+### Found and NOT Removed
+
+| Item | Location | Why it stays |
+|---|---|---|
+| Duplicate `hexToRgb()` | `site/js/scene/nodes.js`, `site/js/scene/edges.js` | Each scene module is self-contained. Extracting a shared utility for a 3-line function adds a module with no benefit. |
+| `easeInOutCubic()` duplicated | `site/js/tween.js`, `site/js/scene/view.js` | `view.js` needs to be independent of `tween.js` state (the tweens array). The function is 1 line. |
+| `createPlaceholderScene()` in main.js | `site/js/main.js:258-307` | Needed as fallback when no data package is loaded. Shows the project works even without data. |
+| `is_blank_canvas()` with two thresholds | `src/synapse/visual.py:29-44` | Intentionally conservative: catches both "all black" and "mostly uniform" failures. |
+
+### Results
+- Personal mode: pending fixture vault test under lock
+- Clean-clone check: pending
+
+### Visual Check
+Pending — full visual check requires demo data.
+
+### Deviations From the Plan
+- Real evaluation numbers deferred: shared lock blocked the demo build for >90 minutes.
+  All quality metrics will be filled once the build completes.
+
+### Not Verified Here
+- Clean-clone passes (pending)
+- Personal mode end-to-end on fixture vault
+- Every number in README/EVALUATION/STUDY_GUIDE traceable to results/
+
+### How to Run / Test
+```bash
+# Personal mode on fixture vault:
+python -m synapse ingest --config configs/fixture.yaml
+python -m synapse build --config configs/fixture.yaml
+python -m synapse serve --data tests/data/fixture
+
+# Full reproduction:
+bash scripts/reproduce.sh
+```
+
+### Owner Check — 5 Questions
+
+**1. How do you build a private brain from your own notes, step by step?**
+Copy `configs/my-brain.example.yaml` to `configs/my-brain.yaml`, set `folders` to your vault path,
+then: `python -m synapse ingest --config configs/my-brain.yaml`, then
+`python -m synapse build --config configs/my-brain.yaml`, then
+`python -m synapse serve --data local/my-brain`. Everything goes to `local/` (gitignored).
+
+**2. Why does your private data never reach GitHub?**
+The output directory (`local/`) is in `.gitignore`. The site makes no network requests — all
+processing is local. The config file (`configs/my-brain.yaml`) is also gitignored. Even the serve
+command is a local HTTP server on localhost.
+
+**3. Give the 30-second pitch.**
+Synapse turns a collection of texts into a glowing 3D network you explore in the browser. Each
+point is a concept, positioned by its content using LSA and UMAP, grouped into clusters that form
+a brain shape. You can search semantically and watch a "thought" travel through the network. The
+demo uses 1,500 Wikipedia articles; the same engine works on your personal notes.
+
+**4. What is the weakest part, and how would you improve it?**
+LSA is a bag-of-words method — it cannot understand word order or deep semantics. "The cat sat on
+the mat" and "The mat sat on the cat" get the same vector. With more time, I would add
+sentence-transformers for better paraphrase search and an HNSW index for scaling beyond 10k nodes.
+
+**5. What would you build next?**
+In order: (1) neural embeddings via sentence-transformers for the layout (LSA stays for browser
+search), (2) HNSW index from the vector-search-from-scratch project for scaling, (3) a growth
+animation showing the brain being built in creation order, (4) a repository preset for visualising
+codebases.
