@@ -297,3 +297,45 @@ def test_load_config_max_articles_default(tmp_path: Path) -> None:
     cfg_file.write_text(yaml.dump(cfg_data))
     cfg = load_config(str(cfg_file))
     assert cfg.sources[0].max_articles == 1500
+
+
+def test_load_config_returns_synapse_config(tmp_path: Path) -> None:
+    from synapse.config import SynapseConfig
+
+    cfg_data = {
+        "name": "type-check",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg, SynapseConfig)
+
+
+def test_config_has_corpus_path(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "cp",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert hasattr(cfg, "corpus_path")
+    from pathlib import Path as P
+
+    assert isinstance(cfg.corpus_path, P)
+
+
+def test_config_has_n_components(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "nc",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert isinstance(cfg.n_components, int)
+    assert cfg.n_components > 0

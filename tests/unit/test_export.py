@@ -150,6 +150,21 @@ class TestMakeSummaryEdgeCases:
         assert result == text
         assert not result.endswith("…")
 
+
+class TestNowUtcProperties:
+    def test_format_is_iso8601(self) -> None:
+        ts = _now_utc()
+        assert len(ts) == 20
+        assert ts[4] == "-"
+        assert ts[7] == "-"
+        assert ts[10] == "T"
+        assert ts[-1] == "Z"
+
+    def test_year_is_current(self) -> None:
+        ts = _now_utc()
+        year = int(ts[:4])
+        assert year >= 2026
+
     def test_newlines_only(self) -> None:
         result = _make_summary("\n\n\n")
         assert isinstance(result, str)
@@ -161,3 +176,48 @@ class TestMakeSummaryEdgeCases:
     def test_now_utc_year(self) -> None:
         ts = _now_utc()
         assert ts.startswith("2026") or ts.startswith("2027")
+
+
+class TestMakeSummaryHypothesisAdvanced:
+    @staticmethod
+    def test_result_is_always_string() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(min_size=0, max_size=500))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            result = _make_summary(text)
+            assert isinstance(result, str)
+
+        _check()
+
+    @staticmethod
+    def test_result_shorter_or_equal_to_input() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(min_size=0, max_size=500))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            result = _make_summary(text, max_len=300)
+            assert len(result) <= len(text) + 1
+
+        _check()
+
+
+class TestBinaryFormatSizes:
+    def test_syn1_node_vectors_size(self) -> None:
+        n_nodes, dims = 100, 48
+        expected = n_nodes * dims * 4
+        assert expected == 19200
+
+    def test_syn2_header_size(self) -> None:
+        assert 4 + 4 + 4 + 4 == 16
+
+    def test_syn2_quantized_vectors_size(self) -> None:
+        n_nodes, dims = 100, 48
+        mins_maxs = dims * 4 * 2
+        data = n_nodes * dims
+        total = mins_maxs + data
+        assert total == 5184

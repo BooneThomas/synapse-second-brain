@@ -229,3 +229,57 @@ def test_read_corpus_ignores_non_jsonl(tmp_path: Path) -> None:
     (corpus / "data.csv").write_text("a,b,c")
     loaded = read_corpus(corpus)
     assert loaded == []
+
+
+def test_many_links_roundtrip(tmp_path: Path) -> None:
+    links = [f"link:{i}" for i in range(50)]
+    notes = [
+        Note(
+            id="hub",
+            title="Hub",
+            description="d",
+            text="t",
+            url="u",
+            links=links,
+            source="test",
+        )
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].links == links
+    assert len(loaded[0].links) == 50
+
+
+def test_empty_tags_roundtrip(tmp_path: Path) -> None:
+    notes = [Note(id="e", title="E", description="d", text="t", url="u", tags=[], source="test")]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].tags == []
+
+
+def test_single_note_roundtrip(tmp_path: Path) -> None:
+    notes = [
+        Note(id="solo", title="Solo", description="only one", text="text", url="url", source="test")
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded) == 1
+    assert loaded[0].id == "solo"
+    assert loaded[0].title == "Solo"
+
+
+def test_note_with_nested_extra(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id="n",
+            title="N",
+            description="d",
+            text="t",
+            url="u",
+            extra={"nested": {"key": [1, 2, 3]}},
+            source="test",
+        )
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].extra["nested"]["key"] == [1, 2, 3]

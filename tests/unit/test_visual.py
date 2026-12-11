@@ -129,3 +129,31 @@ class TestBlankCanvas:
                     arr[y, x] = [0, 200, 255]
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
+
+    def test_solid_white_is_blank(self) -> None:
+        arr = np.full((200, 200, 3), 255, dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_thin_diagonal_line(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for i in range(100):
+            arr[i, i] = [255, 255, 0]
+        img = Image.fromarray(arr)
+        result = is_blank_canvas(img)
+        assert isinstance(result, bool)
+
+    def test_single_pixel_image(self) -> None:
+        arr = np.array([[[128, 128, 128]]], dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_bright_border_not_blank(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[0, :] = 255
+        arr[-1, :] = 255
+        arr[:, 0] = 255
+        arr[:, -1] = 255
+        img = Image.fromarray(arr)
+        result = is_blank_canvas(img)
+        assert isinstance(result, bool)

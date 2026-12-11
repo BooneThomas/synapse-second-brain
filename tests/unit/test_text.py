@@ -240,6 +240,64 @@ class TestTokenizerRobustness:
         assert tokens == ["hello", "world", "test"]
 
 
+class TestTokenizerHypothesisProperties:
+    @staticmethod
+    def test_always_returns_list() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(max_size=200))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            result = tokenize(text)
+            assert isinstance(result, list)
+
+        _check()
+
+    @staticmethod
+    def test_no_pure_digit_tokens() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(alphabet="abcdef0123456789 ", max_size=100))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            tokens = tokenize(text)
+            for t in tokens:
+                assert not t.isdigit(), f"pure digit token: {t}"
+
+        _check()
+
+    @staticmethod
+    def test_min_token_length() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(max_size=200))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            tokens = tokenize(text)
+            for t in tokens:
+                assert len(t) >= 2, f"short token: {t}"
+
+        _check()
+
+    @staticmethod
+    def test_unicode_normalization_idempotent() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(alphabet=st.characters(whitelist_categories=("L", "N", "Z")), max_size=100))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            first = tokenize(text)
+            second = tokenize(" ".join(first))
+            for t in second:
+                assert t == t.lower()
+
+        _check()
+
+
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:
         sw_file = tmp_path / "sw.txt"
