@@ -137,3 +137,18 @@ class TestBrainPoints:
         assert inside_corner is True
         outside_corner = _inside_ellipsoid(np.array([6.0, 6.0, 6.0]), center, radii)
         assert outside_corner is False
+
+    def test_cerebellum_boundary_outside(self) -> None:
+        point = np.array([0.0, -40.0, -90.0])
+        inside, _ = _inside_brain(point)
+        assert not inside
+
+    def test_right_hemisphere_boundary(self) -> None:
+        point = np.array([70.0, 8.0, 0.0])
+        inside, _ = _inside_brain(point)
+        assert not inside
+
+    def test_brain_points_no_duplicates(self) -> None:
+        pts = _sample_brain_points(50, seed=42)
+        unique = {tuple(p) for p in pts}
+        assert len(unique) == 50

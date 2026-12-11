@@ -162,3 +162,19 @@ class TestLSA:
         notes = _make_notes(20)
         _, _, _, vocab, idf = fit_lsa(notes, set(), n_components=8)
         assert idf.shape == (len(vocab),)
+
+    def test_make_document_empty_description(self) -> None:
+        note = Note(id="x", title="Title", description="", text="body text", url="")
+        doc = _make_document(note)
+        assert "Title Title" in doc
+        assert "body text" in doc
+
+    def test_make_document_empty_text(self) -> None:
+        note = Note(id="x", title="T", description="desc", text="", url="")
+        doc = _make_document(note)
+        assert doc.strip().endswith("desc")
+
+    def test_vectors_dtype_float32(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert vectors.dtype == np.float32

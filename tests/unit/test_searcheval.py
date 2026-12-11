@@ -313,3 +313,22 @@ def test_reference_search_all_stopwords() -> None:
     stopwords = {"the", "is", "and", "of", "in"}
     results = reference_search("the is and", notes, vocab, idf, components, node_vectors, stopwords)
     assert results == []
+
+
+def test_reference_search_repeated_term() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning learning learning", notes, vocab, idf, components, node_vectors, set()
+    )
+    assert len(results) > 0
+
+
+def test_tfidf_baseline_single_note() -> None:
+    notes = [Note(id="0", title="ML", description="d", text="gradient", url="")]
+    vocab = ["gradient", "ml"]
+    idf = np.ones(2, dtype=np.float32)
+    tfidf_matrix = np.array([[0.8, 0.6]], dtype=np.float32)
+    results = tfidf_baseline_search("gradient", notes, vocab, idf, tfidf_matrix, set())
+    assert len(results) == 1
+    assert results[0]["index"] == 0
