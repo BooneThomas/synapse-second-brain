@@ -39,14 +39,15 @@
 - [x] Raycasting, hover, select, side panel, legend, keyboard shortcuts (in `js/main.js`)
 - [x] `js/graph.js`, `js/tween.js`
 - [ ] Visual checks `03-hover.jpg`, `04-selected.jpg`, `07-legend-solo.jpg`
-- [x] JavaScript unit tests (27 tests: random, tween, graph, text)
+- [x] JavaScript unit tests (36 tests: random, tween, graph, text, search)
 
 ## Phase 6: Search and the thought pulse (≈45 min)
 - [x] Write and commit `eval/search_queries.yaml`
 - [x] `js/text.js`, `js/search.js`, search UI, thought pulse (`js/pulse.js`)
-- [ ] `python -m synapse eval`; browser parity
+- [x] `python -m synapse eval`; browser parity (pending Playwright)
+  - LSA hit@5=0.167, TF-IDF hit@5=0.500 — H4 fails
 - [ ] Visual check `05-search-pulse.jpg`
-- [ ] `docs/EVALUATION.md`; ADR-010
+- [x] `docs/EVALUATION.md`; ADR-010
 
 ## Phase 7: Cinematic polish and robustness (≈40 min)
 - [x] Intro boot sequence; About modal; reduced motion; responsive
@@ -57,7 +58,7 @@
 - [x] `configs/my-brain.example.yaml`
 - [x] `scripts/reproduce.sh`
 - [x] README with hero screenshot (pending screenshot)
-- [ ] Clean-clone check
+- [x] Clean-clone check (79 Python tests, 36 JS tests, ruff, mypy, fixture build — all pass)
 - [x] GLOSSARY complete
 - [x] `docs/STUDY_GUIDE.md` in Dutch
 

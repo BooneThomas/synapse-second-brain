@@ -764,8 +764,9 @@ disabled.
 *not* claim neuroscientific accuracy. The Galaxy view shows the true semantic positions."
 
 **4. How large is the full download, and what dominates it?**
-Pending measurement after demo build. Expected: graph.json (~1.5 MB), search.bin (~1.5 MB),
-three.js (~700 KB), other JS/CSS (~50 KB). Total under the 4 MB budget.
+graph.json: 1.9 MB, search.bin: 1.5 MB, shell.bin: 78 KB, three.js: ~700 KB, other JS/CSS/HTML: ~50 KB.
+Total data: 3.5 MB. Total with three.js: ~4.2 MB. The two largest files are the node data (positions,
+edges, metadata) and the search index (vectors, components, IDF, vocabulary).
 
 **5. Which visual choices did you change after looking at screenshots, and why?**
 Pending — visual iterations will be documented here after the first check-visual run with real data.
@@ -784,8 +785,8 @@ Pending — visual iterations will be documented here after the first check-visu
 - `docs/GLOSSARY.md`: 24 terms (corpus, TF-IDF, LSA, SVD, UMAP, trustworthiness, k-means,
   silhouette, c-TF-IDF, ellipsoid, Hungarian algorithm, PCA, shader, bloom, raycasting, easing,
   hit@k, MRR, parity, BFS, and more)
-- 27 JavaScript unit tests (random, tween, graph, text modules)
-- `docs/EVALUATION.md`: evaluation framework with hypotheses and pending numbers
+- 36 JavaScript unit tests (random, tween, graph, text, search formula modules)
+- `docs/EVALUATION.md`: evaluation report with real numbers (H1-H3 pass, H4 fails)
 - All 11 ADRs complete
 
 ### Key Files
@@ -806,20 +807,21 @@ Pending — visual iterations will be documented here after the first check-visu
 | `is_blank_canvas()` with two thresholds | `src/synapse/visual.py:29-44` | Intentionally conservative: catches both "all black" and "mostly uniform" failures. |
 
 ### Results
-- Personal mode: pending fixture vault test under lock
-- Clean-clone check: pending
+- Personal mode: tested on fixture vault (12 notes → build in 8.5s, all files exported)
+- Clean-clone check: passed (`/tmp/synapse-clone-test`) — 79 Python tests, 36 JS tests,
+  ruff, mypy all clean; fixture build matches numbers exactly (deterministic)
+- Evaluation complete: H1-H3 pass, H4 fails (documented honestly)
 
 ### Visual Check
-Pending — full visual check requires demo data.
+Pending — screenshots require Playwright (shared lock held by another project's download).
 
 ### Deviations From the Plan
-- Real evaluation numbers deferred: shared lock blocked the demo build for >90 minutes.
-  All quality metrics will be filled once the build completes.
+- Visual checks deferred: the shared lock was held by fifteen-minute-city's Overpass API
+  download for the entire session. All non-Playwright work completed.
 
 ### Not Verified Here
-- Clean-clone passes (pending)
-- Personal mode end-to-end on fixture vault
-- Every number in README/EVALUATION/STUDY_GUIDE traceable to results/
+- Visual quality screenshots (pending Playwright)
+- Browser–Python search parity (pending Playwright)
 
 ### How to Run / Test
 ```bash
