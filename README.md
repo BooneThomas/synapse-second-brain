@@ -85,6 +85,16 @@ python -m synapse serve --data local/my-brain
 
 The output goes to `local/` (gitignored). The site loads your data via `?data=` parameter.
 
+## Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| `/` | Focus search |
+| `B` | Toggle Brain / Galaxy view |
+| `F` | Toggle firing animation |
+| `R` | Reset view |
+| `Esc` | Close panel or modal |
+
 ## Evaluation
 
 | Metric | LSA | TF-IDF Baseline |
