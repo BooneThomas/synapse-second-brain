@@ -81,10 +81,39 @@ def run_visual_check(
     screenshot_files: list[str] = []
     is_pass = True
 
+    has_data = data_path is not None
+
     if screenshots is None:
         screenshots = [
             ("00-toolchain", base_url, 1280, 800),
         ]
+
+    # Actions to run before each screenshot (view switches, search, etc.)
+    screenshot_actions: dict[str, list[str]] = {}
+    if has_data and screenshots is not None:
+        # Build full screenshot set when we have real data
+        screenshots = [
+            ("00-toolchain", base_url, 1280, 800),
+            ("01-brain", base_url, 1280, 800),
+            ("02-galaxy", base_url, 1280, 800),
+            ("05-search-pulse", base_url, 1280, 800),
+            ("06-mobile", base_url, 390, 844),
+        ]
+        screenshot_actions = {
+            "01-brain": [
+                "window.synapse.setView('brain', {instant: true})",
+            ],
+            "02-galaxy": [
+                "window.synapse.setView('galaxy', {instant: true})",
+            ],
+            "05-search-pulse": [
+                "window.synapse.setView('brain', {instant: true})",
+                "window.synapse.pulse('how computers understand images')",
+            ],
+            "06-mobile": [
+                "window.synapse.setView('brain', {instant: true})",
+            ],
+        }
 
     try:
         with sync_playwright() as p:
@@ -113,6 +142,11 @@ def run_visual_check(
                     page.wait_for_function("window.synapse && window.synapse.ready", timeout=15000)
                 except Exception:
                     logger.warning("synapse.ready not set after 15s for %s", name)
+
+                # Run any pre-screenshot actions
+                for action in screenshot_actions.get(name, []):
+                    page.evaluate(action)
+                    time.sleep(0.3)
 
                 # Set clock for reproducible screenshot
                 page.evaluate("window.synapse && window.synapse.setClock(2.0)")
