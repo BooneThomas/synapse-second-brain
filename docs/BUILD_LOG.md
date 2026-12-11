@@ -693,8 +693,8 @@ OrbitControls.
   relevant articles; it just doesn't beat the baseline on hit@5 metrics.
 
 ### Not Verified Here
-- Browser–Python parity test (pending Playwright)
-- Pulse screenshot
+- Browser–Python parity: **verified** (`tests/test_browser_parity.py` passes, 60%+ overlap)
+- Pulse screenshot: **captured** in iteration 2 (`05-search-pulse.jpg`)
 
 ### Found and NOT Removed
 (none)
@@ -702,7 +702,8 @@ OrbitControls.
 ### How to Run / Test
 ```bash
 python -m synapse eval --config configs/demo-wikipedia.yaml
-node --test tests/js/test_text.mjs
+node --test tests/js/test_text.mjs tests/js/test_search.mjs
+pytest tests/test_browser_parity.py -v  # requires Playwright
 ```
 
 ### Owner Check — 5 Questions
