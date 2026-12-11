@@ -1319,4 +1319,78 @@ describe('mulberry32 distribution', () => {
             assert.equal(a(), b());
         }
     });
+
+    it('floor(rng * 1000) unique count > 800 in 2000 draws', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 2000; i++) seen.add(Math.floor(rng() * 1000));
+        assert.ok(seen.size > 800, `unique ${seen.size}`);
+    });
+
+    it('variance of 1000 values near 1/12', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 1000 }, () => rng());
+        const mean = vals.reduce((s, v) => s + v, 0) / 1000;
+        const variance = vals.reduce((s, v) => s + (v - mean) ** 2, 0) / 1000;
+        assert.ok(Math.abs(variance - 1 / 12) < 0.01, `variance ${variance}`);
+    });
+
+    it('seed 0xDEADBEEF produces valid output', () => {
+        const rng = mulberry32(0xDEADBEEF);
+        for (let i = 0; i < 100; i++) {
+            const v = rng();
+            assert.ok(v >= 0 && v < 1);
+        }
+    });
+
+    it('interleaved generators stay independent', () => {
+        const a = mulberry32(1);
+        const b = mulberry32(2);
+        const aVals = [];
+        const bVals = [];
+        for (let i = 0; i < 50; i++) {
+            aVals.push(a());
+            bVals.push(b());
+        }
+        const aSolo = mulberry32(1);
+        for (let i = 0; i < 50; i++) {
+            assert.equal(aVals[i], aSolo());
+        }
+    });
+
+    it('no value repeats in first 500 draws', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 500; i++) {
+            const v = rng();
+            assert.ok(!seen.has(v), `duplicate at draw ${i}`);
+            seen.add(v);
+        }
+    });
+
+    it('chi-squared test for 10 bins', () => {
+        const rng = mulberry32(42);
+        const bins = new Array(10).fill(0);
+        const n = 2000;
+        for (let i = 0; i < n; i++) bins[Math.floor(rng() * 10)]++;
+        const expected = n / 10;
+        let chi2 = 0;
+        for (const b of bins) chi2 += (b - expected) ** 2 / expected;
+        assert.ok(chi2 < 25, `chi2 ${chi2}`);
+    });
+
+    it('sum of first 100 values between 30 and 70', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 100; i++) sum += rng();
+        assert.ok(sum > 30 && sum < 70, `sum ${sum}`);
+    });
+
+    it('createRng returns a function', () => {
+        assert.equal(typeof createRng(42), 'function');
+    });
+
+    it('mulberry32 returns a function', () => {
+        assert.equal(typeof mulberry32(42), 'function');
+    });
 });

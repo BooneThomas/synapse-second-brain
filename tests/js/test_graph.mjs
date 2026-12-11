@@ -1504,4 +1504,103 @@ describe('bfsPath stress', () => {
             assert.equal(adj[`${i}`].size, 2);
         }
     });
+
+    it('hexagonal ring has 6 nodes and 6 edges', () => {
+        const n = 6;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.map((_, i) => ({ source: `${i}`, target: `${(i + 1) % n}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        for (const [, s] of Object.entries(adj)) assert.equal(s.size, 2);
+    });
+
+    it('K5 minus one edge reduces two degrees', () => {
+        const nodes = Array.from({ length: 5 }, (_, i) => ({ id: `${i}` }));
+        const edges = [];
+        for (let i = 0; i < 5; i++)
+            for (let j = i + 1; j < 5; j++)
+                if (!(i === 0 && j === 1))
+                    edges.push({ source: `${i}`, target: `${j}` });
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(adj['0'].size, 3);
+        assert.equal(adj['1'].size, 3);
+        assert.equal(adj['2'].size, 4);
+    });
+
+    it('BFS from a to a with edges is [a]', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.deepEqual(bfsPath(adj, '0', '0', 10), ['0']);
+    });
+
+    it('buildAdjacency returns plain object', () => {
+        const adj = buildAdjacency(GRAPH);
+        assert.equal(typeof adj, 'object');
+        assert.ok(!Array.isArray(adj));
+    });
+
+    it('getNeighbours ids match adjacency set', () => {
+        const adj = buildAdjacency(GRAPH);
+        const neighbours = getNeighbours(GRAPH, '1');
+        const ids = new Set(neighbours.map(n => n.id));
+        assert.deepEqual(ids, adj['1']);
+    });
+
+    it('path graph: BFS finds shortest path', () => {
+        const n = 10;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, n - 1).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '2', '7', 10);
+        assert.equal(path.length, 6);
+    });
+
+    it('adding shortcut reduces path length', () => {
+        const n = 10;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, n - 1).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        edges.push({ source: '0', target: '9' });
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '9', 10);
+        assert.equal(path.length, 2);
+    });
+
+    it('Y-shaped graph center has degree 3', () => {
+        const graph = {
+            nodes: [{ id: 'c' }, { id: 'a' }, { id: 'b' }, { id: 'd' }],
+            edges: [
+                { source: 'c', target: 'a' },
+                { source: 'c', target: 'b' },
+                { source: 'c', target: 'd' },
+            ],
+        };
+        const adj = buildAdjacency(graph);
+        assert.equal(adj['c'].size, 3);
+        assert.equal(adj['a'].size, 1);
+    });
+
+    it('two edges same nodes: Set deduplicates', () => {
+        const graph = {
+            nodes: [{ id: 'x' }, { id: 'y' }],
+            edges: [
+                { source: 'x', target: 'y' },
+                { source: 'y', target: 'x' },
+            ],
+        };
+        const adj = buildAdjacency(graph);
+        assert.equal(adj['x'].size, 1);
+        assert.equal(adj['y'].size, 1);
+    });
+
+    it('chain of 3: middle node degree 2', () => {
+        const graph = {
+            nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'b', target: 'c' },
+            ],
+        };
+        const adj = buildAdjacency(graph);
+        assert.equal(adj['b'].size, 2);
+        assert.equal(adj['a'].size, 1);
+        assert.equal(adj['c'].size, 1);
+    });
 });
