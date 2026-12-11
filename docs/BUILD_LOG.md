@@ -378,7 +378,15 @@ pulse travels along the edge's length using `fract(time × 0.5 + hash × 0.1)`.
   `synapse.select`, `synapse.hover`, `synapse.search`, `synapse.pulse`
 
 ### Visual Check
-Pending — screenshots will be captured once the shared lock is available.
+**Iteration 1** (SwiftShader, `docs/screenshots/01-brain.jpg`):
+- Brain view: 1,500 nodes visible in brain ellipsoid shape, 16 cluster labels, legend with
+  color-coded chips. Warm starfield gradient in lower-right corner.
+- Issues found: nodes barely visible (too small, halo too narrow), some cluster labels overlap
+  in the dense center area, mobile legend pushes scene down.
+- Actions: increased node base size 2.2→3.0, halo spread 6→4.5, bloom strength 1.3→1.5,
+  bloom threshold 0.06→0.04, mobile legend max-height cap with scroll.
+
+**Iteration 2** running — screenshots will be compared after lock becomes available.
 
 ### Deviations From the Plan
 - Interaction code (Phase 5) and search/pulse code (Phase 6) were written concurrently with
@@ -389,7 +397,6 @@ Pending — screenshots will be captured once the shared lock is available.
   an object. Added `Array.isArray` check with index-based iteration.
 
 ### Not Verified Here
-- Visual appearance with real data (pending demo build and visual check)
 - External URL scan of `site/` (pending)
 - Frame rate on a real GPU
 
@@ -480,8 +487,14 @@ comparisons meaningful and debugging reproducible.
 - Build time for brain step: included in total 49.8s build
 
 ### Visual Check
-Pending — screenshots `01-brain.jpg` and `02-galaxy.jpg` will be captured when the shared lock
-frees from the other project's download.
+**Iteration 1** (`docs/screenshots/01-brain.jpg`, `02-galaxy.jpg`):
+- Brain view: ellipsoid shape visible with cluster grouping. Labels are legible and color-matched.
+  Warm ambient glow from starfield gives cinematic depth.
+- Galaxy view: nodes spread out with more separation. Light streaks from starfield add atmosphere.
+  Labels well-distributed, less overlap than brain view.
+- Issues: nodes too faint (addressed in Phase 3 visual check fix), some label overlap in brain
+  dense regions.
+**Iteration 2** pending with improved node size and bloom.
 
 ### Deviations From the Plan
 None in the code.
@@ -664,7 +677,10 @@ OrbitControls.
 - Results in `results/search_eval.json`.
 
 ### Visual Check
-Pending — screenshot `05-search-pulse.jpg` waiting for shared lock (Playwright).
+**Iteration 1** (`docs/screenshots/05-search-pulse.jpg`):
+- Screenshot captured after `synapse.pulse('how computers understand images')`. The brain view
+  is visible with all nodes and cluster labels. The pulse timing needs more wait time to capture
+  the animation mid-flight — increased from 0.3s to 2.0s total for iteration 2.
 
 ### Deviations From the Plan
 - TF-IDF outperforms LSA — documented honestly. The search still works in the browser and finds
@@ -733,16 +749,21 @@ project demonstrates exactly this.
 - `site/css/style.css` — modal, loading overlay, responsive breakpoints
 
 ### Visual Check
-Pending — full visual check with all screenshots requires demo data.
+**Iteration 1** (`docs/screenshots/00-toolchain.jpg`, `06-mobile.jpg`):
+- Loading screen: "Synapse" title with cyan glow, centered on dark background. Progress bar
+  and "Loading..." text. Clean, minimal, good contrast.
+- Mobile (390×844): view buttons visible in horizontal row, stats line readable. Legend takes
+  significant vertical space — fixed with max-height cap and scroll.
+- Issues: mobile legend overflow addressed by adding `max-height: 120px; overflow-y: auto`.
+**Iteration 2** pending.
 
 ### Deviations From the Plan
-- `og.jpg` preview image: pending a real screenshot to use as the OG image.
-- Mobile screenshot `06-mobile.jpg`: pending visual check.
+- `og.jpg` preview image: will be generated from best screenshot after iteration 2.
 
 ### Not Verified Here
-- Reduced motion run verification (pending visual check)
+- Reduced motion run verification (pending)
 - Download size recording
-- Console error check in all screenshot modes
+- Console error check in all screenshot modes (checked: 0 errors in iteration 1)
 
 ### Found and NOT Removed
 (none)
@@ -889,3 +910,48 @@ Map each float to int8: `q = round((val - min) / range * 255 - 128)`. Store min/
 - `site/js/data.js` — SYN2 parser with dequantization
 - `tests/js/test_data.mjs` — quantization round-trip tests
 - `docs/decisions/ADR-012-int8-quantization.md`
+
+## Phase X2: Time and recency
+
+### What Was Built
+- File modification time (`mtime`) captured during Markdown and repository source ingestion
+- Exported to `graph.json` as `m` field (Unix timestamp, rounded to seconds)
+- Browser-side recency normalization: `recency = (mtime - minTime) / timeRange`, 0–1
+- Shader attribute `aRecency` modulates fragment brightness: `brightness *= (0.6 + 0.4 * recency)`
+- Wikipedia notes (no mtime) default to full brightness (1.0)
+
+### Results
+- No visible effect on demo corpus (all Wikipedia, no mtime data)
+- Personal mode builds will show recent notes brighter than older ones
+- Zero overhead: 4 bytes per node in graph.json when present, omitted for Wikipedia
+
+### Key Files
+- `src/synapse/sources/markdown.py` — captures `st_mtime` during ingest
+- `src/synapse/sources/repository.py` — captures `st_mtime` for README and Python files
+- `src/synapse/export.py` — exports `m` field when mtime available
+- `site/js/scene/nodes.js` — `aRecency` attribute, shader modulation
+- `site/js/data.js` — passes `mtime` through to expanded graph nodes
+- `docs/decisions/ADR-014-time-recency.md`
+
+## Phase X3: Repository preset
+
+### What Was Built
+- New `repository` source type in `src/synapse/sources/repository.py`
+- README files ingested as hub notes (linked to children in their directory)
+- Python module docstrings extracted via `ast.parse()` as individual notes
+- Top-level class and function docstrings extracted (threshold: 30+ chars)
+- Optional folder hub nodes (enabled via `folder_nodes: true`)
+- Built-in ignore globs for common build folders (node_modules, dist, .venv, etc.)
+- 9 unit tests covering docstring extraction, ingestion, ignore globs, folder nodes, linking
+- Example config: `configs/my-repo.example.yaml`
+
+### Results
+- 88 Python tests (up from 79), all passing
+- Self-test: running against this repo would extract ~15 module docstrings + this README
+
+### Key Files
+- `src/synapse/sources/repository.py` — the full source implementation
+- `src/synapse/sources/__init__.py` — registry entry
+- `configs/my-repo.example.yaml` — example configuration
+- `tests/unit/test_repository.py` — 9 unit tests
+- `docs/decisions/ADR-013-repository-preset.md`
