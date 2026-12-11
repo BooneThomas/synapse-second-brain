@@ -171,4 +171,14 @@ describe('easeInOutCubic', () => {
         }
         assert.ok(Math.abs(maxT - 0.5) < 0.1, `max slope at ${maxT}`);
     });
+
+    it('slope at t=0.5 equals 3', () => {
+        const eps = 1e-6;
+        const slope = (easeInOutCubic(0.5 + eps) - easeInOutCubic(0.5 - eps)) / (2 * eps);
+        assert.ok(Math.abs(slope - 3.0) < 0.01, `slope ${slope}`);
+    });
+
+    it('easeInOutCubic(0.5) is exactly 0.5', () => {
+        assert.equal(easeInOutCubic(0.5), 0.5);
+    });
 });
