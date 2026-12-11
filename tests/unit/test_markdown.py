@@ -170,3 +170,43 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         earth = next(n for n in notes if n.title == "Earth")
         assert len(earth.links) > 0
+
+    def test_sun_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Sun" in titles
+
+    def test_all_tags_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            for tag in note.tags:
+                assert isinstance(tag, str)
+
+    def test_all_links_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            for link_id in note.links:
+                assert isinstance(link_id, str)
+
+    def test_no_empty_ids(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.id.strip()) > 0
+
+    def test_deterministic_ingestion(self) -> None:
+        source = _make_source()
+        notes1 = ingest_markdown(source, FakeConfig())
+        notes2 = ingest_markdown(source, FakeConfig())
+        titles1 = sorted(n.title for n in notes1)
+        titles2 = sorted(n.title for n in notes2)
+        assert titles1 == titles2
+
+    def test_asteroid_belt_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Asteroid Belt" in titles

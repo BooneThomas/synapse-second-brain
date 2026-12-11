@@ -441,4 +441,53 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('learning'));
         assert.ok(tokens.includes('algorithm'));
     });
+
+    it('handles camelCase words', () => {
+        const tokens = tokenize('camelCase myFunction', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles kebab-case words', () => {
+        const tokens = tokenize('kebab-case-name', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles repeated punctuation', () => {
+        const tokens = tokenize('hello!!! world???', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('preserves alphabetic content after stripping', () => {
+        const tokens = tokenize('  --hello-- ++world++ ', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('handles extremely short input', () => {
+        const tokens = tokenize('x', STOPS);
+        assert.ok(Array.isArray(tokens));
+    });
+
+    it('handles number-word combinations', () => {
+        const tokens = tokenize('3dmodel webgl2', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles Latin-1 supplement characters', () => {
+        const tokens = tokenize('naïveté über straße', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles mixed separators', () => {
+        const tokens = tokenize('a,b;c:d.e', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('no empty strings in result', () => {
+        const tokens = tokenize('  , , , hello , , ', STOPS);
+        for (const t of tokens) {
+            assert.ok(t.length > 0);
+        }
+    });
 });

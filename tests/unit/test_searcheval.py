@@ -449,3 +449,57 @@ def test_reference_search_mixed_known_unknown() -> None:
         "learning xyznonexistent999", notes, vocab, idf, components, node_vectors, set()
     )
     assert len(results) > 0
+
+
+def test_reference_search_scores_are_bounded() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    for r in results:
+        assert -2.0 <= r["score"] <= 2.0
+
+
+def test_tfidf_baseline_scores_non_negative() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = np.abs(rng.randn(len(notes), len(vocab)).astype(np.float32))
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    for r in results:
+        assert r["score"] >= 0
+
+
+def test_reference_search_different_queries_different_results() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    r1 = reference_search("machine learning", notes, vocab, idf, components, node_vectors, set())
+    r2 = reference_search("language model", notes, vocab, idf, components, node_vectors, set())
+    titles1 = [r["title"] for r in r1]
+    titles2 = [r["title"] for r in r2]
+    assert titles1 != titles2 or r1 == [] or r2 == []
+
+
+def test_reference_search_title_in_notes(self: None = None) -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("gradient", notes, vocab, idf, components, node_vectors, set())
+    all_titles = {n.title for n in notes}
+    for r in results:
+        assert r["title"] in all_titles
+
+
+def test_tfidf_baseline_index_in_range() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    for r in results:
+        assert 0 <= r["index"] < len(notes)
+
+
+def test_reference_search_single_token_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("gradient", notes, vocab, idf, components, node_vectors, set())
+    assert len(results) > 0

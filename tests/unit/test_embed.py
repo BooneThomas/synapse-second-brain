@@ -273,3 +273,37 @@ class TestLSA:
         tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
         index = build_search_index(svd, idf, vocab, vectors)
         assert index["idf"].shape[0] == len(vocab)
+
+    def test_all_vectors_finite(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        assert np.all(np.isfinite(vectors))
+
+    def test_idf_no_nan(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, _, idf = fit_lsa(notes, set(), n_components=8)
+        assert not np.isnan(idf).any()
+
+    def test_components_no_nan(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        assert not np.isnan(index["components"]).any()
+
+    def test_make_document_returns_string(self) -> None:
+        note = Note(id="x", title="T", description="D", text="B", url="")
+        doc = _make_document(note)
+        assert isinstance(doc, str)
+
+    def test_vectors_different_for_different_topics(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        sim_nn_crypto = float(vectors[0] @ vectors[13])
+        sim_nn_ml = float(vectors[0] @ vectors[1])
+        assert sim_nn_ml > sim_nn_crypto
+
+    def test_explained_variance_all_positive(self) -> None:
+        notes = _make_notes(20)
+        _, svd, _, _, _ = fit_lsa(notes, set(), n_components=8)
+        ratios = svd.explained_variance_ratio_
+        assert all(r > 0 for r in ratios)

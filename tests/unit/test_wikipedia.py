@@ -150,3 +150,52 @@ class TestExclusionRules:
     def test_multiple_words_number(self) -> None:
         excluded, _ = _is_excluded("42 is the answer", {})
         assert not excluded
+
+    def test_glossary_prefix(self) -> None:
+        excluded, reason = _is_excluded("Glossary of chemistry", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_index_prefix(self) -> None:
+        excluded, reason = _is_excluded("Index of physics articles", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_timeline_prefix(self) -> None:
+        excluded, reason = _is_excluded("Timeline of computing", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_valid_title_no_properties(self) -> None:
+        excluded, reason = _is_excluded("Gradient descent", {})
+        assert not excluded
+        assert reason == ""
+
+    def test_unicode_title_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Ångström", {})
+        assert not excluded
+
+    def test_very_long_number_string(self) -> None:
+        excluded, reason = _is_excluded("123456789", {})
+        assert excluded
+        assert reason == "number"
+
+    def test_title_with_ampersand(self) -> None:
+        excluded, _ = _is_excluded("Research & Development", {})
+        assert not excluded
+
+    def test_hyphenated_title_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Self-driving car", {})
+        assert not excluded
+
+    def test_parenthetical_disambiguation_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("Python (programming language)", {})
+        assert not excluded
+
+    def test_blank_string_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("", {})
+        assert not excluded
+
+    def test_spaces_only_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("   ", {})
+        assert not excluded

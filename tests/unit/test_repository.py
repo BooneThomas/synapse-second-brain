@@ -209,3 +209,48 @@ class TestRepositoryIngest:
         source = _make_source(str(tmp_path))
         notes = ingest_repository(source, FakeConfig())
         assert len(notes) >= 1
+
+    def test_readme_title_extraction(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Custom Title\n\nSome body text content.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert any(n.title == "Custom Title" for n in notes)
+
+    def test_non_python_files_skipped(self, tmp_path: Path) -> None:
+        (tmp_path / "data.csv").write_text("a,b,c\n1,2,3\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("data.csv" in n.title for n in notes)
+
+    def test_init_only_no_notes(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert notes == []
+
+    def test_readme_in_subdirectory(self, tmp_path: Path) -> None:
+        sub = tmp_path / "docs"
+        sub.mkdir()
+        (sub / "README.md").write_text("# User Guide\n\nHow to use this project effectively.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert any("User Guide" in n.title for n in notes)
+
+    def test_all_notes_have_text_content(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Root\n\nProject documentation content.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert len(n.text.strip()) > 0
+
+    def test_module_docstring_multiline(self, tmp_path: Path) -> None:
+        py = tmp_path / "multi.py"
+        py.write_text(
+            '"""This module handles complex data processing operations.\n\n'
+            'It supports multiple formats and transformations."""\n\npass\n'
+        )
+        result = _extract_module_docstring(py)
+        assert result is not None
+        assert "data processing" in result.lower()

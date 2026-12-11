@@ -266,3 +266,21 @@ class TestMakeSummaryPunctuation:
         ts = _now_utc()
         hours = int(ts[11:13])
         assert 0 <= hours <= 23
+
+    def test_now_utc_seconds_valid(self) -> None:
+        ts = _now_utc()
+        seconds = int(ts[17:19])
+        assert 0 <= seconds <= 59
+
+    def test_summary_unicode(self) -> None:
+        result = _make_summary("Erdős café naïve résumé test")
+        assert "Erdős" in result
+
+    def test_summary_max_len_zero(self) -> None:
+        result = _make_summary("hello", max_len=0)
+        assert isinstance(result, str)
+
+    def test_summary_exactly_max_len(self) -> None:
+        text = "abcde fghij"
+        result = _make_summary(text, max_len=11)
+        assert result == text

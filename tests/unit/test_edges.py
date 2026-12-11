@@ -338,3 +338,47 @@ class TestEdges:
         result = compute_edges(notes)
         assert result["all_pairs"] == []
         assert result["degrees"] == [0]
+
+    def test_two_connected_nodes(self) -> None:
+        notes = [
+            Note(id="a", title="A", description="", text="t", url="u", links=["b"], source="test"),
+            Note(id="b", title="B", description="", text="t", url="u", links=["a"], source="test"),
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 1
+        assert result["degrees"] == [1, 1]
+
+    def test_star_graph_degrees(self) -> None:
+        n = 6
+        ids = [f"n{i}" for i in range(n)]
+        notes = [
+            Note(
+                id=ids[0],
+                title="Center",
+                description="",
+                text="t",
+                url="u",
+                links=ids[1:],
+                source="test",
+            )
+        ] + [
+            Note(
+                id=ids[i],
+                title=f"S{i}",
+                description="",
+                text="t",
+                url="u",
+                links=[ids[0]],
+                source="test",
+            )
+            for i in range(1, n)
+        ]
+        result = compute_edges(notes)
+        assert result["degrees"][0] == n - 1
+        for i in range(1, n):
+            assert result["degrees"][i] == 1
+
+    def test_all_pairs_unique(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == len(set(result["all_pairs"]))
