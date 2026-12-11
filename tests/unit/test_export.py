@@ -556,3 +556,52 @@ class TestMakeSummaryWordBoundary:
 
     def test_syn2_magic_is_4_bytes(self) -> None:
         assert len(b"SYN2") == 4
+
+    def test_summary_max_len_300_default(self) -> None:
+        text = "a " * 200
+        result = _make_summary(text)
+        assert len(result) <= 302
+
+    def test_summary_no_double_ellipsis(self) -> None:
+        result = _make_summary("word " * 100, max_len=20)
+        assert result.count("...") == 0
+
+    def test_now_utc_day_range(self) -> None:
+        ts = _now_utc()
+        day = int(ts[8:10])
+        assert 1 <= day <= 31
+
+    def test_now_utc_month_range(self) -> None:
+        ts = _now_utc()
+        month = int(ts[5:7])
+        assert 1 <= month <= 12
+
+    def test_summary_input_not_modified(self) -> None:
+        text = "hello world test string"
+        original = text
+        _make_summary(text, max_len=10)
+        assert text == original
+
+    def test_int8_quantization_step_size(self) -> None:
+        mn, mx = 0.0, 1.0
+        step = (mx - mn) / 255
+        assert abs(step - 1 / 255) < 1e-10
+
+    def test_header_struct_pack_size(self) -> None:
+        import struct
+        header = struct.pack("<III", 100, 5000, 48)
+        assert len(header) == 12
+
+    def test_summary_with_only_punctuation(self) -> None:
+        result = _make_summary("!!! ... ???")
+        assert isinstance(result, str)
+
+    def test_summary_very_short_max_len(self) -> None:
+        result = _make_summary("hello world", max_len=2)
+        assert isinstance(result, str)
+
+    def test_now_utc_year_four_digits(self) -> None:
+        ts = _now_utc()
+        year_str = ts[:4]
+        assert len(year_str) == 4
+        assert year_str.isdigit()

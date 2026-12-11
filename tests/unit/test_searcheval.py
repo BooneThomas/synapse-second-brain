@@ -862,3 +862,73 @@ def test_tfidf_baseline_result_dict() -> None:
     results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
     for r in results:
         assert isinstance(r, dict)
+
+
+def test_reference_search_scores_finite() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    for r in results:
+        assert np.isfinite(r["score"])
+
+
+def test_tfidf_baseline_index_unique() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    indices = [r["index"] for r in results]
+    assert len(indices) == len(set(indices))
+
+
+def test_reference_search_index_unique() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    indices = [r["index"] for r in results]
+    assert len(indices) == len(set(indices))
+
+
+def test_reference_search_title_matches_note() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("learning", notes, vocab, idf, components, node_vectors, set())
+    titles = {n.title for n in notes}
+    for r in results:
+        assert r["title"] in titles
+
+
+def test_tfidf_baseline_top_k_3() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set(), top_k=3)
+    assert len(results) <= 3
+
+
+def test_reference_search_numbers_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("12345", notes, vocab, idf, components, node_vectors, set())
+    assert results == []
+
+
+def test_reference_search_special_chars_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search("@#$%^&*", notes, vocab, idf, components, node_vectors, set())
+    assert results == []
+
+
+def test_tfidf_baseline_all_results_have_keys() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(len(notes), len(vocab)).astype(np.float32)
+    results = tfidf_baseline_search("neural", notes, vocab, idf, tfidf_matrix, set())
+    for r in results:
+        assert "score" in r
+        assert "index" in r
+        assert "title" in r
