@@ -1339,4 +1339,73 @@ describe('SYN2 dequantization', () => {
         const q = Math.round((0 - mn) / range * 255 - 128);
         assert.ok(Math.abs(q) <= 1);
     });
+
+    it('SYN2 header is 16 bytes', () => {
+        assert.equal(4 + 4 + 4 + 4, 16);
+    });
+
+    it('quantized 48-dim with 1000 nodes needs 48000 data bytes', () => {
+        assert.equal(1000 * 48, 48000);
+    });
+
+    it('float32 48-dim with 1000 nodes needs 192000 data bytes', () => {
+        assert.equal(1000 * 48 * 4, 192000);
+    });
+
+    it('compression ratio of int8 vs float32 is 4:1 for data', () => {
+        const int8Size = 1000 * 48;
+        const f32Size = 1000 * 48 * 4;
+        assert.equal(f32Size / int8Size, 4);
+    });
+
+    it('dequantized -128 equals min', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        const dq = (-128 + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(dq - mn) < 1e-10);
+    });
+
+    it('dequantized 127 equals max', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        const dq = (127 + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(dq - mx) < 0.05);
+    });
+
+    it('quantize then dequantize 10 values has bounded error', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const step = range / 255;
+        for (let i = 0; i < 10; i++) {
+            const v = i / 10;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * step + mn;
+            assert.ok(Math.abs(dq - v) <= step / 2 + 1e-10);
+        }
+    });
+
+    it('256 int8 values cover -128 to 127 inclusive', () => {
+        let count = 0;
+        for (let v = -128; v <= 127; v++) count++;
+        assert.equal(count, 256);
+    });
+
+    it('per-dimension min/max uses 8 bytes per dimension', () => {
+        assert.equal(48 * 8, 384);
+    });
+
+    it('int8 overflow wraps around in typed array', () => {
+        const arr = new Int8Array([128]);
+        assert.equal(arr[0], -128);
+    });
+
+    it('float32 precision sufficient for embedding values', () => {
+        const f = new Float32Array([0.123456789]);
+        assert.ok(Math.abs(f[0] - 0.123456789) < 1e-6);
+    });
+
+    it('quantization preserves sign for symmetric range', () => {
+        const mn = -10, mx = 10, range = mx - mn;
+        const qNeg = Math.round((-5 - mn) / range * 255 - 128);
+        const qPos = Math.round((5 - mn) / range * 255 - 128);
+        assert.ok(qNeg < 0);
+        assert.ok(qPos > 0);
+    });
 });

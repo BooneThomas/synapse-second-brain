@@ -906,4 +906,60 @@ describe('easeInOutCubic', () => {
     it('t=3/4 matches 1 - 1/16 = 15/16', () => {
         assert.ok(Math.abs(easeInOutCubic(0.75) - 15/16) < 1e-10);
     });
+
+    it('t=1/8 gives 4*(1/8)^3 = 1/128', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.125) - 4 * Math.pow(0.125, 3)) < 1e-10);
+    });
+
+    it('t=7/8 gives 1 - pow(-2*7/8+2,3)/2', () => {
+        const expected = 1 - Math.pow(-2 * 0.875 + 2, 3) / 2;
+        assert.ok(Math.abs(easeInOutCubic(0.875) - expected) < 1e-10);
+    });
+
+    it('sum of 100 evenly spaced values is about 50', () => {
+        let sum = 0;
+        for (let i = 0; i <= 100; i++) sum += easeInOutCubic(i / 100);
+        assert.ok(Math.abs(sum / 101 - 0.5) < 0.01);
+    });
+
+    it('value at t=0.01 is very small', () => {
+        assert.ok(easeInOutCubic(0.01) < 0.001);
+    });
+
+    it('value at t=0.99 is very close to 1', () => {
+        assert.ok(easeInOutCubic(0.99) > 0.999);
+    });
+
+    it('easeInOutCubic(0.5) is exactly 0.5', () => {
+        assert.strictEqual(easeInOutCubic(0.5), 0.5);
+    });
+
+    it('first half values are all below 0.5', () => {
+        for (let i = 1; i < 50; i++) {
+            assert.ok(easeInOutCubic(i / 100) < 0.5);
+        }
+    });
+
+    it('second half values are all above 0.5', () => {
+        for (let i = 51; i < 100; i++) {
+            assert.ok(easeInOutCubic(i / 100) > 0.5);
+        }
+    });
+
+    it('function is differentiable at 0.5 (left and right agree)', () => {
+        const h = 1e-8;
+        const left = (easeInOutCubic(0.5) - easeInOutCubic(0.5 - h)) / h;
+        const right = (easeInOutCubic(0.5 + h) - easeInOutCubic(0.5)) / h;
+        assert.ok(Math.abs(left - right) < 0.01);
+    });
+
+    it('easeInOutCubic returns a number', () => {
+        assert.equal(typeof easeInOutCubic(0.5), 'number');
+    });
+
+    it('easeInOutCubic does not return NaN for valid input', () => {
+        for (let i = 0; i <= 100; i++) {
+            assert.ok(!isNaN(easeInOutCubic(i / 100)));
+        }
+    });
 });

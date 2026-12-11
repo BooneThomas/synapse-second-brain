@@ -1182,4 +1182,49 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('main'));
         assert.ok(tokens.includes('java'));
     });
+
+    it('hash symbol does not appear in tokens', () => {
+        const tokens = tokenize('#hashtag #test', new Set());
+        for (const t of tokens) assert.ok(!t.includes('#'));
+    });
+
+    it('at symbol does not appear in tokens', () => {
+        const tokens = tokenize('@mention @user', new Set());
+        for (const t of tokens) assert.ok(!t.includes('@'));
+    });
+
+    it('plus sign does not appear in tokens', () => {
+        const tokens = tokenize('c++ a+b', new Set());
+        for (const t of tokens) assert.ok(!t.includes('+'));
+    });
+
+    it('equals sign does not appear in tokens', () => {
+        const tokens = tokenize('x=1 y=2', new Set());
+        for (const t of tokens) assert.ok(!t.includes('='));
+    });
+
+    it('ampersand does not appear in tokens', () => {
+        const tokens = tokenize('rock & roll', new Set());
+        for (const t of tokens) assert.ok(!t.includes('&'));
+    });
+
+    it('dollar sign does not appear in tokens', () => {
+        const tokens = tokenize('$100 $price', new Set());
+        for (const t of tokens) assert.ok(!t.includes('$'));
+    });
+
+    it('percent sign does not appear in tokens', () => {
+        const tokens = tokenize('50% discount', new Set());
+        for (const t of tokens) assert.ok(!t.includes('%'));
+    });
+
+    it('asterisk does not appear in tokens', () => {
+        const tokens = tokenize('bold *text* here', new Set());
+        for (const t of tokens) assert.ok(!t.includes('*'));
+    });
+
+    it('tilde does not appear in tokens', () => {
+        const tokens = tokenize('~approximate value~', new Set());
+        for (const t of tokens) assert.ok(!t.includes('~'));
+    });
 });
