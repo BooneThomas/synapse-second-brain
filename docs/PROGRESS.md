@@ -39,7 +39,7 @@
 - [x] Raycasting, hover, select, side panel, legend, keyboard shortcuts (in `js/main.js`)
 - [x] `js/graph.js`, `js/tween.js`
 - [x] Visual checks `03-hover.jpg`, `04-selected.jpg`, `07-legend-solo.jpg`
-- [x] JavaScript unit tests (449 tests: random, tween, graph, text, search, data)
+- [x] JavaScript unit tests (755 tests: random, tween, graph, text, search, data)
 
 ## Phase 6: Search and the thought pulse (≈45 min)
 - [x] Write and commit `eval/search_queries.yaml`
@@ -58,7 +58,7 @@
 - [x] `configs/my-brain.example.yaml`
 - [x] `scripts/reproduce.sh`
 - [x] README with hero screenshot (pending screenshot)
-- [x] Clean-clone check (576 Python tests, 449 JS tests, ruff, mypy, fixture build — all pass)
+- [x] Clean-clone check (823 Python tests, 755 JS tests, ruff, mypy, fixture build — all pass)
 - [x] GLOSSARY complete
 - [x] `docs/STUDY_GUIDE.md` in Dutch
 

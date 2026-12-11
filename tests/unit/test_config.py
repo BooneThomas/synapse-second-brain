@@ -578,7 +578,7 @@ def test_config_cache_path_is_path(tmp_path: Path) -> None:
     assert isinstance(cfg.cache_path, Path)
 
 
-def test_source_config_defaults() -> None:
+def test_source_config_all_defaults() -> None:
     s = SourceConfig(type="markdown")
     assert s.seeds_file is None
     assert s.max_articles == 1500
