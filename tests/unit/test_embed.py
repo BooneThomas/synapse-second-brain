@@ -111,6 +111,17 @@ class TestLSA:
         assert index["idf"].shape == (len(vocab),)
         assert index["node_vectors"].shape == (20, 8)
 
+    def test_make_document_includes_description(self) -> None:
+        note = Note(
+            id="x",
+            title="Deep Learning",
+            description="Neural network layers",
+            text="training",
+            url="",
+        )
+        doc = _make_document(note)
+        assert "Neural network layers" in doc
+
     def test_idf_all_positive(self) -> None:
         notes = _make_notes(20)
         _, _, _, _, idf = fit_lsa(notes, set(), n_components=8)

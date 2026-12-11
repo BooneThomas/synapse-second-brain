@@ -203,6 +203,14 @@ def test_tfidf_baseline_empty_query() -> None:
     assert results == []
 
 
+def test_reference_search_deterministic() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    r1 = reference_search("machine learning", notes, vocab, idf, components, node_vectors, set())
+    r2 = reference_search("machine learning", notes, vocab, idf, components, node_vectors, set())
+    assert r1 == r2
+
+
 def test_tfidf_baseline_scores_sorted() -> None:
     notes = _make_notes()
     vocab, idf, _, _ = _make_vectors()
