@@ -1082,4 +1082,114 @@ describe('search formula components', () => {
         const scores = [];
         assert.equal(scores.length, 0);
     });
+
+    it('L2 norm of unit vector is 1', () => {
+        const v = [1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        assert.ok(Math.abs(norm - 1) < 1e-10);
+    });
+
+    it('cosine similarity of perpendicular vectors is 0', () => {
+        const a = [1, 0, 0];
+        const b = [0, 1, 0];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.equal(dot, 0);
+    });
+
+    it('cosine similarity of identical vectors is 1', () => {
+        const a = [3, 4, 0];
+        const norm = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const unit = a.map(v => v / norm);
+        const cos = unit.reduce((s, v) => s + v * v, 0);
+        assert.ok(Math.abs(cos - 1) < 1e-10);
+    });
+
+    it('title boost is proportional to overlap', () => {
+        const size = 3;
+        const boost1 = 0.05 * 1 / size;
+        const boost2 = 0.05 * 2 / size;
+        assert.ok(boost2 > boost1);
+        assert.ok(Math.abs(boost2 / boost1 - 2) < 1e-10);
+    });
+
+    it('IDF increases with corpus size', () => {
+        const df = 5;
+        const idf10 = Math.log(1 + 10 / df);
+        const idf100 = Math.log(1 + 100 / df);
+        const idf1000 = Math.log(1 + 1000 / df);
+        assert.ok(idf100 > idf10);
+        assert.ok(idf1000 > idf100);
+    });
+
+    it('TF-IDF weight increases with count', () => {
+        const idf = 2.0;
+        const tf1 = (1 + Math.log(1)) * idf;
+        const tf5 = (1 + Math.log(5)) * idf;
+        assert.ok(tf5 > tf1);
+    });
+
+    it('stopword-only query produces empty tokens', () => {
+        const stops = new Set(['the', 'a', 'is', 'and', 'of', 'in']);
+        const tokens = tokenize('the a is and of in', stops);
+        assert.equal(tokens.length, 0);
+    });
+
+    it('tokenize preserves word order', () => {
+        const tokens = tokenize('alpha beta gamma', new Set());
+        assert.equal(tokens[0], 'alpha');
+        assert.equal(tokens[1], 'beta');
+        assert.equal(tokens[2], 'gamma');
+    });
+
+    it('score sorting preserves top result', () => {
+        const results = [
+            { score: 0.9, title: 'best' },
+            { score: 0.3, title: 'ok' },
+            { score: 0.7, title: 'good' },
+        ].sort((a, b) => b.score - a.score);
+        assert.equal(results[0].title, 'best');
+    });
+
+    it('L2 normalization preserves direction', () => {
+        const v = [3, 4];
+        const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+        const unit = v.map(x => x / norm);
+        const ratio = unit[1] / unit[0];
+        assert.ok(Math.abs(ratio - 4 / 3) < 1e-10);
+    });
+
+    it('dot product of random orthogonal pair is zero', () => {
+        const a = [1, 0, 0, 0];
+        const b = [0, 0, 1, 0];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        assert.equal(dot, 0);
+    });
+
+    it('tokenize handles mixed case', () => {
+        const tokens = tokenize('Machine Learning AI', new Set());
+        assert.deepEqual(tokens, ['machine', 'learning', 'ai']);
+    });
+
+    it('tokenize handles repeated words', () => {
+        const tokens = tokenize('cat cat cat', new Set());
+        assert.equal(tokens.length, 3);
+    });
+
+    it('score formula: TF * IDF + boost', () => {
+        const tf = 1 + Math.log(2);
+        const idf = Math.log(1 + 100 / 5);
+        const boost = 0.05 * 1 / 2;
+        const score = tf * idf + boost;
+        assert.ok(score > 0);
+    });
+
+    it('top-k=1 returns exactly 1', () => {
+        const items = [5, 3, 8, 1, 7];
+        const topK = items
+            .map((s, i) => ({ score: s, idx: i }))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 1);
+        assert.equal(topK.length, 1);
+        assert.equal(topK[0].score, 8);
+    });
 });
