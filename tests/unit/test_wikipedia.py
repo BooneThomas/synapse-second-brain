@@ -311,3 +311,50 @@ class TestExclusionRules:
     def test_other_pageprops_ignored(self) -> None:
         excluded, _ = _is_excluded("Normal title", {"wikibase_item": "Q123"})
         assert not excluded
+
+    def test_index_of_prefix_excluded(self) -> None:
+        excluded, reason = _is_excluded("Index of chemistry articles", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_outline_of_prefix_excluded(self) -> None:
+        excluded, reason = _is_excluded("Outline of computer science", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_timeline_of_prefix_excluded(self) -> None:
+        excluded, reason = _is_excluded("Timeline of World War II", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_glossary_of_prefix_excluded(self) -> None:
+        excluded, reason = _is_excluded("Glossary of biology", {})
+        assert excluded
+        assert "prefix" in reason
+
+    def test_disambiguation_pageprops(self) -> None:
+        excluded, reason = _is_excluded("Mercury", {"disambiguation": ""})
+        assert excluded
+        assert reason == "disambiguation"
+
+    def test_multiple_pageprops_disambiguation_wins(self) -> None:
+        excluded, reason = _is_excluded("Test", {"disambiguation": "", "wikibase_item": "Q1"})
+        assert excluded
+        assert reason == "disambiguation"
+
+    def test_title_with_numbers_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("HTTP 404", {})
+        assert not excluded
+
+    def test_returns_tuple(self) -> None:
+        result = _is_excluded("Test", {})
+        assert isinstance(result, tuple)
+        assert len(result) == 2
+
+    def test_reason_is_string(self) -> None:
+        _, reason = _is_excluded("Test", {})
+        assert isinstance(reason, str)
+
+    def test_excluded_is_bool(self) -> None:
+        excluded, _ = _is_excluded("Test", {})
+        assert isinstance(excluded, bool)

@@ -637,3 +637,81 @@ def test_note_tags_roundtrip(tmp_path: Path) -> None:
     write_corpus(notes, tmp_path / "corpus")
     loaded = read_corpus(tmp_path / "corpus")
     assert loaded[0].tags == ["x", "y"]
+
+
+def test_note_equality_same_fields() -> None:
+    a = Note(id="x", title="T", description="d", text="t", url="u", source="s")
+    b = Note(id="x", title="T", description="d", text="t", url="u", source="s")
+    assert a == b
+
+
+def test_note_inequality_different_id() -> None:
+    a = Note(id="x", title="T", description="d", text="t", url="u", source="s")
+    b = Note(id="y", title="T", description="d", text="t", url="u", source="s")
+    assert a != b
+
+
+def test_corpus_roundtrip_preserves_descriptions(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id=f"n{i}", title=f"T{i}", description=f"desc-{i}",
+            text="t", url="u", source="test",
+        )
+        for i in range(5)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    for n in loaded:
+        assert "desc-" in n.description
+
+
+def test_corpus_roundtrip_preserves_text(tmp_path: Path) -> None:
+    notes = [Note(
+        id="1", title="T", description="d",
+        text="Hello world body", url="u", source="test",
+    )]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].text == "Hello world body"
+
+
+def test_corpus_roundtrip_preserves_urls(tmp_path: Path) -> None:
+    notes = [Note(
+        id="1", title="T", description="d",
+        text="t", url="https://example.com/test", source="test",
+    )]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].url == "https://example.com/test"
+
+
+def test_note_with_empty_strings() -> None:
+    n = Note(id="", title="", description="", text="", url="", source="")
+    assert n.id == ""
+    assert n.title == ""
+
+
+def test_note_extra_with_nested_dict() -> None:
+    n = Note(
+        id="x", title="T", description="d", text="t",
+        url="u", source="s", extra={"nested": {"key": "val"}},
+    )
+    assert n.extra["nested"]["key"] == "val"
+
+
+def test_note_links_are_strings() -> None:
+    n = Note(
+        id="x", title="T", description="d", text="t",
+        url="u", source="s", links=["a", "b"],
+    )
+    for link in n.links:
+        assert isinstance(link, str)
+
+
+def test_note_tags_are_strings() -> None:
+    n = Note(
+        id="x", title="T", description="d", text="t",
+        url="u", source="s", tags=["a", "b"],
+    )
+    for tag in n.tags:
+        assert isinstance(tag, str)
