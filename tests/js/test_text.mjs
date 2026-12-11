@@ -562,4 +562,76 @@ describe('tokenize', () => {
         assert.ok(tokens.includes('pair'));
         assert.ok(tokens.includes('data'));
     });
+
+    it('handles arrows and operators', () => {
+        const tokens = tokenize('input -> output => result', STOPS);
+        assert.ok(tokens.includes('input'));
+        assert.ok(tokens.includes('output'));
+        assert.ok(tokens.includes('result'));
+    });
+
+    it('handles HTML entities', () => {
+        const tokens = tokenize('alpha &amp; beta &lt; gamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+        assert.ok(tokens.includes('gamma'));
+    });
+
+    it('handles path-like strings', () => {
+        const tokens = tokenize('src/components/button.tsx', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles version strings', () => {
+        const tokens = tokenize('version 2.0.1 release', STOPS);
+        assert.ok(tokens.includes('version'));
+        assert.ok(tokens.includes('release'));
+    });
+
+    it('handles quoted phrases', () => {
+        const tokens = tokenize('"machine learning" is "cool"', STOPS);
+        assert.ok(tokens.includes('machine'));
+        assert.ok(tokens.includes('learning'));
+        assert.ok(tokens.includes('cool'));
+    });
+
+    it('handles apostrophe possessive', () => {
+        const tokens = tokenize("turing's machine", STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles contraction', () => {
+        const tokens = tokenize("don't can't won't", STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles markdown headers', () => {
+        const tokens = tokenize('## Section Title', STOPS);
+        assert.ok(tokens.includes('section'));
+        assert.ok(tokens.includes('title'));
+    });
+
+    it('handles comma-separated list', () => {
+        const tokens = tokenize('alpha, beta, gamma, delta', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+        assert.ok(tokens.includes('gamma'));
+        assert.ok(tokens.includes('delta'));
+    });
+
+    it('handles pipe-delimited data', () => {
+        const tokens = tokenize('column1|column2|column3', STOPS);
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('result array is always flat', () => {
+        const tokens = tokenize('deeply nested structure', STOPS);
+        assert.ok(tokens.every(t => typeof t === 'string'));
+    });
+
+    it('handles surrogate pairs (emoji)', () => {
+        const tokens = tokenize('test 🧠 brain', STOPS);
+        assert.ok(tokens.includes('test'));
+        assert.ok(tokens.includes('brain'));
+    });
 });
