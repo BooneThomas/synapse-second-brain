@@ -88,3 +88,17 @@ class TestEdges:
         result = compute_edges(notes, node_vectors=vectors)
         assert len(result["display_pairs"]) > 0
         assert len(result["display_pairs"]) <= len(result["all_pairs"])
+
+    def test_adjacency_symmetric(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        adj = result["adjacency"]
+        for i, neighbors in enumerate(adj):
+            for j in neighbors:
+                assert i in adj[j], f"node {j} links to {i} but not vice versa"
+
+    def test_degree_matches_adjacency(self) -> None:
+        notes = _make_linked_notes()
+        result = compute_edges(notes)
+        for i, degree in enumerate(result["degrees"]):
+            assert degree == len(result["adjacency"][i])

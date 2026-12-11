@@ -79,6 +79,15 @@ describe('search formula components', () => {
         assert.ok(norm < 1e-10, 'zero vector has zero norm');
     });
 
+    it('TF-IDF weight increases with term frequency', () => {
+        const idf = 2.0;
+        const w1 = (1 + Math.log(1)) * idf;
+        const w2 = (1 + Math.log(2)) * idf;
+        const w3 = (1 + Math.log(3)) * idf;
+        assert.ok(w1 < w2);
+        assert.ok(w2 < w3);
+    });
+
     it('title boost is partial for partial match', () => {
         const queryTokens = new Set(['deep', 'reinforcement', 'learning']);
         const titleTokens = new Set(['reinforcement', 'learning']);

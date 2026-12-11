@@ -111,3 +111,21 @@ def test_note_defaults() -> None:
     assert note.tags == []
     assert note.source == ""
     assert note.extra == {}
+
+
+def test_large_corpus_sorted(tmp_path: Path) -> None:
+    notes = [
+        Note(
+            id=f"n:{i:04d}",
+            title=f"Title {i:04d}",
+            description="",
+            text="t",
+            url="u",
+            source="test",
+        )
+        for i in range(100, 0, -1)
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    ids = [n.id for n in loaded]
+    assert ids == sorted(ids)
