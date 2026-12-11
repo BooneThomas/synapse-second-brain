@@ -469,4 +469,41 @@ describe('search formula components', () => {
         const withoutStops = tokenize('the theory of computation and the limits of algorithms', new Set());
         assert.ok(withStops.length < withoutStops.length);
     });
+
+    it('sparse vector dot product works correctly', () => {
+        const a = new Float32Array(48);
+        const b = new Float32Array(48);
+        a[0] = 1; b[0] = 1;
+        a[47] = 0.5; b[47] = 0.5;
+        let dot = 0;
+        for (let i = 0; i < 48; i++) dot += a[i] * b[i];
+        assert.ok(Math.abs(dot - 1.25) < 1e-6);
+    });
+
+    it('scoring many documents preserves order', () => {
+        const scores = Array.from({ length: 100 }, (_, i) => i / 100);
+        const sorted = [...scores].sort((a, b) => b - a);
+        assert.equal(sorted[0], 0.99);
+        assert.equal(sorted[sorted.length - 1], 0);
+    });
+
+    it('TF-IDF weight is always non-negative for positive counts', () => {
+        for (let count = 1; count <= 10; count++) {
+            for (const idf of [0, 0.5, 1.0, 5.0]) {
+                const w = (1 + Math.log(count)) * idf;
+                assert.ok(w >= 0);
+            }
+        }
+    });
+
+    it('cosine similarity is scale invariant', () => {
+        const a = [1, 2, 3];
+        const b = [4, 5, 6];
+        const a2 = a.map(v => v * 10);
+        const cos1 = a.reduce((s, v, i) => s + v * b[i], 0) /
+            (Math.sqrt(a.reduce((s, v) => s + v * v, 0)) * Math.sqrt(b.reduce((s, v) => s + v * v, 0)));
+        const cos2 = a2.reduce((s, v, i) => s + v * b[i], 0) /
+            (Math.sqrt(a2.reduce((s, v) => s + v * v, 0)) * Math.sqrt(b.reduce((s, v) => s + v * v, 0)));
+        assert.ok(Math.abs(cos1 - cos2) < 1e-6);
+    });
 });

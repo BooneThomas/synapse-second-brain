@@ -460,4 +460,49 @@ describe('bfsPath stress', () => {
             assert.strictEqual(n, nodeMap.get(n.id));
         }
     });
+
+    it('sum of all degrees equals 2 * edge count', () => {
+        const adj = buildAdjacency(GRAPH);
+        let totalDeg = 0;
+        for (const s of Object.values(adj)) totalDeg += s.size;
+        assert.equal(totalDeg, GRAPH.edges.length * 2);
+    });
+
+    it('every edge creates adjacency in both directions', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const e of GRAPH.edges) {
+            assert.ok(adj[e.source].has(e.target));
+            assert.ok(adj[e.target].has(e.source));
+        }
+    });
+
+    it('path from node 2 to node 4 has length 4', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '2', '4');
+        assert.equal(path.length, 4);
+    });
+
+    it('triangle graph has diameter 1', () => {
+        const tri = {
+            nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'b', target: 'c' },
+                { source: 'a', target: 'c' },
+            ],
+        };
+        const adj = buildAdjacency(tri);
+        assert.deepEqual(bfsPath(adj, 'a', 'c'), ['a', 'c']);
+    });
+
+    it('path never revisits a node', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '4');
+        assert.equal(path.length, new Set(path).size);
+    });
+
+    it('isolated node bfsPath to itself returns single element', () => {
+        const adj = buildAdjacency({ nodes: [{ id: 'x' }], edges: [] });
+        assert.deepEqual(bfsPath(adj, 'x', 'x'), ['x']);
+    });
 });

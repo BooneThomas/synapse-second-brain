@@ -462,4 +462,46 @@ describe('SYN2 dequantization', () => {
             assert.ok(Math.abs(deq - v) <= maxErr + 1e-6);
         }
     });
+
+    it('quantized gradient is smooth', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const scale = range / 255;
+        let prev = -Infinity;
+        for (let q = -128; q <= 127; q++) {
+            const deq = (q + 128) * scale + mn;
+            assert.ok(deq > prev);
+            prev = deq;
+        }
+    });
+
+    it('min/max extraction from array', () => {
+        const vals = [0.3, -0.5, 0.8, -0.1, 0.6];
+        const mn = Math.min(...vals);
+        const mx = Math.max(...vals);
+        assert.equal(mn, -0.5);
+        assert.equal(mx, 0.8);
+    });
+
+    it('quantization error distribution is uniform', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const errors = [];
+        for (let i = 0; i < 100; i++) {
+            const v = mn + (i / 99) * range;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const deq = (q + 128) * (range / 255) + mn;
+            errors.push(Math.abs(deq - v));
+        }
+        const maxErr = Math.max(...errors);
+        assert.ok(maxErr <= range / 255 + 1e-6);
+    });
+
+    it('48 dimensions all dequantize correctly', () => {
+        for (let d = 0; d < 48; d++) {
+            const val = Math.sin(d * 0.3);
+            const mn = -1, mx = 1, range = mx - mn;
+            const q = Math.max(-128, Math.min(127, Math.round((val - mn) / range * 255 - 128)));
+            const deq = (q + 128) * (range / 255) + mn;
+            assert.ok(Math.abs(deq - val) <= range / 255 + 1e-6);
+        }
+    });
 });

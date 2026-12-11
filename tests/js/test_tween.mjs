@@ -215,4 +215,25 @@ describe('easeInOutCubic', () => {
             assert.ok(v >= -1e-10 && v <= 1 + 1e-10);
         }
     });
+
+    it('t=0.01 is very small', () => {
+        assert.ok(easeInOutCubic(0.01) < 0.01);
+    });
+
+    it('t=0.99 is close to 1', () => {
+        assert.ok(easeInOutCubic(0.99) > 0.99);
+    });
+
+    it('cubic growth: f(2x) > 2*f(x) for small x', () => {
+        const x = 0.1;
+        assert.ok(easeInOutCubic(2 * x) > 2 * easeInOutCubic(x));
+    });
+
+    it('two consecutive values never differ by more than 0.03', () => {
+        for (let i = 0; i < 1000; i++) {
+            const a = easeInOutCubic(i / 1000);
+            const b = easeInOutCubic((i + 1) / 1000);
+            assert.ok(Math.abs(b - a) < 0.03, `big jump at ${i}`);
+        }
+    });
 });
