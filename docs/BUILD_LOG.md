@@ -1018,3 +1018,15 @@ index still uses LSA (TF-IDF + SVD) because it must run in the browser without a
 ### Key Files
 - `scripts/record_video.py` — Playwright-based recorder
 - `docs/screenshots/showcase.webm` — output video
+
+## Final Test Summary
+
+| Suite | Count | Status |
+|---|---|---|
+| Python unit tests | 105 | All pass |
+| JavaScript unit tests | 39 | All pass |
+| Browser parity test | 1 | Pass (marker: `browser`) |
+| ruff check | — | Clean |
+| ruff format | — | Clean |
+| mypy (strict) | — | Clean (18 source files) |
+| Visual check | 8 screenshots | All pass (blank-canvas + console errors) |

@@ -40,8 +40,8 @@ sudo dnf install -y nss atk at-spi2-atk cups-libs libdrm libxkbcommon \
 | Check | Status | Notes |
 |---|---|---|
 | Chromium launch | OK | `--use-angle=swiftshader --enable-unsafe-swiftshader --no-sandbox` |
-| WebGL rendering | Pending | Verified with toolchain screenshot |
-| Screenshot capture | Pending | JPEG via Playwright |
+| WebGL rendering | OK | Verified with SwiftShader, 8 visual check screenshots |
+| Screenshot capture | OK | JPEG via Playwright (1280×800) |
 
 ## Pinned Dependencies
 

@@ -3,7 +3,6 @@ sources:
   - type: markdown
     folders:
       - ~/Documents/notes            # your Obsidian vault or notes folder
-      # - ~/projects/my-repo          # a repository
     ignore_globs:
       - ".git/**"
       - ".obsidian/**"
@@ -12,6 +11,11 @@ sources:
       - "**/.pytest_cache/**"
     folder_nodes: false
     drop_code_blocks: true
+  # Uncomment to also include a code repository:
+  # - type: repository
+  #   folders:
+  #     - ~/projects/my-repo
+  #   folder_nodes: true
 output_dir: local/my-brain
 corpus_dir: local/my-brain/corpus
 cache_dir: local/my-brain/cache

@@ -58,7 +58,7 @@
 - [x] `configs/my-brain.example.yaml`
 - [x] `scripts/reproduce.sh`
 - [x] README with hero screenshot (pending screenshot)
-- [x] Clean-clone check (88 Python tests, 39 JS tests, ruff, mypy, fixture build — all pass)
+- [x] Clean-clone check (105 Python tests, 39 JS tests, ruff, mypy, fixture build — all pass)
 - [x] GLOSSARY complete
 - [x] `docs/STUDY_GUIDE.md` in Dutch
 

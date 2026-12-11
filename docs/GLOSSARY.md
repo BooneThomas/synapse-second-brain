@@ -98,5 +98,8 @@ Mapping floating-point values to 8-bit integers. For each dimension: `q = round(
 ## Sentence-Transformers
 A library that produces dense vector representations of text using transformer neural networks. Used optionally in Synapse for UMAP layout (not for in-browser search, which stays LSA). The default model `all-MiniLM-L6-v2` produces 384-dimensional vectors.
 
+## Recency Glow
+A brightness modulation based on file modification time (`mtime`). In personal mode, recently modified notes glow brighter than older ones. The vertex shader reads an `aRecency` attribute (0–1 range, where 1 = most recent) and scales the base brightness accordingly.
+
 ## Repository Source
 A Synapse source type that ingests code repositories. README files become hub notes, Python module/class/function docstrings become content notes. Configured with `type: repository` in the config.
