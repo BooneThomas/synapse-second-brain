@@ -22,6 +22,15 @@ class TestBlankCanvas:
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
 
+    def test_gradient_dark_is_blank(self) -> None:
+        """A subtle dark gradient (like our background) should still be blank."""
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        for y in range(100):
+            val = 8 + y // 10
+            arr[y, :] = [val, val, val + 2]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
     def test_scene_like_is_not_blank(self) -> None:
         """An image with a dark background and many bright spots (like a 3D scene)."""
         arr = np.full((200, 200, 3), 10, dtype=np.uint8)
