@@ -2,7 +2,24 @@
 
 import numpy as np
 
-from synapse.brain import _inside_brain, _sample_shell_points
+from synapse.brain import _inside_brain, _inside_ellipsoid, _sample_shell_points
+
+
+class TestEllipsoid:
+    def test_center_is_inside(self) -> None:
+        center = np.array([0.0, 0.0, 0.0])
+        radii = np.array([10.0, 20.0, 15.0])
+        assert _inside_ellipsoid(center, center, radii) is True
+
+    def test_outside_point(self) -> None:
+        center = np.array([0.0, 0.0, 0.0])
+        radii = np.array([10.0, 10.0, 10.0])
+        assert _inside_ellipsoid(np.array([20.0, 0.0, 0.0]), center, radii) is False
+
+    def test_on_surface(self) -> None:
+        center = np.array([0.0, 0.0, 0.0])
+        radii = np.array([10.0, 10.0, 10.0])
+        assert _inside_ellipsoid(np.array([10.0, 0.0, 0.0]), center, radii) is True
 
 
 class TestBrainVolume:
