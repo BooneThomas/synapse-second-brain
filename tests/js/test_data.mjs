@@ -80,6 +80,16 @@ describe('SYN2 dequantization', () => {
         }
     });
 
+    it('single value quantizes correctly', () => {
+        const val = 0.75;
+        const mn = 0.0, mx = 1.0;
+        const range = mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((val - mn) / range * 255 - 128)));
+        const scale = range / 255;
+        const deq = (q + 128) * scale + mn;
+        assert.ok(Math.abs(deq - val) <= range / 255 + 1e-6);
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

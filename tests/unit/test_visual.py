@@ -64,3 +64,13 @@ class TestBlankCanvas:
         arr += rng.randint(-3, 4, arr.shape).astype(np.uint8)
         img = Image.fromarray(arr)
         assert is_blank_canvas(img, bg_threshold=10.0) is True
+
+    def test_tiny_image(self) -> None:
+        img = Image.fromarray(np.zeros((1, 1, 3), dtype=np.uint8))
+        assert is_blank_canvas(img) is True
+
+    def test_mostly_dark_with_bright_corner(self) -> None:
+        arr = np.full((100, 100, 3), 5, dtype=np.uint8)
+        arr[95:100, 95:100] = 200
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True

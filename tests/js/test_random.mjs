@@ -54,3 +54,31 @@ describe('createRng', () => {
         assert.equal(a(), b());
     });
 });
+
+describe('mulberry32 distribution', () => {
+    it('covers all quartiles uniformly', () => {
+        const rng = mulberry32(7);
+        const bins = [0, 0, 0, 0];
+        const n = 10000;
+        for (let i = 0; i < n; i++) {
+            const v = rng();
+            bins[Math.min(3, Math.floor(v * 4))]++;
+        }
+        for (const b of bins) {
+            assert.ok(b > n * 0.2, `bin ${b} too low for uniform distribution`);
+            assert.ok(b < n * 0.3, `bin ${b} too high for uniform distribution`);
+        }
+    });
+
+    it('handles seed 0', () => {
+        const rng = mulberry32(0);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('handles negative seed', () => {
+        const rng = mulberry32(-1);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+});

@@ -143,6 +143,34 @@ def test_load_config_cluster_names(tmp_path: Path) -> None:
     assert cfg.cluster_names == {"0": "Neural Networks", "1": "Databases"}
 
 
+def test_load_config_missing_name(tmp_path: Path) -> None:
+    cfg_data = {
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    import pytest
+
+    with pytest.raises(KeyError):
+        load_config(str(cfg_file))
+
+
+def test_load_config_stopwords_file(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "sw",
+        "sources": [{"type": "markdown", "folders": ["/tmp"]}],
+        "output_dir": str(tmp_path / "out"),
+        "stopwords_file": "custom_stopwords.txt",
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.stopwords_file == "custom_stopwords.txt"
+
+
 def test_config_path_properties(tmp_path: Path) -> None:
     cfg_data = {
         "name": "paths",
