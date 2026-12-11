@@ -194,6 +194,23 @@ class TestEdges:
         result = compute_edges([center] + spokes)
         assert result["degrees"][0] == 3
 
+    def test_many_nodes_performance(self) -> None:
+        notes = [
+            Note(
+                id=f"n{i}",
+                title=f"N{i}",
+                description="",
+                text="t",
+                url="u",
+                links=[f"n{(i + 1) % 50}"],
+                source="test",
+            )
+            for i in range(50)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == 50
+        assert all(d >= 1 for d in result["degrees"])
+
     def test_all_pairs_sorted(self) -> None:
         notes = _make_linked_notes()
         result = compute_edges(notes)
