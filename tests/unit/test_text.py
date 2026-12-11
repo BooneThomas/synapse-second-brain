@@ -121,6 +121,36 @@ class TestTokenizerProperties:
         assert tokens == retokenized
 
 
+class TestTokenizerHypothesis:
+    """True property-based tests with hypothesis."""
+
+    @staticmethod
+    def test_never_returns_empty_string_token() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(max_size=200))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            tokens = tokenize(text)
+            assert all(len(t) > 0 for t in tokens)
+
+        _check()
+
+    @staticmethod
+    def test_all_tokens_lowercase() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(alphabet=st.characters(whitelist_categories=("L", "N", "Z")), max_size=200))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            tokens = tokenize(text)
+            assert all(t == t.lower() for t in tokens)
+
+        _check()
+
+
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:
         sw_file = tmp_path / "sw.txt"
