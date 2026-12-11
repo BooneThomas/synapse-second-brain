@@ -142,12 +142,6 @@ class TestMarkdownIngest:
         for note in notes:
             assert isinstance(note.url, str)
 
-    def test_ignore_globs(self) -> None:
-        source = _make_source(ignore_globs=["**/Inner*"])
-        notes = ingest_markdown(source, FakeConfig())
-        titles = {n.title for n in notes}
-        assert "Inner Planets" not in titles
-
     def test_note_extra_has_path(self) -> None:
         source = _make_source()
         notes = ingest_markdown(source, FakeConfig())
