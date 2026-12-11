@@ -110,3 +110,8 @@ class TestLSA:
         assert index["components"].shape == (8, len(vocab))
         assert index["idf"].shape == (len(vocab),)
         assert index["node_vectors"].shape == (20, 8)
+
+    def test_idf_all_positive(self) -> None:
+        notes = _make_notes(20)
+        _, _, _, _, idf = fit_lsa(notes, set(), n_components=8)
+        assert np.all(idf > 0)

@@ -75,3 +75,21 @@ def test_no_command_shows_help() -> None:
     )
     assert result.returncode == 0
     assert "ingest" in result.stdout
+
+
+def test_check_visual_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "check-visual", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_unknown_command_fails() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "nonexistent-cmd"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
