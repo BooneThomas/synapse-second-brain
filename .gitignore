@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+!site/vendor/three/build/
+.eggs/
+
+# Data (gitignored; rebuild from cache or API)
+data/
+local/
+
+# Environment and secrets
+.env
+.env.*
+
+# IDE and tools
+.claude/
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test results
+test-results/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Personal config
+configs/my-brain.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/

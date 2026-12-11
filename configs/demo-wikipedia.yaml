@@ -1,0 +1,13 @@
+name: "AI & Computer Science"
+sources:
+  - type: wikipedia
+    seeds_file: configs/wikipedia_seeds.txt
+    max_articles: 1500
+output_dir: site/data
+corpus_dir: data/corpus
+cache_dir: data/cache
+n_components: 48
+n_neighbors: 15
+min_dist: 0.15
+k_range: [8, 16]
+stopwords_file: configs/stopwords.txt

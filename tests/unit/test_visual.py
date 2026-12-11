@@ -1,0 +1,33 @@
+"""Tests for the visual check module (blank canvas detection)."""
+
+import numpy as np
+from PIL import Image
+
+from synapse.visual import is_blank_canvas
+
+
+class TestBlankCanvas:
+    def test_black_image_is_blank(self) -> None:
+        img = Image.fromarray(np.zeros((100, 100, 3), dtype=np.uint8))
+        assert is_blank_canvas(img) is True
+
+    def test_uniform_dark_is_blank(self) -> None:
+        arr = np.full((100, 100, 3), 10, dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_colorful_image_is_not_blank(self) -> None:
+        rng = np.random.RandomState(42)
+        arr = rng.randint(0, 255, (100, 100, 3), dtype=np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False
+
+    def test_scene_like_is_not_blank(self) -> None:
+        """An image with a dark background and many bright spots (like a 3D scene)."""
+        arr = np.full((200, 200, 3), 10, dtype=np.uint8)
+        rng = np.random.RandomState(42)
+        for _ in range(2000):
+            x, y = rng.randint(0, 200, 2)
+            arr[y, x] = [rng.randint(50, 255), rng.randint(50, 255), rng.randint(50, 255)]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is False

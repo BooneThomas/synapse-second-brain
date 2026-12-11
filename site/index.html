@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse — A living map of knowledge</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./vendor/three/build/three.module.js",
+            "three/addons/": "./vendor/three/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <!-- UI overlays -->
+    <div id="ui-top-left" class="ui-panel">
+        <h1 class="wordmark">Synapse</h1>
+        <p class="subtitle">A living map of AI &amp; computer science</p>
+        <p class="stats" id="stats-line"></p>
+    </div>
+
+    <div id="ui-top-center" class="ui-panel">
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Ask the brain…" autocomplete="off" />
+            <div id="search-results" class="search-results hidden"></div>
+        </div>
+    </div>
+
+    <div id="ui-top-right" class="ui-panel">
+        <div class="btn-group">
+            <button id="btn-brain" class="view-btn active" title="Brain view">Brain</button>
+            <button id="btn-galaxy" class="view-btn" title="Galaxy view">Galaxy</button>
+        </div>
+        <button id="btn-firing" class="icon-btn" title="Toggle firing (F)">Firing</button>
+        <button id="btn-reset" class="icon-btn" title="Reset view (R)">Reset</button>
+        <button id="btn-about" class="icon-btn" title="About">About</button>
+    </div>
+
+    <div id="side-panel" class="side-panel hidden">
+        <button id="panel-close" class="panel-close">&times;</button>
+        <h2 id="panel-title"></h2>
+        <p id="panel-description" class="panel-desc"></p>
+        <p id="panel-summary" class="panel-summary"></p>
+        <div id="panel-cluster" class="cluster-chip"></div>
+        <div id="panel-neighbors">
+            <h3>Connected thoughts</h3>
+            <ul id="neighbor-list"></ul>
+        </div>
+        <a id="panel-link" class="panel-link" target="_blank" rel="noopener">Open on Wikipedia</a>
+    </div>
+
+    <div id="legend" class="legend"></div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <h2>Synapse</h2>
+            <div class="loading-bar"><div id="loading-progress" class="loading-progress"></div></div>
+            <p id="loading-text">Loading…</p>
+        </div>
+    </div>
+
+    <!-- About modal -->
+    <div id="about-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <button id="about-close" class="panel-close">&times;</button>
+            <h2>About Synapse</h2>
+            <div id="about-body"></div>
+        </div>
+    </div>
+
+    <!-- Data banner -->
+    <div id="data-banner" class="data-banner hidden"></div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

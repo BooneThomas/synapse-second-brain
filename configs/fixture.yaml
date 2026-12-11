@@ -1,0 +1,14 @@
+name: "Solar System (fixture)"
+sources:
+  - type: markdown
+    folders:
+      - tests/fixture/vault
+    drop_code_blocks: true
+output_dir: site/data
+corpus_dir: data/corpus-fixture
+cache_dir: data/cache-fixture
+n_components: 8
+n_neighbors: 5
+min_dist: 0.15
+k_range: [2, 5]
+stopwords_file: configs/stopwords.txt

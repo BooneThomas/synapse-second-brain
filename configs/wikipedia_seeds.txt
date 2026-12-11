@@ -1,0 +1,48 @@
+# Seed articles for the demo corpus
+# Each line is a Wikipedia article title (redirects are resolved automatically)
+Artificial intelligence
+Machine learning
+Deep learning
+Neural network (machine learning)
+Transformer (deep learning architecture)
+Large language model
+Natural language processing
+Computer vision
+Reinforcement learning
+Generative artificial intelligence
+Statistics
+Probability theory
+Linear algebra
+Mathematical optimization
+Algorithm
+Data structure
+Computational complexity theory
+Theory of computation
+Database
+SQL
+Graph theory
+Graph database
+Data engineering
+Data warehouse
+Big data
+Apache Spark
+Cloud computing
+Distributed computing
+Computer security
+Cryptography
+Operating system
+Computer network
+Software engineering
+Programming language
+Python (programming language)
+Information retrieval
+Recommender system
+Data visualization
+Human–computer interaction
+Robotics
+Quantum computing
+Neuroscience
+Human brain
+Cognitive science
+Philosophy of artificial intelligence
+Ethics of artificial intelligence

@@ -1,0 +1,22 @@
+name: "My Second Brain"
+sources:
+  - type: markdown
+    folders:
+      - ~/Documents/notes            # your Obsidian vault or notes folder
+      # - ~/projects/my-repo          # a repository
+    ignore_globs:
+      - ".git/**"
+      - ".obsidian/**"
+      - "node_modules/**"
+      - ".venv/**"
+      - "**/.pytest_cache/**"
+    folder_nodes: false
+    drop_code_blocks: true
+output_dir: local/my-brain
+corpus_dir: local/my-brain/corpus
+cache_dir: local/my-brain/cache
+n_components: 48
+n_neighbors: 15
+min_dist: 0.15
+k_range: [4, 12]
+stopwords_file: configs/stopwords.txt
