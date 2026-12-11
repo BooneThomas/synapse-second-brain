@@ -1,0 +1,78 @@
+{
+  "candidates_checked": 17507,
+  "extract_length_max": 1217,
+  "extract_length_mean": 902,
+  "extract_length_median": 1071,
+  "extract_length_min": 36,
+  "extract_share": 0.928,
+  "links_per_article_max": 916,
+  "links_per_article_mean": 130.4,
+  "links_per_article_median": 76,
+  "links_per_article_min": 0,
+  "seeds_resolved": 46,
+  "seeds_unresolved": 0,
+  "top_15_by_links": [
+    {
+      "link_count": 916,
+      "title": "Artificial intelligence"
+    },
+    {
+      "link_count": 757,
+      "title": "Machine learning"
+    },
+    {
+      "link_count": 697,
+      "title": "Lists of open-source artificial intelligence software"
+    },
+    {
+      "link_count": 683,
+      "title": "Neuro-symbolic AI"
+    },
+    {
+      "link_count": 676,
+      "title": "Reinforcement learning"
+    },
+    {
+      "link_count": 624,
+      "title": "Artificial Intelligence Cold War"
+    },
+    {
+      "link_count": 583,
+      "title": "Large language model"
+    },
+    {
+      "link_count": 572,
+      "title": "Knowledge representation and reasoning"
+    },
+    {
+      "link_count": 565,
+      "title": "Generative pre-trained transformer"
+    },
+    {
+      "link_count": 548,
+      "title": "Transformer (deep learning)"
+    },
+    {
+      "link_count": 539,
+      "title": "Deep learning"
+    },
+    {
+      "link_count": 536,
+      "title": "Data mining"
+    },
+    {
+      "link_count": 513,
+      "title": "Generative AI"
+    },
+    {
+      "link_count": 511,
+      "title": "Neural network (machine learning)"
+    },
+    {
+      "link_count": 498,
+      "title": "Data augmentation"
+    }
+  ],
+  "total_notes": 1500,
+  "with_extract": 1392
+}
