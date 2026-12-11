@@ -633,4 +633,75 @@ describe('bfsPath stress', () => {
         const graphIds = new Set(GRAPH.nodes.map(n => n.id));
         assert.deepEqual(adjIds, graphIds);
     });
+
+    it('path from node to itself is length 1', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '1', '1', 10);
+        assert.ok(path !== null);
+        assert.equal(path.length, 1);
+    });
+
+    it('adjacency sets contain only valid node IDs', () => {
+        const adj = buildAdjacency(GRAPH);
+        const validIds = new Set(GRAPH.nodes.map(n => n.id));
+        for (const [, neighbors] of Object.entries(adj)) {
+            for (const nid of neighbors) {
+                assert.ok(validIds.has(nid));
+            }
+        }
+    });
+
+    it('complete graph diameter is 1', () => {
+        const n = 5;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = [];
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                edges.push({ source: `${i}`, target: `${j}` });
+            }
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                const path = bfsPath(adj, `${i}`, `${j}`, n);
+                assert.equal(path.length, 2);
+            }
+        }
+    });
+
+    it('tree graph has expected path lengths', () => {
+        const nodes = [{ id: 'root' }, { id: 'l' }, { id: 'r' }, { id: 'll' }, { id: 'lr' }];
+        const edges = [
+            { source: 'root', target: 'l' },
+            { source: 'root', target: 'r' },
+            { source: 'l', target: 'll' },
+            { source: 'l', target: 'lr' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, 'll', 'r', 10);
+        assert.ok(path !== null);
+        assert.equal(path.length, 4);
+    });
+
+    it('getNeighbours returns empty for isolated node', () => {
+        const graph = {
+            nodes: [{ id: 'a' }, { id: 'b' }],
+            edges: [],
+        };
+        const result = getNeighbours(graph, 'a');
+        assert.equal(result.length, 0);
+    });
+
+    it('buildAdjacency handles empty graph', () => {
+        const adj = buildAdjacency({ nodes: [], edges: [] });
+        assert.deepEqual(Object.keys(adj), []);
+    });
+
+    it('path respects maxHops', () => {
+        const nodes = Array.from({ length: 10 }, (_, i) => ({ id: `${i}` }));
+        const edges = nodes.slice(0, 9).map((_, i) => ({ source: `${i}`, target: `${i + 1}` }));
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '9', 3);
+        assert.equal(path, null);
+    });
 });

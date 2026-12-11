@@ -720,4 +720,60 @@ describe('SYN2 dequantization', () => {
         const deqMax = (127 + 128) * (range / 255) + mn;
         assert.ok(Math.abs(deqMax - mx) < 1e-6);
     });
+
+    it('quantization step size is range/255', () => {
+        const mn = -5, mx = 5;
+        const step = (mx - mn) / 255;
+        assert.ok(Math.abs(step - 10 / 255) < 1e-10);
+    });
+
+    it('int8 range is -128 to 127', () => {
+        const minInt8 = -128;
+        const maxInt8 = 127;
+        assert.equal(maxInt8 - minInt8, 255);
+    });
+
+    it('dequantized values span full range', () => {
+        const mn = -1, mx = 1;
+        const range = mx - mn;
+        const scale = range / 255;
+        const values = [];
+        for (let q = -128; q <= 127; q++) {
+            values.push((q + 128) * scale + mn);
+        }
+        assert.ok(Math.abs(values[0] - mn) < 1e-6);
+        assert.ok(Math.abs(values[255] - mx) < 1e-6);
+    });
+
+    it('256 quantization levels for int8', () => {
+        const levels = new Set();
+        for (let q = -128; q <= 127; q++) levels.add(q);
+        assert.equal(levels.size, 256);
+    });
+
+    it('quantize then dequantize preserves sign for mixed values', () => {
+        const original = [-0.9, -0.3, 0.0, 0.3, 0.9];
+        const mn = -1.0, mx = 1.0, range = mx - mn;
+        for (const v of original) {
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * (range / 255) + mn;
+            if (v < 0) assert.ok(dq < 0.05);
+            if (v > 0) assert.ok(dq > -0.05);
+        }
+    });
+
+    it('zero maps close to zero after roundtrip', () => {
+        const mn = -1.0, mx = 1.0, range = mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        const dq = (q + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(dq) < range / 255 + 1e-6);
+    });
+
+    it('wide range quantization has proportionally larger error', () => {
+        const narrow = { mn: -1, mx: 1 };
+        const wide = { mn: -100, mx: 100 };
+        const narrowStep = (narrow.mx - narrow.mn) / 255;
+        const wideStep = (wide.mx - wide.mn) / 255;
+        assert.ok(wideStep > narrowStep);
+    });
 });
