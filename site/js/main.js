@@ -106,13 +106,20 @@ async function init() {
     // Try to load data
     try {
         updateLoadingText('Loading data…');
+        updateLoadingProgress(10);
         const data = await loadData(dataPath);
+        updateLoadingProgress(50);
         graphData = data.graph;
         searchIndex = data.searchIndex;
         shellData = data.shellPoints;
+        updateLoadingText('Building graph…');
+        updateLoadingProgress(70);
         adjacency = buildAdjacency(graphData);
         await loadStopwords(dataPath);
+        updateLoadingText('Rendering…');
+        updateLoadingProgress(90);
         buildScene();
+        updateLoadingProgress(100);
     } catch (e) {
         console.warn('No data package found, showing placeholder:', e.message);
         createPlaceholderScene();
@@ -677,6 +684,11 @@ function hideLoading() {
 function updateLoadingText(text) {
     const el = document.getElementById('loading-text');
     if (el) el.textContent = text;
+}
+
+function updateLoadingProgress(pct) {
+    const el = document.getElementById('loading-progress');
+    if (el) el.style.width = pct + '%';
 }
 
 function setupTestHooks() {

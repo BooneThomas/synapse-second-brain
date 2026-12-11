@@ -1,66 +1,36 @@
 # Session Notes
 
 ## Current State
-- **Phase:** All code complete (0-8), waiting for shared lock to run demo build and visual checks
-- **Last updated:** 2026-12-11 06:25 CET
-- **Next step:** Lock frees → demo build runs → visual checks → eval run → fill in real numbers
-- **Lock holder:** fifteen-minute-city download (Overpass API down, attempt 40+, retries every 120s)
-- **Demo build:** queued with flock --timeout 3600 (background job b9ylhurhv)
+- **Phase:** All code complete (0-8), vendor fix applied, visual improvements done
+- **Last updated:** 2026-12-11 06:50 CET
+- **Next step:** Visual check (background job b2ylza21u, flock --timeout 600)
+- **Lock holder:** fifteen-minute-city download (new process, PID 197550, Overpass API down)
 
-## Completed Code
-- Phase 0: Full skeleton, vendored three.js, CLI, Playwright, CI/Pages workflows
-- Phase 1: Wikipedia ingest (1500 articles), Markdown source, DATA.md, snapshot.json
-- Phase 2: text.py, embed.py, layout.py, clusters.py, edges.py, export.py, searcheval.py, pipeline.py
-- Phase 3: index.html, style.css, main.js, all scene modules (nodes, edges, starfield, shell, labels, view)
-- Phase 4: brain.py, shell.js, view.js (morph), view toggle
-- Phase 5: Raycasting, hover, select, side panel, legend, keyboard shortcuts, fly-to
-- Phase 6: text.js, search.js, pulse.js, search UI, graph.js
-- Phase 7: Intro boot sequence, About modal, reduced motion, WebGL fallback, favicon, OG tags
-- Phase 8: my-brain.example.yaml, reproduce.sh, README, STUDY_GUIDE.md (Dutch), GLOSSARY
-
-## Completed Docs
-- BUILD_LOG.md: Phases 0-7 documented
-- EVALUATION.md: template with pending numbers
-- PROGRESS.md: checkboxes updated
-- All 11 ADRs
-- GLOSSARY: 24 terms
-- DATA.md, ENVIRONMENT.md, OPEN_DECISIONS.md
+## Key Fixes This Session
+- Fixed missing three.js vendor files (ShaderPass.js, MaskPass.js, OutputShader.js)
+- Fixed fixture test overwriting demo results/ files (added results_dir param)
+- Visual improvements: wider node halo, stronger bloom, subtler starfield
+- Added FPS debug overlay (?debug=1), loading progress bar
 
 ## Tests
-- 79 Python tests passing (pytest)
-- 36 JavaScript tests passing (node --test)
-- ruff clean, mypy clean
+- 79 Python tests, 36 JS tests, ruff clean, mypy clean
 
 ## Commits
-- d08df2f Phase 0 complete
-- 5d4b4eb Tests, ADRs 003-007, layout fix
-- cd7b903 Eval queries committed
-- 16704a7 Data card, scene modules, browser search
-- 463fef6 Phase 1 build log, ADRs 008-011, glossary
-- f38a908 Fix search.bin, pulse animation, intro sequence
-- 4ec7cbc README, Dutch study guide, export/data loader fixes
-- 677ea73 Add favicon and Open Graph meta tags
-- 6c33056 Add JS unit tests, evaluation template, build log through Phase 7
-- 9d25a33 Expand visual check to capture multiple screenshots
-- 7cc1364 Document Phase 8 build log, update session notes
-- 873ecaf Add search formula tests, detect site data in visual check
+- d01259a Export session logs
+- 1e0aada Fix fixture test overwriting demo results
+- a70aeb5 Fix missing vendor files, improve visual quality
+- 2e70136 Update build log and progress with real results
+- b3dfe6f Add search eval results, H4 fails honestly
+- 3fa66f4 Add demo build results and fill evaluation numbers
 - 2d8e705 Fix view-aware labels and pulse positions
 
-## Background Jobs
-- b9ylhurhv: demo build (flock --timeout 3600, waiting for lock)
-Lock held by PID 179745 (fifteen-minute-city download, Overpass API down)
-
-## Remaining Work (once lock frees)
-1. Demo build completes → site/data/ populated
-2. Run visual check → capture screenshots
-3. Visual iterations (at least 2) on the look
-4. Run eval → results/search_eval.json → fill EVALUATION.md numbers
-5. Fill real numbers in README, STUDY_GUIDE.md
-6. brain_neighbourhood.json from demo build
-7. Phase 8 BUILD_LOG section
-8. Clean-clone check in /tmp
-9. og.jpg from screenshot
-10. MORNING_REPORT.md (Dutch) during wrap-up
+## Remaining Work
+1. Visual check screenshots (blocked by lock — retrying with 10-min timeout)
+2. Visual improvement iterations (at least 2 for Phases 3, 4, 7)
+3. og.jpg from best screenshot
+4. Browser-Python parity test
+5. BUILD_LOG visual check sections
+6. MORNING_REPORT.md (Dutch) during wrap-up
 
 ## Push Status
-- Last push: 6c33056 (all current work pushed)
+- Last push: d01259a
