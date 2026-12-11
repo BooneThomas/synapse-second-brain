@@ -181,4 +181,12 @@ describe('easeInOutCubic', () => {
     it('easeInOutCubic(0.5) is exactly 0.5', () => {
         assert.equal(easeInOutCubic(0.5), 0.5);
     });
+
+    it('sum of f(t) and f(1-t) is always 1', () => {
+        for (let i = 0; i <= 100; i++) {
+            const t = i / 100;
+            const sum = easeInOutCubic(t) + easeInOutCubic(1 - t);
+            assert.ok(Math.abs(sum - 1) < 1e-10, `f(${t}) + f(${1-t}) = ${sum}`);
+        }
+    });
 });
