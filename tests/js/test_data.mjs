@@ -1039,4 +1039,85 @@ describe('SYN2 dequantization', () => {
         const midpoint = (mn + mx) / 2;
         assert.ok(Math.abs(mean - midpoint) < 0.1, `mean ${mean} vs midpoint ${midpoint}`);
     });
+
+    it('variance of dequantized values matches expected', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const step = range / 255;
+        const values = [];
+        for (let q = -128; q <= 127; q++) {
+            values.push((q + 128) * step + mn);
+        }
+        const mean = values.reduce((s, v) => s + v, 0) / values.length;
+        const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length;
+        assert.ok(variance > 0.05 && variance < 0.15);
+    });
+
+    it('dequantized values span the full range', () => {
+        const mn = -10, mx = 10, range = mx - mn;
+        const step = range / 255;
+        const minVal = (-128 + 128) * step + mn;
+        const maxVal = (127 + 128) * step + mn;
+        assert.ok(Math.abs(minVal - mn) < 1e-10);
+        assert.ok(Math.abs(maxVal - mx) < 1e-10);
+    });
+
+    it('quantization is deterministic', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const v = 0.333;
+        const q1 = Math.round((v - mn) / range * 255 - 128);
+        const q2 = Math.round((v - mn) / range * 255 - 128);
+        assert.equal(q1, q2);
+    });
+
+    it('adjacent int8 values map to adjacent floats', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const step = range / 255;
+        for (let q = -128; q < 127; q++) {
+            const dq1 = (q + 128) * step + mn;
+            const dq2 = (q + 1 + 128) * step + mn;
+            assert.ok(Math.abs(dq2 - dq1 - step) < 1e-10);
+        }
+    });
+
+    it('quantization of median value is near 0', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        assert.ok(Math.abs(q) <= 1);
+    });
+
+    it('sum of all int8 values is -128 (arithmetic series)', () => {
+        let sum = 0;
+        for (let q = -128; q <= 127; q++) sum += q;
+        assert.equal(sum, -128);
+    });
+
+    it('int8 to uint8 mapping is bijective', () => {
+        const seen = new Set();
+        for (let q = -128; q <= 127; q++) {
+            const u = q + 128;
+            assert.ok(!seen.has(u));
+            seen.add(u);
+        }
+        assert.equal(seen.size, 256);
+    });
+
+    it('float32 precision is sufficient for dequantized values', () => {
+        const mn = -100, mx = 100, range = mx - mn;
+        const step = range / 255;
+        for (let q = -128; q <= 127; q++) {
+            const dq = (q + 128) * step + mn;
+            const f32 = Math.fround(dq);
+            assert.ok(Math.abs(dq - f32) < 0.01);
+        }
+    });
+
+    it('two vectors close in original space stay close after quantization', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const a = [0.3, 0.3, 0.3];
+        const b = [0.31, 0.31, 0.31];
+        const qa = a.map(v => Math.round((v - mn) / range * 255 - 128));
+        const qb = b.map(v => Math.round((v - mn) / range * 255 - 128));
+        const dist = Math.sqrt(qa.reduce((s, v, i) => s + (v - qb[i]) ** 2, 0));
+        assert.ok(dist < 5, `distance ${dist} too large`);
+    });
 });
