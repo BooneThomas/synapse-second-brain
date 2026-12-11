@@ -405,6 +405,16 @@ function setupUI() {
         aboutModal.addEventListener('click', (e) => {
             if (e.target === aboutModal) closeAbout();
         });
+        aboutModal.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                const focusable = aboutModal.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+                if (focusable.length === 0) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
     }
 
     // Panel close
