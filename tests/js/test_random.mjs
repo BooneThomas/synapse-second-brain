@@ -377,4 +377,36 @@ describe('mulberry32 distribution', () => {
         const b = typeof createRng(1);
         assert.equal(a, b);
     });
+
+    it('outputs are strictly less than 1', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 10000; i++) {
+            assert.ok(rng() < 1);
+        }
+    });
+
+    it('outputs are non-negative', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 10000; i++) {
+            assert.ok(rng() >= 0);
+        }
+    });
+
+    it('standard deviation is roughly sqrt(1/12)', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        const vals = Array.from({ length: n }, () => rng());
+        const mean = vals.reduce((s, v) => s + v, 0) / n;
+        const variance = vals.reduce((s, v) => s + (v - mean) ** 2, 0) / n;
+        const stddev = Math.sqrt(variance);
+        const expected = Math.sqrt(1 / 12);
+        assert.ok(Math.abs(stddev - expected) < 0.02);
+    });
+
+    it('two generators with same seed produce identical 100th value', () => {
+        const a = mulberry32(42);
+        const b = mulberry32(42);
+        for (let i = 0; i < 99; i++) { a(); b(); }
+        assert.equal(a(), b());
+    });
 });

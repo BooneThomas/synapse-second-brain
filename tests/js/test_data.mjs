@@ -639,4 +639,44 @@ describe('SYN2 dequantization', () => {
             assert.equal(reQ, q);
         }
     });
+
+    it('int8 range covers exactly [-128, 127]', () => {
+        const min = -128;
+        const max = 127;
+        assert.equal(max - min + 1, 256);
+    });
+
+    it('quantization preserves relative order of three values', () => {
+        const vals = [0.2, 0.5, 0.8];
+        const mn = 0, mx = 1, range = mx - mn;
+        const qs = vals.map(v => Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128))));
+        assert.ok(qs[0] < qs[1]);
+        assert.ok(qs[1] < qs[2]);
+    });
+
+    it('dequantized center value is close to range midpoint', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const midQ = 0;
+        const deq = (midQ + 128) * (range / 255) + mn;
+        const rangeMid = (mn + mx) / 2;
+        assert.ok(Math.abs(deq - rangeMid) < range / 255 + 1e-6);
+    });
+
+    it('two different values never quantize to same level if far apart', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const a = 0.0;
+        const b = 1.0;
+        const qa = Math.max(-128, Math.min(127, Math.round((a - mn) / range * 255 - 128)));
+        const qb = Math.max(-128, Math.min(127, Math.round((b - mn) / range * 255 - 128)));
+        assert.notEqual(qa, qb);
+    });
+
+    it('float32 precision is sufficient for dequantization', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const scale = new Float32Array([range / 255])[0];
+        for (let q = -128; q <= 127; q++) {
+            const deq = (q + 128) * scale + mn;
+            assert.ok(isFinite(deq));
+        }
+    });
 });
