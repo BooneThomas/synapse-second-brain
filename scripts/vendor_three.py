@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import hashlib
 import io
-import json
-import os
 import shutil
 import sys
 import tarfile
@@ -63,9 +61,9 @@ def download_and_verify(url: str, expected_integrity: str) -> bytes:
         expected_b64 = expected_integrity.split("-", 1)[1]
         actual_hash = base64.b64encode(hashlib.sha512(content).digest()).decode()
         if actual_hash != expected_b64:
-            print(f"INTEGRITY MISMATCH: expected {expected_b64}, got {actual_hash}", file=sys.stderr)
+            print(f"INTEGRITY MISMATCH: expected {expected_b64}, got {actual_hash}", file=sys.stderr)  # noqa: E501
             sys.exit(1)
-        print(f"Integrity check passed (sha512)")
+        print("Integrity check passed (sha512)")
     return content
 
 

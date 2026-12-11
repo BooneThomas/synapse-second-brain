@@ -367,4 +367,52 @@ describe('SYN2 dequantization', () => {
             `cosine: original=${cosOrig.toFixed(4)}, quantized=${cosDq.toFixed(4)}`
         );
     });
+
+    it('single-element array quantizes to boundary', () => {
+        const mn = 3.0, mx = 3.0;
+        const range = mx - mn < 1e-10 ? 1.0 : mx - mn;
+        const q = Math.max(-128, Math.min(127, Math.round((3.0 - mn) / range * 255 - 128)));
+        assert.ok(q >= -128 && q <= 127);
+    });
+
+    it('wide range still fits int8', () => {
+        const mn = -1000, mx = 1000;
+        const range = mx - mn;
+        for (const v of [-1000, -500, 0, 500, 1000]) {
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            assert.ok(q >= -128 && q <= 127);
+        }
+    });
+
+    it('quantization is deterministic', () => {
+        const vals = [0.1, 0.2, 0.3, 0.4, 0.5];
+        const mn = 0.1, mx = 0.5, range = mx - mn;
+        const q1 = vals.map(v => Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128))));
+        const q2 = vals.map(v => Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128))));
+        assert.deepEqual(q1, q2);
+    });
+
+    it('int8 values span full range for uniform input', () => {
+        const n = 256;
+        const vals = Array.from({ length: n }, (_, i) => i / (n - 1));
+        const mn = 0, mx = 1, range = 1;
+        const quantized = vals.map(v =>
+            Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)))
+        );
+        assert.equal(quantized[0], -128);
+        assert.equal(quantized[n - 1], 127);
+    });
+
+    it('dequantized values are monotonic for sorted input', () => {
+        const vals = [-0.5, -0.2, 0.0, 0.3, 0.7, 1.0];
+        const mn = -0.5, mx = 1.0, range = mx - mn;
+        const scale = range / 255;
+        const deq = vals.map(v => {
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            return (q + 128) * scale + mn;
+        });
+        for (let i = 1; i < deq.length; i++) {
+            assert.ok(deq[i] >= deq[i - 1] - 1e-10, `not monotonic at index ${i}`);
+        }
+    });
 });

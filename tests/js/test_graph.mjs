@@ -361,4 +361,77 @@ describe('bfsPath stress', () => {
         }
         assert.ok(maxEdges <= 4, `diameter ${maxEdges} too large`);
     });
+
+    it('complete graph has all pairs connected', () => {
+        const complete = {
+            nodes: [
+                { id: '0', edges: ['1', '2'] },
+                { id: '1', edges: ['0', '2'] },
+                { id: '2', edges: ['0', '1'] },
+            ],
+            edges: [
+                { source: '0', target: '1' },
+                { source: '0', target: '2' },
+                { source: '1', target: '2' },
+            ],
+        };
+        const adj = buildAdjacency(complete);
+        for (const a of complete.nodes) {
+            for (const b of complete.nodes) {
+                if (a.id !== b.id) assert.ok(adj[a.id].has(b.id));
+            }
+        }
+    });
+
+    it('chain graph path length equals hops', () => {
+        const chain = {
+            nodes: [
+                { id: '0', edges: ['1'] },
+                { id: '1', edges: ['0', '2'] },
+                { id: '2', edges: ['1', '3'] },
+                { id: '3', edges: ['2'] },
+            ],
+            edges: [
+                { source: '0', target: '1' },
+                { source: '1', target: '2' },
+                { source: '2', target: '3' },
+            ],
+        };
+        const adj = buildAdjacency(chain);
+        const path = bfsPath(adj, '0', '3', 10);
+        assert.equal(path.length, 4);
+    });
+
+    it('single node graph has empty adjacency', () => {
+        const single = { nodes: [{ id: '0', edges: [] }], edges: [] };
+        const adj = buildAdjacency(single);
+        assert.equal(adj['0'].size, 0);
+    });
+
+    it('getNeighbours on isolated node returns empty', () => {
+        const isolated = {
+            nodes: [{ id: '0', edges: [] }, { id: '1', edges: [] }],
+            edges: [],
+        };
+        const neighbours = getNeighbours(isolated, '0');
+        assert.equal(neighbours.length, 0);
+    });
+
+    it('bfsPath between disconnected nodes returns null', () => {
+        const disconnected = {
+            nodes: [
+                { id: '0', edges: ['1'] },
+                { id: '1', edges: ['0'] },
+                { id: '2', edges: ['3'] },
+                { id: '3', edges: ['2'] },
+            ],
+            edges: [
+                { source: '0', target: '1' },
+                { source: '2', target: '3' },
+            ],
+        };
+        const adj = buildAdjacency(disconnected);
+        const path = bfsPath(adj, '0', '2', 10);
+        assert.equal(path, null);
+    });
 });

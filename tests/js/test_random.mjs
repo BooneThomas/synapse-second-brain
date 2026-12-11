@@ -202,4 +202,84 @@ describe('mulberry32 distribution', () => {
         const b = createRng(2);
         assert.notEqual(a(), b());
     });
+
+    it('chi-squared test for uniform distribution', () => {
+        const rng = mulberry32(42);
+        const bins = new Array(10).fill(0);
+        const n = 10000;
+        for (let i = 0; i < n; i++) bins[Math.floor(rng() * 10)]++;
+        const expected = n / 10;
+        let chiSq = 0;
+        for (const b of bins) chiSq += (b - expected) ** 2 / expected;
+        assert.ok(chiSq < 25, `chi-squared ${chiSq} too high`);
+    });
+
+    it('sequential values have low correlation', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 1000 }, () => rng());
+        let sumXY = 0, sumX = 0, sumY = 0, sumX2 = 0, sumY2 = 0;
+        for (let i = 0; i < vals.length - 1; i++) {
+            sumX += vals[i]; sumY += vals[i + 1];
+            sumXY += vals[i] * vals[i + 1];
+            sumX2 += vals[i] ** 2; sumY2 += vals[i + 1] ** 2;
+        }
+        const n = vals.length - 1;
+        const corr = (n * sumXY - sumX * sumY) /
+            Math.sqrt((n * sumX2 - sumX ** 2) * (n * sumY2 - sumY ** 2));
+        assert.ok(Math.abs(corr) < 0.1, `correlation ${corr} too high`);
+    });
+
+    it('period is at least 10000', () => {
+        const rng = mulberry32(42);
+        const first = rng();
+        let found = false;
+        for (let i = 1; i < 10000; i++) {
+            if (rng() === first) { found = true; break; }
+        }
+        assert.ok(!found, 'period too short');
+    });
+
+    it('bit 0 is not constant', () => {
+        const rng = mulberry32(42);
+        let ones = 0;
+        for (let i = 0; i < 100; i++) {
+            if (rng() >= 0.5) ones++;
+        }
+        assert.ok(ones > 20 && ones < 80, `bit 0 biased: ${ones}/100`);
+    });
+
+    it('seed 0 produces valid output', () => {
+        const rng = mulberry32(0);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('large seed produces valid output', () => {
+        const rng = mulberry32(2 ** 31 - 1);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('variance is roughly 1/12 for uniform [0,1)', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        let sum = 0, sumSq = 0;
+        for (let i = 0; i < n; i++) {
+            const v = rng();
+            sum += v;
+            sumSq += v * v;
+        }
+        const mean = sum / n;
+        const variance = sumSq / n - mean * mean;
+        assert.ok(Math.abs(variance - 1 / 12) < 0.01, `variance ${variance}`);
+    });
+
+    it('mean is roughly 0.5', () => {
+        const rng = mulberry32(123);
+        const n = 10000;
+        let sum = 0;
+        for (let i = 0; i < n; i++) sum += rng();
+        const mean = sum / n;
+        assert.ok(Math.abs(mean - 0.5) < 0.02, `mean ${mean}`);
+    });
 });

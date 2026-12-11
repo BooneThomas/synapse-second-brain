@@ -181,3 +181,31 @@ class TestRepositoryIngest:
         source = _make_source(str(tmp_path), drop_code_blocks=True)
         notes = ingest_repository(source, FakeConfig())
         assert len(notes) >= 1
+
+    def test_no_docstring_module_skipped(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "bare.py").write_text("x = 1\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert not any("bare" in n.title.lower() for n in notes)
+
+    def test_note_has_source_field(self, tmp_path: Path) -> None:
+        (tmp_path / "README.md").write_text("# Test\n\nTest documentation content.\n")
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        for n in notes:
+            assert n.source == "repository"
+
+    def test_function_docstrings_extracted(self, tmp_path: Path) -> None:
+        pkg = tmp_path / "pkg"
+        pkg.mkdir()
+        (pkg / "__init__.py").write_text("")
+        (pkg / "mod.py").write_text(
+            '"""Module with functions documented for extraction."""\n\n'
+            'def helper():\n    """A helper function that processes data items."""\n    pass\n'
+        )
+        source = _make_source(str(tmp_path))
+        notes = ingest_repository(source, FakeConfig())
+        assert len(notes) >= 1
