@@ -813,4 +813,167 @@ describe('mulberry32 distribution', () => {
         for (let i = 0; i < 10; i++) sum += rng();
         assert.ok(sum > 2 && sum < 8, `sum ${sum}`);
     });
+
+    it('floor(rng * 1000) has high cardinality', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 2000; i++) seen.add(Math.floor(rng() * 1000));
+        assert.ok(seen.size > 850, `only ${seen.size} unique`);
+    });
+
+    it('variance of coin flips is near 0.25', () => {
+        const rng = mulberry32(42);
+        const n = 10000;
+        let sum = 0, sumSq = 0;
+        for (let i = 0; i < n; i++) {
+            const flip = rng() >= 0.5 ? 1 : 0;
+            sum += flip;
+            sumSq += flip;
+        }
+        const mean = sum / n;
+        const variance = sumSq / n - mean * mean;
+        assert.ok(Math.abs(variance - 0.25) < 0.02);
+    });
+
+    it('no value repeats in first 500 calls', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 500; i++) {
+            const v = rng();
+            assert.ok(!seen.has(v));
+            seen.add(v);
+        }
+    });
+
+    it('seeds 0 and MAX_SAFE_INTEGER differ', () => {
+        const a = mulberry32(0);
+        const b = mulberry32(Number.MAX_SAFE_INTEGER);
+        assert.notEqual(a(), b());
+    });
+
+    it('interleaving 3 generators stays deterministic', () => {
+        const a1 = mulberry32(1), b1 = mulberry32(2), c1 = mulberry32(3);
+        const a2 = mulberry32(1), b2 = mulberry32(2), c2 = mulberry32(3);
+        for (let i = 0; i < 20; i++) {
+            assert.equal(a1(), a2());
+            assert.equal(b1(), b2());
+            assert.equal(c1(), c2());
+        }
+    });
+
+    it('cumulative max approaches 1', () => {
+        const rng = mulberry32(42);
+        let max = 0;
+        for (let i = 0; i < 10000; i++) max = Math.max(max, rng());
+        assert.ok(max > 0.999);
+    });
+
+    it('cumulative min approaches 0', () => {
+        const rng = mulberry32(42);
+        let min = 1;
+        for (let i = 0; i < 10000; i++) min = Math.min(min, rng());
+        assert.ok(min < 0.001);
+    });
+
+    it('floor(rng * 2) is 50/50 in 1000 trials', () => {
+        const rng = mulberry32(42);
+        let zeros = 0;
+        for (let i = 0; i < 1000; i++) if (Math.floor(rng() * 2) === 0) zeros++;
+        assert.ok(zeros > 400 && zeros < 600, `zeros: ${zeros}`);
+    });
+
+    it('createRng returns different values for different seeds', () => {
+        const a = createRng(1);
+        const b = createRng(100);
+        const c = createRng(10000);
+        assert.notEqual(a(), b());
+        assert.notEqual(b(), c());
+    });
+
+    it('variance of 10000 samples is near 1/12', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 10000 }, () => rng());
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const variance = vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length;
+        assert.ok(Math.abs(variance - 1/12) < 0.005);
+    });
+
+    it('no value repeats in 10000 samples', () => {
+        const rng = mulberry32(99);
+        const seen = new Set();
+        for (let i = 0; i < 10000; i++) {
+            const v = rng();
+            assert.ok(!seen.has(v));
+            seen.add(v);
+        }
+    });
+
+    it('sum of 1000 values is near 500', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 1000; i++) sum += rng();
+        assert.ok(Math.abs(sum - 500) < 30);
+    });
+
+    it('seed 0xFFFFFFFF produces valid output', () => {
+        const rng = mulberry32(0xFFFFFFFF);
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('seed 1 and seed 2 diverge after first value', () => {
+        const a = mulberry32(1);
+        const b = mulberry32(2);
+        a(); b();
+        assert.notEqual(a(), b());
+    });
+
+    it('10 consecutive values are all distinct', () => {
+        const rng = mulberry32(123);
+        const vals = Array.from({ length: 10 }, () => rng());
+        assert.equal(new Set(vals).size, 10);
+    });
+
+    it('floor(rng*6)+1 produces all dice faces in 1000 rolls', () => {
+        const rng = mulberry32(42);
+        const faces = new Set();
+        for (let i = 0; i < 1000; i++) faces.add(Math.floor(rng() * 6) + 1);
+        assert.equal(faces.size, 6);
+    });
+
+    it('floor(rng*10) covers all digits in 1000 trials', () => {
+        const rng = mulberry32(42);
+        const digits = new Set();
+        for (let i = 0; i < 1000; i++) digits.add(Math.floor(rng() * 10));
+        assert.equal(digits.size, 10);
+    });
+
+    it('product of 100 values is positive', () => {
+        const rng = mulberry32(42);
+        let prod = 1;
+        for (let i = 0; i < 100; i++) prod *= rng();
+        assert.ok(prod > 0);
+    });
+
+    it('max of 100 values exceeds 0.99', () => {
+        const rng = mulberry32(42);
+        let max = 0;
+        for (let i = 0; i < 100; i++) max = Math.max(max, rng());
+        assert.ok(max > 0.99);
+    });
+
+    it('min of 100 values is below 0.01', () => {
+        const rng = mulberry32(42);
+        let min = 1;
+        for (let i = 0; i < 100; i++) min = Math.min(min, rng());
+        assert.ok(min < 0.01);
+    });
+
+    it('createRng with same seed is deterministic', () => {
+        const a = createRng(777);
+        const b = createRng(777);
+        for (let i = 0; i < 20; i++) {
+            assert.equal(a(), b());
+        }
+    });
 });

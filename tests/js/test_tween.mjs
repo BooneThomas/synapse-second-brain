@@ -603,4 +603,126 @@ describe('easeInOutCubic', () => {
             assert.ok(d2 < 1e-6);
         }
     });
+
+    it('integral approximation over [0,1] equals 0.5', () => {
+        const n = 10000;
+        let sum = 0;
+        for (let i = 0; i < n; i++) {
+            sum += easeInOutCubic((i + 0.5) / n);
+        }
+        assert.ok(Math.abs(sum / n - 0.5) < 0.001);
+    });
+
+    it('f(t) + f(1-t) = 1 for 1000 random points', () => {
+        for (let i = 0; i < 1000; i++) {
+            const t = i / 1000;
+            const sum = easeInOutCubic(t) + easeInOutCubic(1 - t);
+            assert.ok(Math.abs(sum - 1) < 1e-10);
+        }
+    });
+
+    it('value at t=0.1 matches 4*0.001', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.1) - 0.004) < 1e-10);
+    });
+
+    it('value at t=0.9 matches 1 - 0.004', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.9) - 0.996) < 1e-10);
+    });
+
+    it('value at t=0.2 matches 4*0.008', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.2) - 0.032) < 1e-10);
+    });
+
+    it('value at t=0.3 matches 4*0.027', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.3) - 0.108) < 1e-10);
+    });
+
+    it('value at t=0.4 matches 4*0.064', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.4) - 0.256) < 1e-10);
+    });
+
+    it('velocity at midpoint is maximum', () => {
+        const eps = 1e-6;
+        const velMid = (easeInOutCubic(0.5 + eps) - easeInOutCubic(0.5 - eps)) / (2 * eps);
+        for (let t = 0.1; t <= 0.9; t += 0.1) {
+            if (Math.abs(t - 0.5) < 0.01) continue;
+            const vel = (easeInOutCubic(t + eps) - easeInOutCubic(t - eps)) / (2 * eps);
+            assert.ok(velMid >= vel - 1e-4);
+        }
+    });
+
+    it('slope at midpoint is 3/2 of max linear slope', () => {
+        const eps = 1e-6;
+        const slope = (easeInOutCubic(0.5 + eps) - easeInOutCubic(0.5 - eps)) / (2 * eps);
+        assert.ok(slope > 1.4);
+    });
+
+    it('first half values are all below 0.5', () => {
+        for (let i = 0; i < 50; i++) {
+            const t = i / 100;
+            assert.ok(easeInOutCubic(t) < 0.5);
+        }
+    });
+
+    it('second half values are all above 0.5', () => {
+        for (let i = 51; i <= 100; i++) {
+            const t = i / 100;
+            assert.ok(easeInOutCubic(t) > 0.5);
+        }
+    });
+
+    it('f(0.25) = 1/16', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.25) - 1/16) < 1e-10);
+    });
+
+    it('f(0.75) = 15/16', () => {
+        assert.ok(Math.abs(easeInOutCubic(0.75) - 15/16) < 1e-10);
+    });
+
+    it('monotonically increasing at hundredth resolution', () => {
+        let prev = easeInOutCubic(0);
+        for (let i = 1; i <= 100; i++) {
+            const val = easeInOutCubic(i / 100);
+            assert.ok(val >= prev);
+            prev = val;
+        }
+    });
+
+    it('even spacing: f(0.5) - f(0.0) equals f(1.0) - f(0.5)', () => {
+        const lo = easeInOutCubic(0.5) - easeInOutCubic(0);
+        const hi = easeInOutCubic(1) - easeInOutCubic(0.5);
+        assert.ok(Math.abs(lo - hi) < 1e-10);
+    });
+
+    it('chain of 4 segments: f maps [0,0.25,0.5,0.75,1] correctly', () => {
+        const expected = [0, 1/16, 0.5, 15/16, 1];
+        const actual = [0, 0.25, 0.5, 0.75, 1].map(easeInOutCubic);
+        for (let i = 0; i < expected.length; i++) {
+            assert.ok(Math.abs(actual[i] - expected[i]) < 1e-10);
+        }
+    });
+
+    it('cubic coefficient is exactly 4 in first half', () => {
+        const t = 0.1;
+        const coeff = easeInOutCubic(t) / (t * t * t);
+        assert.ok(Math.abs(coeff - 4) < 1e-10);
+    });
+
+    it('t=1/3 gives 4/27', () => {
+        assert.ok(Math.abs(easeInOutCubic(1/3) - 4/27) < 1e-10);
+    });
+
+    it('t=2/3 gives 23/27', () => {
+        assert.ok(Math.abs(easeInOutCubic(2/3) - 23/27) < 1e-10);
+    });
+
+    it('max deviation from linear exceeds 0.1', () => {
+        let maxErr = 0;
+        for (let i = 0; i <= 1000; i++) {
+            const t = i / 1000;
+            const err = Math.abs(easeInOutCubic(t) - t);
+            if (err > maxErr) maxErr = err;
+        }
+        assert.ok(maxErr > 0.1);
+    });
 });

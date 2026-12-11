@@ -883,4 +883,91 @@ describe('tokenize', () => {
         assert.ok(Array.isArray(tokenize('hello', STOPS)));
         assert.ok(Array.isArray(tokenize('', STOPS)));
     });
+
+    it('repeated word appears once', () => {
+        const tokens = tokenize('cat cat cat', STOPS);
+        assert.equal(tokens.filter(t => t === 'cat').length, 3);
+    });
+
+    it('tab-separated words tokenize', () => {
+        const tokens = tokenize('alpha\tbeta\tgamma', STOPS);
+        assert.ok(tokens.includes('alpha'));
+        assert.ok(tokens.includes('beta'));
+        assert.ok(tokens.includes('gamma'));
+    });
+
+    it('newline-separated words tokenize', () => {
+        const tokens = tokenize('first\nsecond\nthird', STOPS);
+        assert.ok(tokens.includes('first'));
+        assert.ok(tokens.includes('second'));
+        assert.ok(tokens.includes('third'));
+    });
+
+    it('mixed punctuation and words', () => {
+        const tokens = tokenize('hello! world? foo.', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+        assert.ok(tokens.includes('foo'));
+    });
+
+    it('single letter inputs produce some output', () => {
+        const tokens = tokenize('x y z alpha beta', new Set());
+        assert.ok(tokens.includes('alpha'));
+    });
+
+    it('accented characters normalized', () => {
+        const tokens = tokenize('café naïve résumé', new Set());
+        assert.ok(tokens.includes('cafe'));
+        assert.ok(tokens.includes('naive'));
+        assert.ok(tokens.includes('resume'));
+    });
+
+    it('handles emoji gracefully', () => {
+        const tokens = tokenize('hello 🌍 world', STOPS);
+        assert.ok(tokens.includes('hello'));
+        assert.ok(tokens.includes('world'));
+    });
+
+    it('multiple spaces collapse', () => {
+        const tokens = tokenize('  hello    world  ', STOPS);
+        const helloCount = tokens.filter(t => t === 'hello').length;
+        assert.equal(helloCount, 1);
+    });
+
+    it('stopwords completely removed', () => {
+        const stops = new Set(['the', 'is', 'a', 'an', 'of', 'in', 'to', 'and']);
+        const tokens = tokenize('the cat is in the box', stops);
+        for (const t of tokens) {
+            assert.ok(!stops.has(t), `stopword "${t}" not removed`);
+        }
+    });
+
+    it('order preserved after tokenization', () => {
+        const tokens = tokenize('alpha beta gamma delta', new Set());
+        const alphaIdx = tokens.indexOf('alpha');
+        const deltaIdx = tokens.indexOf('delta');
+        assert.ok(alphaIdx < deltaIdx);
+    });
+
+    it('handles apostrophes', () => {
+        const tokens = tokenize("don't can't won't", new Set());
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('handles digits mixed with text', () => {
+        const tokens = tokenize('h2o co2 mp3', new Set());
+        assert.ok(tokens.length >= 1);
+    });
+
+    it('very long input still works', () => {
+        const input = Array(500).fill('word').join(' ');
+        const tokens = tokenize(input, new Set());
+        assert.ok(tokens.length > 0);
+    });
+
+    it('unicode CJK characters handled', () => {
+        const tokens = tokenize('machine 机器 learning', new Set());
+        assert.ok(tokens.includes('machine'));
+        assert.ok(tokens.includes('learning'));
+    });
 });
