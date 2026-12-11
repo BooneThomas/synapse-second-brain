@@ -13,6 +13,8 @@ import { createShell } from './scene/shell.js';
 import { initLabels, createClusterLabels, updateLabels, resizeLabels,
          showNodeLabel, hideNodeLabels } from './scene/labels.js';
 import { setView, updateMorph, isMorphing } from './scene/view.js';
+import { search as doSearch, loadStopwords } from './search.js';
+import { buildAdjacency, bfsPath } from './graph.js';
 
 const params = new URLSearchParams(window.location.search);
 const isTest = params.get('test') === '1';
@@ -29,6 +31,7 @@ let firingEnabled = !reducedMotion;
 let selectedNode = null;
 let hoveredNode = null;
 let introPlaying = false;
+let adjacency = null;
 
 // Scene objects
 let scene, camera, renderer, composer, controls, clock;
@@ -101,6 +104,8 @@ async function init() {
         graphData = data.graph;
         searchIndex = data.searchIndex;
         shellData = data.shellPoints;
+        adjacency = buildAdjacency(graphData);
+        await loadStopwords(dataPath);
         buildScene();
     } catch (e) {
         console.warn('No data package found, showing placeholder:', e.message);
@@ -373,8 +378,93 @@ function setupUI() {
         }
     });
 
+    // Search UI
+    setupSearchUI();
+
     // Raycasting for hover and click
     setupRaycasting();
+}
+
+function setupSearchUI() {
+    const input = document.getElementById('search-input');
+    const resultsEl = document.getElementById('search-results');
+    if (!input || !resultsEl) return;
+
+    let debounceTimer = null;
+
+    input.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            const query = input.value.trim();
+            if (query.length < 2) {
+                resultsEl.classList.add('hidden');
+                resultsEl.innerHTML = '';
+                return;
+            }
+            const results = doSearch(query, graphData, searchIndex);
+            showSearchResults(results, resultsEl);
+        }, 120);
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const first = resultsEl.querySelector('.search-result-item');
+            if (first) first.click();
+        }
+        if (e.key === 'Escape') {
+            input.blur();
+            resultsEl.classList.add('hidden');
+        }
+    });
+
+    input.addEventListener('focus', () => {
+        if (resultsEl.children.length > 0) resultsEl.classList.remove('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#ui-top-center')) {
+            resultsEl.classList.add('hidden');
+        }
+    });
+}
+
+function showSearchResults(results, container) {
+    container.innerHTML = '';
+    if (!results || results.length === 0) {
+        container.classList.add('hidden');
+        return;
+    }
+
+    const clusterMap = {};
+    if (graphData) {
+        for (const c of graphData.clusters) clusterMap[c.id] = c;
+    }
+
+    for (const r of results) {
+        const item = document.createElement('div');
+        item.className = 'search-result-item';
+
+        const node = graphData?.nodes[r.index];
+        const cluster = node ? clusterMap[node.cluster] : null;
+
+        const dot = document.createElement('span');
+        dot.className = 'search-result-dot';
+        if (cluster) dot.style.backgroundColor = cluster.color;
+
+        const label = document.createElement('span');
+        label.textContent = r.title;
+
+        item.appendChild(dot);
+        item.appendChild(label);
+
+        item.addEventListener('click', () => {
+            if (node) selectNode(node);
+            container.classList.add('hidden');
+        });
+
+        container.appendChild(item);
+    }
+    container.classList.remove('hidden');
 }
 
 function setupRaycasting() {
@@ -594,7 +684,7 @@ function setupTestHooks() {
                 showNodeLabel(node, scene);
             }
         },
-        search: () => [],
+        search: (query) => doSearch(query, graphData, searchIndex),
         pulse: () => {},
         setClock: (seconds) => {
             fixedClockTime = seconds;

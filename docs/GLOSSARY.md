@@ -58,3 +58,33 @@ An assignment algorithm that finds the minimum-cost one-to-one matching between 
 
 ## PCA (Principal Component Analysis)
 A linear method that finds the directions of maximum variance in a dataset. Used in Synapse to orient the galaxy positions along consistent axes (so the layout does not randomly rotate between builds) and to align the galaxy to the brain frame.
+
+## Vertex Shader
+The GPU program that runs once per vertex (or point). It transforms the 3D position to screen coordinates and passes data to the fragment shader. In Synapse's neuron shader, it computes size attenuation (smaller when further away) and passes colour, highlight and fire values.
+
+## Fragment Shader
+The GPU program that runs once per pixel (fragment). It computes the final colour and transparency. In the neuron shader, it creates a soft circle with a Gaussian halo and applies the fire flash. In the synapse shader, it adds the travelling pulse.
+
+## Additive Blending
+A blending mode where the pixel's colour is added to what's already on screen, instead of replacing it. Bright overlapping regions become brighter, creating a glow effect. Used for both neurons and synapses in Synapse.
+
+## Post-Processing
+Effects applied to the rendered image after the 3D scene is drawn. Synapse uses a chain: render the scene → extract bright pixels → Gaussian blur → add the blur back (bloom) → tone-map and convert to sRGB. This is handled by three.js's `EffectComposer`.
+
+## Raycasting
+A technique for detecting which 3D object is under the mouse. A ray is cast from the camera through the mouse position into the scene; the first object it intersects is the hit. Synapse raycasts against the Points object with a distance-dependent threshold.
+
+## Easing
+A function that maps linear time [0, 1] to a curved value, making animations feel natural. Synapse uses ease-in-out cubic: `t < 0.5 ? 4t³ : 1 − (−2t + 2)³/2`, which starts and ends slowly with a faster middle.
+
+## Hit@k
+An information retrieval metric: 1 if any target document appears in the top k results, 0 otherwise. Hit@5 means "did a correct answer appear in the first 5 results?". Averaged over all queries, it gives the success rate.
+
+## MRR (Mean Reciprocal Rank)
+The reciprocal of the rank of the first correct result, averaged over all queries. If the correct answer is at position 1, MRR is 1; at position 3, it's 1/3. Higher is better. Synapse computes MRR for both LSA and TF-IDF baseline search.
+
+## Parity
+In this project, the guarantee that the browser search produces identical results to the Python reference search. Tested by running the same queries through both implementations and comparing the ranked lists. If 25/25 queries match, parity holds.
+
+## BFS (Breadth-First Search)
+A graph traversal that explores all neighbours at distance 1, then distance 2, and so on. Used for the thought pulse: BFS finds the shortest path between search results, and the pulse sprite travels along it.
