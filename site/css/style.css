@@ -248,6 +248,10 @@ body::after {
     letter-spacing: 0.03em;
 }
 
+.view-btn:hover {
+    color: var(--text-primary);
+}
+
 .view-btn.active {
     background: rgba(100, 140, 255, 0.15);
     color: var(--accent-cyan);
@@ -346,6 +350,7 @@ body::after {
     font-size: 0.72rem;
     margin-bottom: 16px;
     border: 1px solid rgba(255,255,255,0.1);
+    letter-spacing: 0.02em;
 }
 
 #panel-neighbors h3 {
