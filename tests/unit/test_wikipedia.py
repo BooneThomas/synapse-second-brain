@@ -396,3 +396,45 @@ class TestExclusionRules:
     def test_mixed_alphanumeric_not_digit_only(self) -> None:
         excluded, _ = _is_excluded("HTTP2", {})
         assert not excluded
+
+    def test_single_letter_title_not_excluded(self) -> None:
+        excluded, _ = _is_excluded("X", {})
+        assert not excluded
+
+    def test_title_with_apostrophe(self) -> None:
+        excluded, _ = _is_excluded("Euler's formula", {})
+        assert not excluded
+
+    def test_empty_disambiguation_value(self) -> None:
+        excluded, reason = _is_excluded("Test", {"disambiguation": ""})
+        assert excluded
+        assert reason == "disambiguation"
+
+    def test_five_digit_number_excluded(self) -> None:
+        excluded, reason = _is_excluded("12345", {})
+        assert excluded
+        assert reason == "number"
+
+    def test_negative_number_title_not_digit_only(self) -> None:
+        excluded, _ = _is_excluded("-42", {})
+        assert not excluded
+
+    def test_decimal_number_title_not_digit_only(self) -> None:
+        excluded, _ = _is_excluded("3.14", {})
+        assert not excluded
+
+    def test_list_of_with_extra_spaces(self) -> None:
+        excluded, _ = _is_excluded("List  of things", {})
+        assert not excluded
+
+    def test_glossary_prefix_case_sensitive(self) -> None:
+        excluded, _ = _is_excluded("glossary of terms", {})
+        assert not excluded
+
+    def test_exclusion_first_return_is_bool(self) -> None:
+        result = _is_excluded("Test", {})
+        assert isinstance(result[0], bool)
+
+    def test_exclusion_second_return_is_str(self) -> None:
+        result = _is_excluded("Test", {})
+        assert isinstance(result[1], str)

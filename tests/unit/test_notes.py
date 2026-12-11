@@ -764,3 +764,63 @@ def test_note_extra_independent() -> None:
     n1 = Note(id="a", title="A", description="d", text="t", url="u", source="s", extra={"k": "v1"})
     n2 = Note(id="b", title="B", description="d", text="t", url="u", source="s", extra={"k": "v2"})
     assert n1.extra != n2.extra
+
+
+def test_note_source_default_empty() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u")
+    assert n.source == ""
+
+
+def test_note_title_type() -> None:
+    n = Note(id="x", title="Hello", description="d", text="t", url="u", source="s")
+    assert isinstance(n.title, str)
+
+
+def test_note_description_type() -> None:
+    n = Note(id="x", title="T", description="Desc", text="t", url="u", source="s")
+    assert isinstance(n.description, str)
+
+
+def test_note_text_type() -> None:
+    n = Note(id="x", title="T", description="d", text="Body", url="u", source="s")
+    assert isinstance(n.text, str)
+
+
+def test_note_url_type() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="http://x", source="s")
+    assert isinstance(n.url, str)
+
+
+def test_note_source_type() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u", source="wiki")
+    assert isinstance(n.source, str)
+
+
+def test_note_links_type() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u", source="s")
+    assert isinstance(n.links, list)
+
+
+def test_note_tags_type() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u", source="s")
+    assert isinstance(n.tags, list)
+
+
+def test_note_extra_type() -> None:
+    n = Note(id="x", title="T", description="d", text="t", url="u", source="s")
+    assert isinstance(n.extra, dict)
+
+
+def test_corpus_single_note_roundtrip(tmp_path: Path) -> None:
+    notes = [Note(id="1", title="T", description="d", text="b", url="u", source="s")]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert len(loaded) == 1
+    assert loaded[0].id == "1"
+
+
+def test_corpus_preserves_source_field(tmp_path: Path) -> None:
+    notes = [Note(id="1", title="T", description="d", text="b", url="u", source="repo")]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].source == "repo"
