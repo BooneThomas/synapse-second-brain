@@ -269,3 +269,39 @@ class TestLoadStopwords:
         result = load_stopwords(str(sw_file))
         assert "the" in result
         assert "is" in result
+
+
+class TestTokenizerFuzzy:
+    @staticmethod
+    def test_all_tokens_valid_strings() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(min_size=0, max_size=200))
+        @settings(max_examples=100)
+        def _check(text: str) -> None:
+            tokens = tokenize(text)
+            assert isinstance(tokens, list)
+            for t in tokens:
+                assert isinstance(t, str)
+                assert len(t) >= 2
+                assert t == t.lower()
+                assert not t.isdigit()
+
+        _check()
+
+    @staticmethod
+    def test_stopwords_always_filtered() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        stops = {"the", "is", "of", "and", "in", "to"}
+
+        @given(st.text(min_size=0, max_size=200))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            tokens = tokenize(text, stops)
+            for t in tokens:
+                assert t not in stops
+
+        _check()
