@@ -1196,4 +1196,94 @@ describe('bfsPath stress', () => {
         assert.equal(edges.length, 12);
         for (const [, s] of Object.entries(adj)) assert.equal(s.size, 3);
     });
+
+    it('getNeighbours returns connected nodes', () => {
+        const neighbours = getNeighbours(GRAPH, '0');
+        const ids = neighbours.map(n => n.id);
+        assert.ok(ids.includes('1'));
+        assert.ok(ids.includes('2'));
+    });
+
+    it('getNeighbours of leaf returns parent only', () => {
+        const neighbours = getNeighbours(GRAPH, '4');
+        assert.equal(neighbours.length, 1);
+        assert.equal(neighbours[0].id, '3');
+    });
+
+    it('getNeighbours of nonexistent node returns empty', () => {
+        const neighbours = getNeighbours(GRAPH, 'zzz');
+        assert.deepEqual(neighbours, []);
+    });
+
+    it('getNeighbours returns actual node objects', () => {
+        const neighbours = getNeighbours(GRAPH, '1');
+        for (const n of neighbours) {
+            assert.ok(n.id !== undefined);
+            assert.ok(n.title !== undefined);
+        }
+    });
+
+    it('BFS path starts with source and ends with target', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '4', 10);
+        assert.equal(path[0], '0');
+        assert.equal(path[path.length - 1], '4');
+    });
+
+    it('BFS path has consecutive nodes that are neighbors', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '4', 10);
+        for (let i = 0; i < path.length - 1; i++) {
+            assert.ok(adj[path[i]].has(path[i + 1]));
+        }
+    });
+
+    it('BFS path has no duplicates', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '4', 10);
+        assert.equal(new Set(path).size, path.length);
+    });
+
+    it('adjacency sets contain only string IDs', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const [, neighbors] of Object.entries(adj)) {
+            for (const n of neighbors) {
+                assert.equal(typeof n, 'string');
+            }
+        }
+    });
+
+    it('buildAdjacency handles empty graph', () => {
+        const adj = buildAdjacency({ nodes: [], edges: [] });
+        assert.deepEqual(adj, {});
+    });
+
+    it('complete graph K6 has 15 edges total degree 60', () => {
+        const n = 6;
+        const nodes = Array.from({ length: n }, (_, i) => ({ id: `${i}` }));
+        const edges = [];
+        for (let i = 0; i < n; i++)
+            for (let j = i + 1; j < n; j++)
+                edges.push({ source: `${i}`, target: `${j}` });
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(edges.length, 15);
+        let totalDeg = 0;
+        for (const s of Object.values(adj)) totalDeg += s.size;
+        assert.equal(totalDeg, 30);
+    });
+
+    it('BFS maxHops=1 finds only direct neighbors', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '3', 1);
+        assert.equal(path, null);
+        const direct = bfsPath(adj, '0', '1', 1);
+        assert.notEqual(direct, null);
+    });
+
+    it('BFS maxHops=2 finds 2-hop paths', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '0', '3', 2);
+        assert.notEqual(path, null);
+        assert.ok(path.length <= 3);
+    });
 });
