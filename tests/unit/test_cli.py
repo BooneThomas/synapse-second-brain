@@ -93,3 +93,22 @@ def test_unknown_command_fails() -> None:
         text=True,
     )
     assert result.returncode != 0
+
+
+def test_build_help() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "build", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "--config" in result.stdout
+
+
+def test_ingest_missing_config() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "ingest"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0

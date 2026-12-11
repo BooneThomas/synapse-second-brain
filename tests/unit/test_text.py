@@ -185,6 +185,21 @@ class TestTokenizerHypothesisAdvanced:
         _check()
 
 
+class TestTokenizerRobustness:
+    def test_null_bytes(self) -> None:
+        tokens = tokenize("hello\x00world")
+        assert isinstance(tokens, list)
+
+    def test_very_long_word(self) -> None:
+        tokens = tokenize("a" * 10000)
+        assert len(tokens) <= 1
+
+    def test_emoji_text(self) -> None:
+        tokens = tokenize("hello 🌍 world")
+        assert "hello" in tokens
+        assert "world" in tokens
+
+
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:
         sw_file = tmp_path / "sw.txt"

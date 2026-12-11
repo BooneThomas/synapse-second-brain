@@ -2,7 +2,7 @@
 
 ## Current State
 - **Phase:** All phases (0-8) + all optional (X1-X5) complete
-- **Last updated:** 2026-12-11 08:50 CET
+- **Last updated:** 2026-12-11 09:08 CET
 - **Next step:** Polish and improvements until 11:30 wrap-up
 - **Lock holder:** None active
 - **Background jobs:** None
@@ -35,16 +35,18 @@
 - CSS: legend focus-visible, dimmed transition, active button glow
 - ARIA: about modal focus trap
 - Loading overlay: role=status, aria-live=polite; button group: role=group
+- CSS (08:56–09:08): search result margins, data banner link styles, smooth scroll, neighbor list cleanup, search focus-visible
+- Tests (08:56–09:08): config missing name/stopwords, visual tiny/corner, random quartiles/seed0/negative, data single-value, edge empty/no-links, embed similar-topics/components-dtype, search cosine/orthogonal, wikipedia empty/history, text hyphenated/alphanum, tween bounds/derivative, graph neighbour count, markdown text/title, searcheval index bounds — total 195 Python, 67 JS
 
 ## Project Stats
 - Python: ~2,740 lines | JS: ~2,200 lines | CSS: 678 | Tests: ~1,500 | Docs: ~2,330
-- 176 Python tests (175 unit + 1 browser parity), 54 JS tests
+- 195 Python tests (194 unit + 1 browser parity), 67 JS tests
 - 15 ADRs, 33 glossary entries
 - ruff, mypy, ruff format: all clean
 
 ## Push Status
-- Last push: bc31bb2 (all pushed to origin main)
-- Last push time: 08:50 CET
+- Last push: a74a3df (all pushed to origin main)
+- Last push time: 09:08 CET
 
 ## Wrap-up Checklist (from 11:30)
 1. Green state check
