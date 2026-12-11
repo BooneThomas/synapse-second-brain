@@ -51,3 +51,16 @@ class TestBlankCanvas:
         arr[:50] = 255
         img = Image.fromarray(arr)
         assert is_blank_canvas(img) is False
+
+    def test_single_pixel_bright(self) -> None:
+        arr = np.zeros((100, 100, 3), dtype=np.uint8)
+        arr[50, 50] = [255, 255, 255]
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img) is True
+
+    def test_custom_threshold(self) -> None:
+        arr = np.full((100, 100, 3), 128, dtype=np.uint8)
+        rng = np.random.RandomState(42)
+        arr += rng.randint(-3, 4, arr.shape).astype(np.uint8)
+        img = Image.fromarray(arr)
+        assert is_blank_canvas(img, bg_threshold=10.0) is True
