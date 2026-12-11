@@ -372,16 +372,21 @@ function setupUI() {
     const btnAbout = document.getElementById('btn-about');
     const aboutModal = document.getElementById('about-modal');
     const aboutClose = document.getElementById('about-close');
+    const closeAbout = () => {
+        if (aboutModal) aboutModal.classList.add('hidden');
+        btnAbout?.focus();
+    };
     if (btnAbout && aboutModal) {
         btnAbout.addEventListener('click', () => {
             aboutModal.classList.remove('hidden');
             populateAbout();
+            aboutClose?.focus();
         });
     }
     if (aboutClose && aboutModal) {
-        aboutClose.addEventListener('click', () => aboutModal.classList.add('hidden'));
+        aboutClose.addEventListener('click', closeAbout);
         aboutModal.addEventListener('click', (e) => {
-            if (e.target === aboutModal) aboutModal.classList.add('hidden');
+            if (e.target === aboutModal) closeAbout();
         });
     }
 
@@ -394,7 +399,13 @@ function setupUI() {
         if (e.target.tagName === 'INPUT') return;
         switch (e.key) {
             case '/': e.preventDefault(); document.getElementById('search-input')?.focus(); break;
-            case 'Escape': closeSidePanel(); resetHighlights(); break;
+            case 'Escape':
+                if (aboutModal && !aboutModal.classList.contains('hidden')) {
+                    closeAbout();
+                } else {
+                    closeSidePanel(); resetHighlights();
+                }
+                break;
             case 'b': case 'B': switchView(currentView === 'brain' ? 'galaxy' : 'brain'); break;
             case 'f': case 'F': btnFiring?.click(); break;
             case 'r': case 'R': btnReset?.click(); break;
