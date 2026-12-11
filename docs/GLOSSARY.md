@@ -88,3 +88,15 @@ In this project, the guarantee that the browser search produces identical result
 
 ## BFS (Breadth-First Search)
 A graph traversal that explores all neighbours at distance 1, then distance 2, and so on. Used for the thought pulse: BFS finds the shortest path between search results, and the pulse sprite travels along it.
+
+## SYN2 (Binary Format)
+The int8-quantized version of the search binary. Each float32 value is mapped to an int8 (-128 to 127) using per-dimension min/max scaling. Reduces file size by ~74% with negligible precision loss for cosine similarity. The browser-side parser detects SYN1 or SYN2 from the magic number and handles both.
+
+## Int8 Quantization
+Mapping floating-point values to 8-bit integers. For each dimension: `q = round((val - min) / range * 255 - 128)`. Dequantization: `val = (q + 128) * (range / 255) + min`. The error is at most 1/255 of the dimension's range.
+
+## Sentence-Transformers
+A library that produces dense vector representations of text using transformer neural networks. Used optionally in Synapse for UMAP layout (not for in-browser search, which stays LSA). The default model `all-MiniLM-L6-v2` produces 384-dimensional vectors.
+
+## Repository Source
+A Synapse source type that ingests code repositories. README files become hub notes, Python module/class/function docstrings become content notes. Configured with `type: repository` in the config.
