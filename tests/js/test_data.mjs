@@ -90,6 +90,15 @@ describe('SYN2 dequantization', () => {
         assert.ok(Math.abs(deq - val) <= range / 255 + 1e-6);
     });
 
+    it('min equals max gives stable dequantization', () => {
+        const mn = 0.5, mx = 0.5;
+        const range = mx - mn < 1e-10 ? 1.0 : mx - mn;
+        const q = Math.round((0.5 - mn) / range * 255 - 128);
+        const scale = range / 255;
+        const deq = (q + 128) * scale + mn;
+        assert.ok(typeof deq === 'number' && !isNaN(deq));
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

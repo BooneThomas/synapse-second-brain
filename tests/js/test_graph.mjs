@@ -135,3 +135,28 @@ describe('getNeighbours', () => {
         assert.equal(neighbours.length, 3);
     });
 });
+
+describe('bfsPath stress', () => {
+    it('handles linear chain graph within maxHops', () => {
+        const nodes = [];
+        const edges = [];
+        for (let i = 0; i < 5; i++) {
+            nodes.push({ id: `${i}` });
+            if (i > 0) edges.push({ source: `${i - 1}`, target: `${i}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '4', 6);
+        assert.equal(path.length, 5);
+    });
+
+    it('returns null when path exceeds maxHops in chain', () => {
+        const nodes = [];
+        const edges = [];
+        for (let i = 0; i < 10; i++) {
+            nodes.push({ id: `${i}` });
+            if (i > 0) edges.push({ source: `${i - 1}`, target: `${i}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(bfsPath(adj, '0', '9', 5), null);
+    });
+});
