@@ -576,3 +576,18 @@ class TestEdges:
         result = compute_edges(notes)
         expected = {"all_pairs", "display_pairs", "mutual_pairs", "adjacency", "degrees"}
         assert set(result.keys()) == expected
+
+    def test_linear_chain_degrees(self) -> None:
+        n = 5
+        notes = [
+            Note(
+                id=f"n{i}", title=f"N{i}", description="", text="t", url="u",
+                links=[f"n{i+1}"] if i < n - 1 else [], source="test",
+            )
+            for i in range(n)
+        ]
+        result = compute_edges(notes)
+        assert result["degrees"][0] == 1
+        assert result["degrees"][-1] == 1
+        for i in range(1, n - 1):
+            assert result["degrees"][i] == 2
