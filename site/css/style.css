@@ -651,6 +651,16 @@ body::after {
         font-size: 0.6rem;
         padding: 3px 8px;
     }
+
+    .view-btn {
+        padding: 10px 12px;
+        min-height: 44px;
+    }
+
+    .icon-btn {
+        padding: 10px 12px;
+        min-height: 44px;
+    }
 }
 
 /* Custom scrollbar */
