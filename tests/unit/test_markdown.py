@@ -269,3 +269,33 @@ class TestMarkdownIngest:
         source = _make_source()
         notes = ingest_markdown(source, FakeConfig())
         assert len(notes) >= 5
+
+    def test_venus_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Venus" in titles
+
+    def test_mercury_exists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = {n.title for n in notes}
+        assert "Mercury" in titles
+
+    def test_all_urls_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.url, str)
+
+    def test_all_descriptions_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.description, str)
+
+    def test_no_duplicate_titles(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        titles = [n.title for n in notes]
+        assert len(titles) == len(set(titles))
