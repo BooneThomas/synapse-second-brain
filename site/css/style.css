@@ -200,6 +200,7 @@ body::after {
 }
 
 .search-result-item:hover,
+.search-result-item:focus-visible,
 .search-result-item.active {
     background: rgba(100, 140, 255, 0.1);
 }
@@ -367,6 +368,10 @@ body::after {
     color: var(--text-secondary);
     transition: color var(--transition-fast);
     border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+#neighbor-list li:last-child {
+    border-bottom: none;
 }
 
 #neighbor-list li:hover {
@@ -683,6 +688,13 @@ body::after {
         padding: 10px 12px;
         min-height: 44px;
     }
+}
+
+/* Scroll behavior */
+.search-results,
+.side-panel,
+.modal-content {
+    scroll-behavior: smooth;
 }
 
 /* Custom scrollbar */
