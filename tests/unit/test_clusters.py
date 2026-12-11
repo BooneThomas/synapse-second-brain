@@ -62,6 +62,20 @@ class TestHslToRgb:
             result = _hsl_to_rgb(h, 0.0, 0.5)
             assert result == "#808080"
 
+    def test_hsl_full_saturation_full_lightness_is_white(self) -> None:
+        result = _hsl_to_rgb(0, 1.0, 1.0)
+        assert result == "#ffffff"
+
+    def test_hsl_rgb_range_valid(self) -> None:
+        for h in range(0, 361, 30):
+            result = _hsl_to_rgb(h, 0.7, 0.5)
+            r = int(result[1:3], 16)
+            g = int(result[3:5], 16)
+            b = int(result[5:7], 16)
+            assert 0 <= r <= 255
+            assert 0 <= g <= 255
+            assert 0 <= b <= 255
+
 
 class TestHslToRgbHypothesis:
     @staticmethod

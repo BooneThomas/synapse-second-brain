@@ -163,6 +163,19 @@ class TestLSA:
         _, _, _, vocab, idf = fit_lsa(notes, set(), n_components=8)
         assert idf.shape == (len(vocab),)
 
+    def test_vectors_unit_length(self) -> None:
+        notes = _make_notes(20)
+        _, _, vectors, _, _ = fit_lsa(notes, set(), n_components=8)
+        norms = np.linalg.norm(vectors, axis=1)
+        for n in norms:
+            assert abs(n - 1.0) < 1e-4
+
+    def test_search_index_node_vectors_match(self) -> None:
+        notes = _make_notes(20)
+        tfidf, svd, vectors, vocab, idf = fit_lsa(notes, set(), n_components=8)
+        index = build_search_index(svd, idf, vocab, vectors)
+        np.testing.assert_array_equal(index["node_vectors"], vectors)
+
     def test_make_document_empty_description(self) -> None:
         note = Note(id="x", title="Title", description="", text="body text", url="")
         doc = _make_document(note)
