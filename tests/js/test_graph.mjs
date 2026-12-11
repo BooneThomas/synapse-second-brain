@@ -172,4 +172,19 @@ describe('bfsPath stress', () => {
         const adj = buildAdjacency({ nodes, edges });
         assert.equal(bfsPath(adj, '0', '9', 5), null);
     });
+
+    it('finds shortest path in complete graph', () => {
+        const nodes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+        const edges = [
+            { source: 'a', target: 'b' },
+            { source: 'a', target: 'c' },
+            { source: 'a', target: 'd' },
+            { source: 'b', target: 'c' },
+            { source: 'b', target: 'd' },
+            { source: 'c', target: 'd' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, 'a', 'd');
+        assert.equal(path.length, 2);
+    });
 });
