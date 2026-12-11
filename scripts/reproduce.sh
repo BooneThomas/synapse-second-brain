@@ -24,6 +24,7 @@ flock "$LOCK" python -m synapse eval --config "$CONFIG"
 
 echo "=== Step 4: Run tests ==="
 ruff check src/ tests/
+ruff format --check src/ tests/
 mypy src/
 pytest tests/ -x -q
 node --test tests/js/*.mjs
