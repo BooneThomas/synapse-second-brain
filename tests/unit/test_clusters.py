@@ -68,3 +68,16 @@ class TestKSelection:
         result = compute_clusters(X, positions, notes, k_range=(2, 5), results_dir=tmp_path)
         assert result["k"] == 3
         assert result["silhouette"] > result["random_silhouette"]
+
+    def test_saves_grid_csv(self, tmp_path: Path) -> None:
+        X, _ = make_blobs(n_samples=60, centers=2, n_features=5, random_state=0)
+        X = X.astype(np.float32)
+        X /= np.linalg.norm(X, axis=1, keepdims=True).clip(1e-10)
+        positions = np.random.RandomState(0).randn(60, 3).astype(np.float64)
+        notes = [
+            Note(id=f"t:{i}", title=f"N{i}", description="", text=f"t{i}", url="", source="test")
+            for i in range(60)
+        ]
+        compute_clusters(X, positions, notes, k_range=(2, 4), results_dir=tmp_path)
+        assert (tmp_path / "clusters_grid.csv").exists()
+        assert (tmp_path / "cluster_link_agreement.json").exists()
