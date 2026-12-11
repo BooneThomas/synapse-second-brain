@@ -773,12 +773,12 @@ project demonstrates exactly this.
 - 0 console errors across all 8 screenshots. All pass blank-canvas detection.
 
 ### Deviations From the Plan
-- `og.jpg` preview image: will be generated from best screenshot after iteration 2.
+- `og.jpg` generated from galaxy screenshot (iteration 2), 1200×630, 65 KB.
 
 ### Not Verified Here
-- Reduced motion run verification (pending)
-- Download size recording
-- Console error check in all screenshot modes (checked: 0 errors in iteration 1)
+- Reduced motion run verification (requires manual testing with OS setting)
+- Download size under slow connection (site/data/ total: 3.5 MB, three.js: ~700 KB)
+- Console errors: 0 in all 8 screenshots (iteration 2, verified)
 
 ### Found and NOT Removed
 (none)
@@ -1000,3 +1000,14 @@ index still uses LSA (TF-IDF + SVD) because it must run in the browser without a
 - `src/synapse/pipeline.py` — conditional use of neural vectors for layout
 - `src/synapse/config.py` — `embed_model` config field
 - `docs/decisions/ADR-015-neural-embeddings.md`
+
+## Phase X1: Showcase video
+
+### What Was Built
+- `scripts/record_video.py`: Playwright-based video recorder
+- Records: intro boot sequence → galaxy morph → brain morph → search pulse → hover → select
+- Output: `docs/screenshots/showcase.webm`
+- Runs under the shared lock (uses Chromium with SwiftShader)
+
+### Status
+Pending — waiting for shared lock to free for Playwright recording.
