@@ -760,3 +760,12 @@ kbd {
         animation-duration: 0.01ms !important;
     }
 }
+
+/* High contrast */
+@media (prefers-contrast: more) {
+    :root {
+        --border-glow: rgba(140, 180, 255, 0.4);
+        --text-secondary: #b0b0cc;
+        --text-muted: #9090aa;
+    }
+}
