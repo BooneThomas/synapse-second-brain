@@ -1148,4 +1148,81 @@ describe('mulberry32 distribution', () => {
         const expected = 1 / Math.sqrt(12);
         assert.ok(Math.abs(std - expected) < 0.02);
     });
+
+    it('interleaved RNGs produce independent sequences', () => {
+        const a = mulberry32(1);
+        const b = mulberry32(2);
+        const aVals = Array.from({ length: 100 }, () => a());
+        const bVals = Array.from({ length: 100 }, () => b());
+        const aMean = aVals.reduce((s, v) => s + v, 0) / 100;
+        const bMean = bVals.reduce((s, v) => s + v, 0) / 100;
+        let corr = 0;
+        for (let i = 0; i < 100; i++) corr += (aVals[i] - aMean) * (bVals[i] - bMean);
+        assert.ok(Math.abs(corr / 100) < 0.05);
+    });
+
+    it('floor(rng*100) produces all 0-99 in 10000 trials', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 10000; i++) seen.add(Math.floor(rng() * 100));
+        assert.equal(seen.size, 100);
+    });
+
+    it('burn-in of 1000 values still produces valid output', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 1000; i++) rng();
+        const v = rng();
+        assert.ok(v >= 0 && v < 1);
+    });
+
+    it('adjacent seeds produce different first values', () => {
+        for (let seed = 0; seed < 50; seed++) {
+            const a = mulberry32(seed)();
+            const b = mulberry32(seed + 1)();
+            assert.notEqual(a, b);
+        }
+    });
+
+    it('chi-squared 5 bins passes', () => {
+        const rng = mulberry32(42);
+        const bins = [0, 0, 0, 0, 0];
+        const n = 5000;
+        for (let i = 0; i < n; i++) bins[Math.floor(rng() * 5)]++;
+        const expected = n / 5;
+        let chi2 = 0;
+        for (const b of bins) chi2 += (b - expected) ** 2 / expected;
+        assert.ok(chi2 < 15);
+    });
+
+    it('moving average of 100 converges to 0.5', () => {
+        const rng = mulberry32(42);
+        let sum = 0;
+        for (let i = 0; i < 100; i++) sum += rng();
+        assert.ok(Math.abs(sum / 100 - 0.5) < 0.1);
+    });
+
+    it('no value is exactly 0 or 1 in 10000 samples', () => {
+        const rng = mulberry32(42);
+        for (let i = 0; i < 10000; i++) {
+            const v = rng();
+            assert.ok(v > 0 && v < 1);
+        }
+    });
+
+    it('geometric mean of 100 values is positive', () => {
+        const rng = mulberry32(42);
+        let logSum = 0;
+        for (let i = 0; i < 100; i++) logSum += Math.log(rng());
+        const geoMean = Math.exp(logSum / 100);
+        assert.ok(geoMean > 0 && geoMean < 1);
+    });
+
+    it('sorting 100 values produces monotonic sequence', () => {
+        const rng = mulberry32(42);
+        const vals = Array.from({ length: 100 }, () => rng());
+        const sorted = [...vals].sort((a, b) => a - b);
+        for (let i = 0; i < 99; i++) {
+            assert.ok(sorted[i] <= sorted[i + 1]);
+        }
+    });
 });

@@ -347,3 +347,63 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         for note in notes:
             assert isinstance(note.extra, dict)
+
+    def test_titles_all_nonempty(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.title.strip()) > 0
+
+    def test_no_duplicate_ids(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        ids = [n.id for n in notes]
+        assert len(ids) == len(set(ids))
+
+    def test_links_are_lists(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.links, list)
+
+    def test_text_is_nonempty(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.text.strip()) > 0
+
+    def test_every_note_source_is_markdown(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert note.source == "markdown"
+
+    def test_titles_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.title, str)
+
+    def test_note_count_stable(self) -> None:
+        source = _make_source()
+        notes1 = ingest_markdown(source, FakeConfig())
+        notes2 = ingest_markdown(source, FakeConfig())
+        assert len(notes1) == len(notes2)
+
+    def test_descriptions_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.description, str)
+
+    def test_urls_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.url, str)
+
+    def test_total_text_length_reasonable(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        total = sum(len(n.text) for n in notes)
+        assert total > 100
