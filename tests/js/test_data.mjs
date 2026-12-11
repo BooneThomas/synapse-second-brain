@@ -892,4 +892,54 @@ describe('SYN2 dequantization', () => {
             assert.equal(Math.sign(v), Math.sign(dq));
         }
     });
+
+    it('quantization error bounded by half step size', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const step = range / 255;
+        for (let i = 0; i < 100; i++) {
+            const v = mn + (i / 99) * range;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * step + mn;
+            assert.ok(Math.abs(dq - v) <= step / 2 + 1e-10);
+        }
+    });
+
+    it('monotonic input stays monotonic after roundtrip', () => {
+        const mn = 0, mx = 10, range = mx - mn;
+        const step = range / 255;
+        let prev = -Infinity;
+        for (let i = 0; i <= 255; i++) {
+            const v = mn + (i / 255) * range;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * step + mn;
+            assert.ok(dq >= prev - 1e-10);
+            prev = dq;
+        }
+    });
+
+    it('negative range works correctly', () => {
+        const mn = -10, mx = -1, range = mx - mn;
+        const step = range / 255;
+        const dqMin = (-128 + 128) * step + mn;
+        const dqMax = (127 + 128) * step + mn;
+        assert.ok(Math.abs(dqMin - mn) < 1e-6);
+        assert.ok(Math.abs(dqMax - mx) < 1e-6);
+    });
+
+    it('single value range produces constant output', () => {
+        const mn = 5, mx = 5, range = mx - mn;
+        const step = range / 255;
+        for (let q = -128; q <= 127; q++) {
+            const dq = (q + 128) * step + mn;
+            assert.ok(Math.abs(dq - 5) < 1e-10);
+        }
+    });
+
+    it('float32 precision is 4 bytes', () => {
+        assert.equal(Float32Array.BYTES_PER_ELEMENT, 4);
+    });
+
+    it('int8 precision is 1 byte', () => {
+        assert.equal(Int8Array.BYTES_PER_ELEMENT, 1);
+    });
 });

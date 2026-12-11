@@ -627,4 +627,42 @@ describe('mulberry32 distribution', () => {
             Math.sqrt((n * sumX2 - sumX ** 2) * (n * sumY2 - sumY ** 2));
         assert.ok(Math.abs(corr) < 0.1, `lag-2 correlation ${corr}`);
     });
+
+    it('seed produces different sequence than seed+1', () => {
+        const a = mulberry32(100);
+        const b = mulberry32(101);
+        let differ = false;
+        for (let i = 0; i < 10; i++) {
+            if (a() !== b()) differ = true;
+        }
+        assert.ok(differ);
+    });
+
+    it('1000 values have at least 500 unique', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 1000; i++) seen.add(rng());
+        assert.ok(seen.size >= 500);
+    });
+
+    it('bit-level: values span all 4 quartiles evenly', () => {
+        const rng = mulberry32(42);
+        const bins = [0, 0, 0, 0];
+        for (let i = 0; i < 4000; i++) {
+            const v = rng();
+            bins[Math.min(3, Math.floor(v * 4))]++;
+        }
+        for (const b of bins) {
+            assert.ok(b > 800, `bin ${b} too low`);
+        }
+    });
+
+    it('running product stays finite', () => {
+        const rng = mulberry32(42);
+        let product = 1;
+        for (let i = 0; i < 100; i++) {
+            product *= rng();
+            assert.ok(isFinite(product));
+        }
+    });
 });
