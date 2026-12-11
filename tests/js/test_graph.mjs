@@ -72,6 +72,11 @@ describe('bfsPath', () => {
         const path = bfsPath(adj, '0', '4', 2);
         assert.equal(path, null);
     });
+
+    it('finds path with exact maxHops', () => {
+        const path = bfsPath(adj, '0', '4', 3);
+        assert.deepEqual(path, ['0', '1', '3', '4']);
+    });
 });
 
 describe('buildAdjacency edge cases', () => {

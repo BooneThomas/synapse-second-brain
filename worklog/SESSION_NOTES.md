@@ -2,7 +2,7 @@
 
 ## Current State
 - **Phase:** All phases (0-8) + all optional (X1-X5) complete
-- **Last updated:** 2026-12-11 08:32 CET
+- **Last updated:** 2026-12-11 08:42 CET
 - **Next step:** Polish and improvements until 11:30 wrap-up
 - **Lock holder:** None active
 - **Background jobs:** None
@@ -31,16 +31,20 @@
 - Tests: HSL edge cases (yellow/cyan/magenta), export empty text
 - Tests (08:18–08:32): config defaults/multi-source, export idempotency, embed stopwords/variance, layout scaling, notes unicode/multi-file, CLI eval/serve, graph isolated node, tween symmetry, cluster white/black/grey
 - Skip link, legend keyboard nav, og:url, twitter:description, MIT LICENSE
+- Tests (08:32–08:42): searcheval stopwords/empty/sorted, brain seed/shape, text dedup, data extreme-range, CLI check-visual/unknown, embed IDF, hypothesis property tests for summary/HSL
+- CSS: legend focus-visible, dimmed transition, active button glow
+- ARIA: about modal focus trap
+- Loading overlay: role=status, aria-live=polite; button group: role=group
 
 ## Project Stats
 - Python: ~2,740 lines | JS: ~2,200 lines | CSS: 678 | Tests: ~1,500 | Docs: ~2,330
-- 144 Python tests (143 unit + 1 browser parity), 46 JS tests
+- 159 Python tests (158 unit + 1 browser parity), 49 JS tests
 - 15 ADRs, 33 glossary entries
 - ruff, mypy, ruff format: all clean
 
 ## Push Status
-- Last push: cf798da (all pushed to origin main)
-- Last push time: 08:30 CET
+- Last push: 431b265 (all pushed to origin main)
+- Last push time: 08:42 CET
 
 ## Wrap-up Checklist (from 11:30)
 1. Green state check

@@ -46,4 +46,11 @@ describe('createRng', () => {
         assert.equal(a(), b());
         assert.equal(a(), b());
     });
+
+    it('accepts custom seed', () => {
+        const a = createRng(999);
+        const b = mulberry32(999);
+        assert.equal(a(), b());
+        assert.equal(a(), b());
+    });
 });
