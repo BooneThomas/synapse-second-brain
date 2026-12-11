@@ -36,6 +36,12 @@ class TestMakeSummary:
         result = _make_summary(text, max_len=300)
         assert result.endswith("…")
 
+    def test_idempotent(self) -> None:
+        text = "word " * 100
+        once = _make_summary(text, max_len=50)
+        twice = _make_summary(once, max_len=50)
+        assert once == twice
+
 
 class TestBinaryFormat:
     def test_search_bin_header(self) -> None:
