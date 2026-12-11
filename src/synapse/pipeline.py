@@ -54,7 +54,7 @@ def run_build(cfg: SynapseConfig) -> None:
     )
 
     # Edges
-    edge_result = compute_edges(notes)
+    edge_result = compute_edges(notes, node_vectors=node_vectors)
 
     # Brain
     brain_result = compute_brain(

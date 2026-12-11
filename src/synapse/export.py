@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as _dt
 import json
 import logging
 import struct
@@ -13,6 +14,10 @@ logger = logging.getLogger("synapse.export")
 
 SIZE_BUDGET_TOTAL = 4 * 1024 * 1024  # 4 MB
 SIZE_BUDGET_FILE = 2.5 * 1024 * 1024  # 2.5 MB
+
+
+def _now_utc() -> str:
+    return _dt.datetime.now(tz=_dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _make_summary(text: str, max_len: int = 300) -> str:
@@ -133,7 +138,7 @@ def export_package(
     meta = {
         "name": cfg.name,
         "sources": [s.type for s in cfg.sources],
-        "snapshot_date": "",
+        "snapshot_date": _now_utc(),
         "counts": {
             "nodes": n,
             "edges": len(edge_result["display_pairs"]),

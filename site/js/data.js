@@ -138,7 +138,15 @@ function expandGraph(raw) {
     for (const node of nodes) adj[node.id] = new Set();
 
     // Use raw adjacency if available (more complete than display edges)
-    if (raw.adjacency) {
+    if (raw.adjacency && Array.isArray(raw.adjacency)) {
+        for (let i = 0; i < raw.adjacency.length; i++) {
+            const id = String(i);
+            if (!adj[id]) adj[id] = new Set();
+            for (const nIdx of raw.adjacency[i]) {
+                adj[id].add(String(nIdx));
+            }
+        }
+    } else if (raw.adjacency) {
         for (const [nodeIdx, neighbors] of Object.entries(raw.adjacency)) {
             const id = String(nodeIdx);
             if (!adj[id]) adj[id] = new Set();
