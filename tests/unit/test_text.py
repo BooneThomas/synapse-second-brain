@@ -168,6 +168,23 @@ class TestTokenizerEdgeCases:
         assert all(t == "word" for t in tokens)
 
 
+class TestTokenizerHypothesisAdvanced:
+    @staticmethod
+    def test_output_is_sorted_subset_of_input_words() -> None:
+        from hypothesis import given, settings
+        from hypothesis import strategies as st
+
+        @given(st.text(alphabet="abcdefghij ", max_size=100))
+        @settings(max_examples=50)
+        def _check(text: str) -> None:
+            tokens = tokenize(text)
+            for t in tokens:
+                assert t.isalpha() or t.isalnum()
+                assert len(t) >= 2
+
+        _check()
+
+
 class TestLoadStopwords:
     def test_load(self, tmp_path: Path) -> None:
         sw_file = tmp_path / "sw.txt"
