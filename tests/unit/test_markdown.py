@@ -456,3 +456,33 @@ class TestMarkdownIngest:
             assert note.title is not None
             assert note.text is not None
             assert note.url is not None
+
+    def test_all_sources_set_to_markdown(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert note.source == "markdown"
+
+    def test_note_count_deterministic(self) -> None:
+        source = _make_source()
+        n1 = len(ingest_markdown(source, FakeConfig()))
+        n2 = len(ingest_markdown(source, FakeConfig()))
+        assert n1 == n2
+
+    def test_ids_all_distinct(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        ids = [n.id for n in notes]
+        assert len(ids) == len(set(ids))
+
+    def test_all_texts_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.text, str)
+
+    def test_all_titles_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.title, str)

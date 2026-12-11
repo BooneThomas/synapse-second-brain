@@ -862,3 +862,78 @@ class TestTokenizeProperties:
         result = tokenize("  hello world  ")
         assert "hello" in result
         assert "world" in result
+
+    def test_curly_braces_removed(self) -> None:
+        result = tokenize("{key} {value}")
+        for t in result:
+            assert "{" not in t
+            assert "}" not in t
+
+    def test_square_brackets_removed(self) -> None:
+        result = tokenize("[item] [list]")
+        for t in result:
+            assert "[" not in t
+            assert "]" not in t
+
+    def test_parentheses_removed(self) -> None:
+        result = tokenize("(note) (extra)")
+        for t in result:
+            assert "(" not in t
+            assert ")" not in t
+
+    def test_backslash_removed(self) -> None:
+        result = tokenize("hello\\world path\\to")
+        for t in result:
+            assert "\\" not in t
+
+    def test_caret_removed(self) -> None:
+        result = tokenize("x^2 y^3")
+        for t in result:
+            assert "^" not in t
+
+    def test_tokenize_returns_list(self) -> None:
+        assert isinstance(tokenize("test"), list)
+
+    def test_tokenize_with_stopwords_returns_list(self) -> None:
+        assert isinstance(tokenize("the quick fox", {"the"}), list)
+
+    def test_all_output_tokens_match_pattern(self) -> None:
+        import re as regex
+        for t in tokenize("Hello World 123 test!"):
+            assert regex.fullmatch(r"[a-z0-9]+", t), f"'{t}' invalid"
+
+    def test_numbers_with_letters_handled(self) -> None:
+        result = tokenize("http2 css3 html5")
+        assert len(result) >= 1
+
+    def test_many_stopwords_at_once(self) -> None:
+        stops = {"the", "a", "an", "is", "in", "on", "at", "to", "for", "of"}
+        result = tokenize("the cat is on the mat in the house", stops)
+        assert "cat" in result
+        assert "mat" in result
+        assert "house" in result
+
+    def test_very_long_word(self) -> None:
+        word = "a" * 1000
+        result = tokenize(word)
+        assert len(result) == 1
+        assert result[0] == word
+
+    def test_mixed_numbers_and_words(self) -> None:
+        result = tokenize("item1 item2 item3")
+        assert len(result) >= 1
+
+    def test_repeated_separator(self) -> None:
+        result = tokenize("hello---world===test")
+        assert "hello" in result
+        assert "world" in result
+        assert "test" in result
+
+    def test_whitespace_only_returns_empty(self) -> None:
+        assert tokenize("   ") == []
+
+    def test_newline_only_returns_empty(self) -> None:
+        assert tokenize("\n\n\n") == []
+
+    def test_tab_only_returns_empty(self) -> None:
+        assert tokenize("\t\t\t") == []
