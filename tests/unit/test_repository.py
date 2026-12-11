@@ -563,7 +563,7 @@ class TestRepositoryIngest:
         notes = ingest_repository(source, FakeConfig())
         assert not any("NPM" in n.title for n in notes)
 
-    def test_multiple_python_modules(self, tmp_path: Path) -> None:
+    def test_multiple_python_modules_alpha_beta(self, tmp_path: Path) -> None:
         pkg = tmp_path / "pkg"
         pkg.mkdir()
         (pkg / "__init__.py").write_text("")
