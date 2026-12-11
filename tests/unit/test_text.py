@@ -363,3 +363,28 @@ class TestTokenizerFuzzy:
                 assert t not in stops
 
         _check()
+
+
+class TestLoadStopwordsFixture:
+    def test_load_from_fixture(self) -> None:
+        sw = load_stopwords("configs/stopwords.txt")
+        assert isinstance(sw, set)
+        assert len(sw) > 0
+        assert "the" in sw
+
+    def test_stopwords_reduce_tokens(self) -> None:
+        sw = load_stopwords("configs/stopwords.txt")
+        without = tokenize("the cat is on the mat")
+        with_sw = tokenize("the cat is on the mat", sw)
+        assert len(with_sw) <= len(without)
+
+    def test_tokenize_with_custom_stopwords(self) -> None:
+        custom = {"machine", "learning"}
+        tokens = tokenize("machine learning algorithms", custom)
+        assert "algorithms" in tokens
+        assert "machine" not in tokens
+        assert "learning" not in tokens
+
+    def test_tokenize_preserves_order(self) -> None:
+        tokens = tokenize("alpha beta gamma delta")
+        assert tokens == ["alpha", "beta", "gamma", "delta"]

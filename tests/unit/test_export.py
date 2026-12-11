@@ -221,3 +221,19 @@ class TestBinaryFormatSizes:
         data = n_nodes * dims
         total = mins_maxs + data
         assert total == 5184
+
+
+class TestMakeSummaryMore:
+    def test_summary_only_spaces(self) -> None:
+        result = _make_summary("     ")
+        assert isinstance(result, str)
+        assert len(result) <= 300
+
+    def test_summary_with_html_tags(self) -> None:
+        result = _make_summary("<p>Hello</p> <b>World</b>")
+        assert "Hello" in result
+
+    def test_make_summary_default_max_len(self) -> None:
+        long_text = "a " * 300
+        result = _make_summary(long_text)
+        assert len(result) <= 302

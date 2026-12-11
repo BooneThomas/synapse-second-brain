@@ -319,3 +319,39 @@ def test_note_with_nested_extra(tmp_path: Path) -> None:
     write_corpus(notes, tmp_path / "corpus")
     loaded = read_corpus(tmp_path / "corpus")
     assert loaded[0].extra["nested"]["key"] == [1, 2, 3]
+
+
+def test_very_long_text_roundtrip(tmp_path: Path) -> None:
+    long_text = "word " * 10000
+    notes = [Note(id="long", title="Long", description="d", text=long_text, url="u", source="test")]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].text == long_text
+
+
+def test_special_chars_in_id(tmp_path: Path) -> None:
+    notes = [
+        Note(id="ns:special/chars#1", title="S", description="d", text="t", url="u", source="test")
+    ]
+    write_corpus(notes, tmp_path / "corpus")
+    loaded = read_corpus(tmp_path / "corpus")
+    assert loaded[0].id == "ns:special/chars#1"
+
+
+def test_read_corpus_fixture_vault() -> None:
+    from synapse.config import SourceConfig
+    from synapse.sources.markdown import ingest_markdown
+
+    source = SourceConfig(
+        type="markdown",
+        folders=[str(Path(__file__).parent.parent / "fixture" / "vault")],
+        drop_code_blocks=True,
+        ignore_globs=[],
+    )
+
+    class FakeCfg:
+        corpus_path = Path("/tmp/test-corpus-notes")
+        cache_path = Path("/tmp/test-cache-notes")
+
+    notes = ingest_markdown(source, FakeCfg())
+    assert len(notes) == 12

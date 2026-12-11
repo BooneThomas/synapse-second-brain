@@ -261,6 +261,30 @@ def test_load_config_output_dir_required(tmp_path: Path) -> None:
         load_config(str(cfg_file))
 
 
+def test_load_config_empty_sources(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "empty",
+        "sources": [],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.sources == []
+
+
+def test_load_config_wikipedia_max_articles_default(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "wiki",
+        "sources": [{"type": "wikipedia", "seeds_file": "seeds.txt"}],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+    cfg = load_config(str(cfg_file))
+    assert cfg.sources[0].max_articles == 1500
+
+
 def test_source_config_defaults(tmp_path: Path) -> None:
     cfg_data = {
         "name": "src",
@@ -339,3 +363,21 @@ def test_config_has_n_components(tmp_path: Path) -> None:
     cfg = load_config(str(cfg_file))
     assert isinstance(cfg.n_components, int)
     assert cfg.n_components > 0
+
+
+def test_load_fixture_config() -> None:
+    cfg = load_config("configs/fixture.yaml")
+    assert cfg.name == "Solar System (fixture)"
+    assert len(cfg.sources) >= 1
+
+
+def test_config_stopwords_file_exists() -> None:
+    cfg = load_config("configs/fixture.yaml")
+    assert Path(cfg.stopwords_file).exists()
+
+
+def test_source_has_type_field() -> None:
+    cfg = load_config("configs/fixture.yaml")
+    for source in cfg.sources:
+        assert hasattr(source, "type")
+        assert source.type in ("markdown", "wikipedia", "repository")

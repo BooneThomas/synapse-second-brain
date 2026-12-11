@@ -147,3 +147,26 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         for note in notes:
             assert "path" in note.extra or note.extra == {}
+
+    def test_fixture_vault_count(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        assert len(notes) == 12
+
+    def test_all_sources_are_markdown(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert note.source == "markdown"
+
+    def test_all_notes_have_url(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.url, str)
+
+    def test_earth_has_links(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        earth = next(n for n in notes if n.title == "Earth")
+        assert len(earth.links) > 0

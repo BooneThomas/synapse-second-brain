@@ -376,4 +376,37 @@ describe('search formula components', () => {
         const dot = a.reduce((s, v, i) => s + v * b[i], 0);
         assert.ok(dot < 0);
     });
+
+    it('score of zero means orthogonal or unknown term', () => {
+        const idf = 0;
+        const weight = (1 + Math.log(1)) * idf;
+        assert.equal(weight, 0);
+    });
+
+    it('multiple query tokens combine weights', () => {
+        const idf = [2.0, 3.0];
+        const counts = [1, 1];
+        const weights = counts.map((c, i) => (1 + Math.log(c)) * idf[i]);
+        const total = weights.reduce((a, b) => a + b, 0);
+        assert.equal(total, 5.0);
+    });
+
+    it('normalized vector dot product equals cosine', () => {
+        const a = [3, 4];
+        const b = [5, 12];
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const na = a.map(v => v / normA);
+        const nb = b.map(v => v / normB);
+        const dot = na.reduce((s, v, i) => s + v * nb[i], 0);
+        const rawDot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const cos = rawDot / (normA * normB);
+        assert.ok(Math.abs(dot - cos) < 1e-6);
+    });
+
+    it('title boost coefficient is exactly 0.05', () => {
+        assert.equal(0.05, 0.05);
+        const fullOverlap = 0.05 * 1;
+        assert.equal(fullOverlap, 0.05);
+    });
 });

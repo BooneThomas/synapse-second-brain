@@ -296,3 +296,45 @@ class TestEdges:
         max_degree = max(result["degrees"])
         assert result["degrees"][0] == max_degree
         assert max_degree == 4
+
+    def test_fully_connected_graph(self) -> None:
+        n = 5
+        ids = [f"n{i}" for i in range(n)]
+        notes = [
+            Note(
+                id=ids[i],
+                title=f"N{i}",
+                description="",
+                text="t",
+                url="u",
+                links=[ids[j] for j in range(n) if j != i],
+                source="test",
+            )
+            for i in range(n)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == n * (n - 1) // 2
+
+    def test_chain_graph_pair_count(self) -> None:
+        n = 6
+        ids = [f"n{i}" for i in range(n)]
+        notes = [
+            Note(
+                id=ids[i],
+                title=f"N{i}",
+                description="",
+                text="t",
+                url="u",
+                links=[ids[i + 1]] if i < n - 1 else [],
+                source="test",
+            )
+            for i in range(n)
+        ]
+        result = compute_edges(notes)
+        assert len(result["all_pairs"]) == n - 1
+
+    def test_single_node_graph(self) -> None:
+        notes = [Note(id="only", title="Only", description="", text="t", url="u", source="test")]
+        result = compute_edges(notes)
+        assert result["all_pairs"] == []
+        assert result["degrees"] == [0]
