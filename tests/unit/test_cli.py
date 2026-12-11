@@ -514,3 +514,66 @@ def test_unknown_flag_fails() -> None:
         capture_output=True,
     )
     assert result.returncode != 0
+
+
+def test_help_output_is_nonempty() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert len(result.stdout.strip()) > 0
+
+
+def test_version_output_is_nonempty() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--version"],
+        capture_output=True,
+        text=True,
+    )
+    assert len(result.stdout.strip()) > 0
+
+
+def test_serve_subcommand_exists() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "serve", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+
+
+def test_help_mentions_serve() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert "serve" in result.stdout
+
+
+def test_help_mentions_build() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert "build" in result.stdout
+
+
+def test_help_mentions_ingest() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert "ingest" in result.stdout
+
+
+def test_help_mentions_eval() -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "synapse", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert "eval" in result.stdout
