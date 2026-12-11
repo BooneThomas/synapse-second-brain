@@ -123,6 +123,24 @@ describe('SYN2 dequantization', () => {
         assert.equal(qMax, 127);
     });
 
+    it('symmetric values quantize symmetrically', () => {
+        const mn = -1.0, mx = 1.0;
+        const range = mx - mn;
+        const qPos = Math.max(-128, Math.min(127, Math.round((0.5 - mn) / range * 255 - 128)));
+        const qNeg = Math.max(-128, Math.min(127, Math.round((-0.5 - mn) / range * 255 - 128)));
+        assert.equal(qPos + qNeg, -1);
+    });
+
+    it('max error is bounded by range/255', () => {
+        const mn = 0.0, mx = 2.0;
+        const range = mx - mn;
+        const maxError = range / 255;
+        const val = 1.234;
+        const q = Math.max(-128, Math.min(127, Math.round((val - mn) / range * 255 - 128)));
+        const deq = (q + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(deq - val) <= maxError + 1e-6);
+    });
+
     it('preserves cosine similarity after quantization', () => {
         // Two 4-d vectors
         const a = [0.5, -0.3, 0.8, -0.1];

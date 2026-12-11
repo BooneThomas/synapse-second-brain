@@ -143,4 +143,22 @@ describe('search formula components', () => {
         for (let i = 0; i < vec.length; i++) check += vec[i] * vec[i];
         assert.ok(Math.abs(check - 1) < 1e-6);
     });
+
+    it('cosine similarity is bounded between -1 and 1', () => {
+        const a = [0.5, -0.3, 0.8];
+        const b = [0.1, 0.9, -0.4];
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const cos = dot / (normA * normB);
+        assert.ok(cos >= -1 - 1e-10 && cos <= 1 + 1e-10);
+    });
+
+    it('title boost is always non-negative', () => {
+        for (const overlap of [0, 1, 2, 3]) {
+            const size = 3;
+            const boost = 0.05 * overlap / size;
+            assert.ok(boost >= 0);
+        }
+    });
 });

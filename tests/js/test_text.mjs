@@ -108,4 +108,23 @@ describe('tokenize', () => {
         const tokens = tokenize('CamelCase UPPER lower', STOPS);
         assert.deepEqual(tokens, ['camelcase', 'upper', 'lower']);
     });
+
+    it('handles parentheses', () => {
+        const tokens = tokenize('Python (programming language)', STOPS);
+        assert.ok(tokens.includes('python'));
+        assert.ok(tokens.includes('programming'));
+        assert.ok(tokens.includes('language'));
+    });
+
+    it('handles apostrophe words', () => {
+        const tokens = tokenize("don't can't won't", STOPS);
+        assert.ok(tokens.includes('don'));
+        assert.ok(tokens.includes('can'));
+    });
+
+    it('returns consistent results', () => {
+        const a = tokenize('machine learning algorithms', STOPS);
+        const b = tokenize('machine learning algorithms', STOPS);
+        assert.deepEqual(a, b);
+    });
 });

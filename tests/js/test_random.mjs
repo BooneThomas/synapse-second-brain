@@ -95,6 +95,16 @@ describe('mulberry32 distribution', () => {
         assert.notEqual(a, b);
     });
 
+    it('no value repeats in first 100 calls', () => {
+        const rng = mulberry32(42);
+        const seen = new Set();
+        for (let i = 0; i < 100; i++) {
+            const v = rng();
+            assert.ok(!seen.has(v), `duplicate value at index ${i}`);
+            seen.add(v);
+        }
+    });
+
     it('variance is roughly uniform', () => {
         const rng = mulberry32(55);
         let sumSq = 0;

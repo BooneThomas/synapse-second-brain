@@ -69,4 +69,11 @@ describe('easeInOutCubic', () => {
         assert.ok(Math.abs(slopeStart) < 0.01, `start slope too steep: ${slopeStart}`);
         assert.ok(Math.abs(slopeEnd) < 0.01, `end slope too steep: ${slopeEnd}`);
     });
+
+    it('eases faster at midpoint than endpoints', () => {
+        const eps = 0.01;
+        const slopeMid = (easeInOutCubic(0.5 + eps) - easeInOutCubic(0.5 - eps)) / (2 * eps);
+        const slopeStart = (easeInOutCubic(eps) - easeInOutCubic(0)) / eps;
+        assert.ok(slopeMid > slopeStart, 'midpoint slope should be steeper than start');
+    });
 });
