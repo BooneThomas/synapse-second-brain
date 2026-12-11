@@ -776,9 +776,9 @@ function startIntro() {
         edgesMesh.material.uniforms.uOpacity.value = 0;
     }
 
-    // Shell starts visible (fades in with loading)
+    // Shell starts dim and fades in
     if (shellMesh) {
-        shellMesh.material.uniforms.uOpacity.value = 0.4;
+        shellMesh.material.uniforms.uOpacity.value = 0.05;
     }
 
     const startTime = performance.now();
@@ -791,8 +791,14 @@ function startIntro() {
         const t = Math.min(elapsed / introDuration, 1);
         const ease = easeInOutCubic(t);
 
-        // Camera approach
-        camera.position.set(0, 40 + 40 * (1 - ease), 260 + 260 * (1 - ease));
+        // Camera approach with gentle arc
+        const angle = ease * 0.15;
+        const dist = 260 + 260 * (1 - ease);
+        camera.position.set(
+            Math.sin(angle) * dist,
+            40 + 40 * (1 - ease),
+            Math.cos(angle) * dist
+        );
         controls.update();
 
         // Ignite clusters one by one
@@ -809,9 +815,12 @@ function startIntro() {
             highlights.needsUpdate = true;
         }
 
-        // Fade in edges
+        // Fade in edges and shell
         if (edgesMesh) {
             edgesMesh.material.uniforms.uOpacity.value = Math.min(t * 1.5, 0.10);
+        }
+        if (shellMesh) {
+            shellMesh.material.uniforms.uOpacity.value = 0.05 + ease * 0.25;
         }
 
         if (t < 1) {
@@ -820,6 +829,7 @@ function startIntro() {
             introPlaying = false;
             resetHighlights();
             if (edgesMesh) edgesMesh.material.uniforms.uOpacity.value = 0.10;
+            if (shellMesh) shellMesh.material.uniforms.uOpacity.value = 0.3;
         }
     }
 
