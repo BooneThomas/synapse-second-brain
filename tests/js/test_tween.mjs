@@ -260,4 +260,18 @@ describe('easeInOutCubic', () => {
         assert.ok(v > 0.7);
         assert.ok(v < 1);
     });
+
+    it('easing function at t=0.2 is less than 0.1', () => {
+        assert.ok(easeInOutCubic(0.2) < 0.1);
+    });
+
+    it('easing function at t=0.8 is greater than 0.9', () => {
+        assert.ok(easeInOutCubic(0.8) > 0.9);
+    });
+
+    it('sum of 100 evenly-spaced values', () => {
+        let sum = 0;
+        for (let i = 0; i <= 100; i++) sum += easeInOutCubic(i / 100);
+        assert.ok(sum > 45 && sum < 55);
+    });
 });

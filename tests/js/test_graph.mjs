@@ -539,4 +539,25 @@ describe('bfsPath stress', () => {
         assert.ok('2' in adj);
         assert.equal(adj['2'].size, 0);
     });
+
+    it('path from leaf to leaf through hub', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, '4', '2');
+        assert.ok(path.includes('1'));
+    });
+
+    it('adjacency sets use string IDs', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const [, s] of Object.entries(adj)) {
+            for (const id of s) {
+                assert.equal(typeof id, 'string');
+            }
+        }
+    });
+
+    it('getNeighbours returns different objects for different nodes', () => {
+        const n0 = getNeighbours(GRAPH, '0');
+        const n4 = getNeighbours(GRAPH, '4');
+        assert.notDeepEqual(n0, n4);
+    });
 });

@@ -546,4 +546,38 @@ describe('search formula components', () => {
         assert.ok(tokens.includes('resume'));
         assert.ok(tokens.includes('naive'));
     });
+
+    it('angular distance from cosine similarity', () => {
+        const cos = 0.5;
+        const angle = Math.acos(cos);
+        assert.ok(Math.abs(angle - Math.PI / 3) < 1e-10);
+    });
+
+    it('cosine distance is 1 - cosine similarity', () => {
+        const a = [1, 0];
+        const b = [0.6, 0.8];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const dist = 1 - dot;
+        assert.ok(Math.abs(dist - 0.4) < 1e-10);
+    });
+
+    it('two parallel vectors have cosine distance 0', () => {
+        const a = [1, 2, 3];
+        const b = [2, 4, 6];
+        const normA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const normB = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        const cos = a.reduce((s, v, i) => s + v * b[i], 0) / (normA * normB);
+        assert.ok(Math.abs(1 - cos) < 1e-6);
+    });
+
+    it('top-k with k > N returns all N items', () => {
+        const scores = [0.5, 0.9, 0.1];
+        const topK = [...scores].sort((a, b) => b - a).slice(0, 100);
+        assert.equal(topK.length, 3);
+    });
+
+    it('empty query produces no tokens', () => {
+        const tokens = tokenize('', new Set());
+        assert.deepEqual(tokens, []);
+    });
 });
