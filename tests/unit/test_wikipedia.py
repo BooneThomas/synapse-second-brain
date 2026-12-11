@@ -49,3 +49,12 @@ class TestExclusionRules:
     def test_valid_title_with_parentheses(self) -> None:
         excluded, reason = _is_excluded("Python (programming language)", {})
         assert not excluded
+
+    def test_comparison_not_excluded(self) -> None:
+        excluded, reason = _is_excluded("Comparison of programming languages", {})
+        assert not excluded
+
+    def test_whitespace_number(self) -> None:
+        excluded, reason = _is_excluded("  2024  ", {})
+        assert excluded
+        assert reason == "number"
