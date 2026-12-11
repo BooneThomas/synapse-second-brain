@@ -1,4 +1,4 @@
 Build complete.
-846 Python tests, 813 JS tests — all passing.
-ruff, mypy clean.
+1245 Python tests, 1063 JS tests (2308 total) — all passing.
+ruff, mypy clean. 8 visual screenshots pass.
 All phases (0-8) + optional (X1-X5) done.

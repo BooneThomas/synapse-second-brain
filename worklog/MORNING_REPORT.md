@@ -75,6 +75,6 @@ python -m synapse serve --data local/my-brain
 
 ## 7. Laatste commit
 
-- Hash: wordt bijgewerkt na laatste commit
+- Hash: wordt bijgewerkt na worklog/DONE commit
 - Alles gepusht: wordt bevestigd na laatste push
 - Totaal tests: 1245 Python + 1063 JS = 2.308
