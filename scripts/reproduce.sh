@@ -23,7 +23,10 @@ echo "=== Step 3: Evaluate ==="
 flock "$LOCK" python -m synapse eval --config "$CONFIG"
 
 echo "=== Step 4: Run tests ==="
+ruff check src/ tests/
+mypy src/
 pytest tests/ -x -q
+node --test tests/js/*.mjs
 
 echo "=== Step 5: Visual check ==="
 flock "$LOCK" python -m synapse check-visual
