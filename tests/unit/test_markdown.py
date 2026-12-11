@@ -407,3 +407,52 @@ class TestMarkdownIngest:
         notes = ingest_markdown(source, FakeConfig())
         total = sum(len(n.text) for n in notes)
         assert total > 100
+
+    def test_ids_are_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.id, str)
+
+    def test_ids_are_nonempty(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert len(note.id) > 0
+
+    def test_links_are_lists_of_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.links, list)
+            for link in note.links:
+                assert isinstance(link, str)
+
+    def test_tags_are_lists_of_strings(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.tags, list)
+            for tag in note.tags:
+                assert isinstance(tag, str)
+
+    def test_source_field_is_string(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.source, str)
+
+    def test_descriptions_nonempty_or_empty(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert isinstance(note.description, str)
+
+    def test_no_none_fields(self) -> None:
+        source = _make_source()
+        notes = ingest_markdown(source, FakeConfig())
+        for note in notes:
+            assert note.id is not None
+            assert note.title is not None
+            assert note.text is not None
+            assert note.url is not None
