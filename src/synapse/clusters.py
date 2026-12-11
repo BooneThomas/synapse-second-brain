@@ -51,6 +51,7 @@ def compute_clusters(
     k_range: tuple[int, int] = (8, 16),
     stopwords: set[str] | None = None,
     cluster_names: dict[str, str] | None = None,
+    results_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Compute clusters with silhouette-based k selection.
 
@@ -92,8 +93,9 @@ def compute_clusters(
     logger.info("clusters: best_k=%d silhouette=%.4f random=%.4f", best_k, best_sil, random_sil)
 
     # Save grid
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_DIR / "clusters_grid.csv", "w", newline="") as f:
+    out = results_dir if results_dir is not None else RESULTS_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "clusters_grid.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=["k", "silhouette"])
         writer.writeheader()
         writer.writerows(grid)
@@ -188,7 +190,7 @@ def compute_clusters(
         "permutation_baseline": round(perm_mean, 4),
         "total_edges": len(link_set),
     }
-    with open(RESULTS_DIR / "cluster_link_agreement.json", "w") as f:
+    with open(out / "cluster_link_agreement.json", "w") as f:
         json.dump(agreement, f, indent=2, sort_keys=True)
 
     logger.info("link agreement: intra=%.4f baseline=%.4f", intra_share, perm_mean)

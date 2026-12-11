@@ -41,6 +41,7 @@ class SynapseConfig:
     k_range: tuple[int, int] = (8, 16)
     cluster_names: dict[str, str] = field(default_factory=dict)
     stopwords_file: str = "configs/stopwords.txt"
+    results_dir: str = "results"
 
     @property
     def corpus_path(self) -> Path:

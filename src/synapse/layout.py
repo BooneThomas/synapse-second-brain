@@ -19,6 +19,7 @@ def compute_layout(
     node_vectors: np.ndarray,
     n_neighbors: int = 15,
     min_dist: float = 0.15,
+    results_dir: Path | None = None,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Compute 3D positions from node vectors using UMAP (t-SNE fallback).
 
@@ -93,8 +94,9 @@ def compute_layout(
     }
 
     # Save results
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    with open(RESULTS_DIR / "layout_quality.json", "w") as f:
+    out = results_dir if results_dir is not None else RESULTS_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "layout_quality.json", "w") as f:
         json.dump(quality, f, indent=2, sort_keys=True)
 
     logger.info("layout: method=%s trust=%.4f random=%.4f", method, trust, random_trust)

@@ -36,11 +36,16 @@ def run_build(cfg: SynapseConfig) -> None:
         n_components=cfg.n_components,
     )
 
+    from pathlib import Path
+
+    results_dir = Path(cfg.results_dir)
+
     # Layout
     positions, layout_quality = compute_layout(
         node_vectors,
         n_neighbors=cfg.n_neighbors,
         min_dist=cfg.min_dist,
+        results_dir=results_dir,
     )
 
     # Clusters
@@ -51,6 +56,7 @@ def run_build(cfg: SynapseConfig) -> None:
         k_range=cfg.k_range,
         stopwords=stopwords,
         cluster_names=cfg.cluster_names,
+        results_dir=results_dir,
     )
 
     # Edges

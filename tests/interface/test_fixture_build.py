@@ -24,6 +24,7 @@ def fixture_build(tmp_path_factory: pytest.TempPathFactory) -> Path:
     cfg.output_dir = str(out_dir)
     cfg.corpus_dir = str(corpus_dir)
     cfg.cache_dir = str(tmp_path_factory.mktemp("fixture-cache"))
+    cfg.results_dir = str(tmp_path_factory.mktemp("fixture-results"))
 
     # Patch output/corpus paths
     object.__setattr__(cfg, "_output_dir", str(out_dir))
@@ -87,6 +88,7 @@ class TestFixtureBuild:
         corpus2 = tmp_path / "corpus2"
         cfg.corpus_dir = str(corpus2)
         cfg.cache_dir = str(tmp_path / "cache2")
+        cfg.results_dir = str(tmp_path / "results2")
         ingest_all(cfg)
         run_build(cfg)
 
