@@ -1,0 +1,50 @@
+"""Tests for the layout module."""
+
+from pathlib import Path
+
+import numpy as np
+
+from synapse.layout import compute_layout
+
+
+def test_layout_shape(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(50, 10).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert positions.shape == (50, 3)
+    assert quality["n_nodes"] == 50
+
+
+def test_layout_quality_above_random(tmp_path: Path) -> None:
+    rng = np.random.RandomState(7)
+    vectors = rng.randn(80, 20).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    _, quality = compute_layout(vectors, results_dir=tmp_path)
+    assert quality["trustworthiness_10"] > quality["random_baseline"]
+
+
+def test_layout_centered(tmp_path: Path) -> None:
+    rng = np.random.RandomState(99)
+    vectors = rng.randn(40, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    positions, _ = compute_layout(vectors, results_dir=tmp_path)
+    centroid = positions.mean(axis=0)
+    assert np.allclose(centroid, 0, atol=1.0)
+
+
+def test_layout_saves_quality_file(tmp_path: Path) -> None:
+    rng = np.random.RandomState(0)
+    vectors = rng.randn(30, 6).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    compute_layout(vectors, results_dir=tmp_path)
+    assert (tmp_path / "layout_quality.json").exists()
+
+
+def test_layout_deterministic(tmp_path: Path) -> None:
+    rng = np.random.RandomState(42)
+    vectors = rng.randn(30, 8).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    pos1, _ = compute_layout(vectors, results_dir=tmp_path)
+    pos2, _ = compute_layout(vectors, results_dir=tmp_path)
+    np.testing.assert_array_equal(pos1, pos2)

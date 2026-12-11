@@ -38,3 +38,72 @@ def test_load_config_wikipedia(tmp_path: Path) -> None:
     cfg = load_config(str(cfg_file))
     assert cfg.sources[0].type == "wikipedia"
     assert cfg.sources[0].max_articles == 100
+
+
+def test_load_config_repository(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "repo",
+        "sources": [
+            {
+                "type": "repository",
+                "folders": ["/tmp/repo"],
+                "folder_nodes": True,
+                "drop_code_blocks": False,
+            }
+        ],
+        "output_dir": str(tmp_path / "out"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.sources[0].type == "repository"
+    assert cfg.sources[0].folder_nodes is True
+    assert cfg.sources[0].drop_code_blocks is False
+
+
+def test_load_config_embed_model(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "neural",
+        "sources": [{"type": "markdown", "folders": ["/tmp/notes"]}],
+        "output_dir": str(tmp_path / "out"),
+        "embed_model": "all-MiniLM-L6-v2",
+        "n_components": 96,
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.embed_model == "all-MiniLM-L6-v2"
+    assert cfg.n_components == 96
+
+
+def test_load_config_custom_k_range(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "custom",
+        "sources": [{"type": "markdown", "folders": ["/tmp/notes"]}],
+        "output_dir": str(tmp_path / "out"),
+        "k_range": [4, 12],
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.k_range == (4, 12)
+
+
+def test_config_path_properties(tmp_path: Path) -> None:
+    cfg_data = {
+        "name": "paths",
+        "sources": [{"type": "markdown", "folders": ["/tmp/notes"]}],
+        "output_dir": str(tmp_path / "out"),
+        "corpus_dir": str(tmp_path / "corpus"),
+        "cache_dir": str(tmp_path / "cache"),
+    }
+    cfg_file = tmp_path / "test.yaml"
+    cfg_file.write_text(yaml.dump(cfg_data))
+
+    cfg = load_config(str(cfg_file))
+    assert cfg.corpus_path == Path(str(tmp_path / "corpus"))
+    assert cfg.output_path == Path(str(tmp_path / "out"))
+    assert cfg.cache_path == Path(str(tmp_path / "cache"))

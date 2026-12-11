@@ -1,0 +1,176 @@
+"""Tests for the search evaluation module."""
+
+import numpy as np
+
+from synapse.notes import Note
+from synapse.searcheval import reference_search, tfidf_baseline_search
+
+
+def _make_notes() -> list[Note]:
+    return [
+        Note(
+            id="0",
+            title="Machine Learning",
+            description="ML basics",
+            text="supervised learning gradient",
+            url="",
+        ),
+        Note(
+            id="1",
+            title="Neural Network",
+            description="Deep learning",
+            text="backpropagation deep layers",
+            url="",
+        ),
+        Note(
+            id="2",
+            title="Natural Language Processing",
+            description="NLP",
+            text="text tokenize language model",
+            url="",
+        ),
+        Note(
+            id="3",
+            title="Reinforcement Learning",
+            description="RL",
+            text="reward agent policy gradient",
+            url="",
+        ),
+    ]
+
+
+def _make_vectors() -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:
+    vocab = [
+        "machine",
+        "learning",
+        "neural",
+        "network",
+        "language",
+        "gradient",
+        "deep",
+        "reward",
+        "agent",
+        "policy",
+    ]
+    rng = np.random.RandomState(42)
+    n_terms = len(vocab)
+    n_nodes = 4
+    n_dims = 3
+    idf = np.ones(n_terms, dtype=np.float32)
+    components = rng.randn(n_dims, n_terms).astype(np.float32)
+    node_vectors = rng.randn(n_nodes, n_dims).astype(np.float32)
+    node_vectors /= np.linalg.norm(node_vectors, axis=1, keepdims=True)
+    return vocab, idf, components, node_vectors
+
+
+def test_reference_search_returns_results() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    stopwords: set[str] = set()
+    results = reference_search(
+        "machine learning",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        stopwords,
+    )
+    assert len(results) > 0
+    assert all("title" in r and "score" in r and "index" in r for r in results)
+
+
+def test_reference_search_empty_query() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        set(),
+    )
+    assert results == []
+
+
+def test_reference_search_unknown_tokens() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "xyz789 qqq999",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        set(),
+    )
+    assert results == []
+
+
+def test_reference_search_top_k() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning gradient",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        set(),
+        top_k=2,
+    )
+    assert len(results) <= 2
+
+
+def test_reference_search_scores_sorted() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "learning gradient",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        set(),
+    )
+    scores = [r["score"] for r in results]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_tfidf_baseline_returns_results() -> None:
+    notes = _make_notes()
+    vocab, idf, _, _ = _make_vectors()
+    n_nodes = len(notes)
+    n_terms = len(vocab)
+    rng = np.random.RandomState(7)
+    tfidf_matrix = rng.randn(n_nodes, n_terms).astype(np.float32)
+    results = tfidf_baseline_search(
+        "neural network",
+        notes,
+        vocab,
+        idf,
+        tfidf_matrix,
+        set(),
+    )
+    assert len(results) > 0
+
+
+def test_title_boost_effect() -> None:
+    notes = _make_notes()
+    vocab, idf, components, node_vectors = _make_vectors()
+    results = reference_search(
+        "machine learning",
+        notes,
+        vocab,
+        idf,
+        components,
+        node_vectors,
+        set(),
+    )
+    titles = [r["title"] for r in results]
+    assert "Machine Learning" in titles
