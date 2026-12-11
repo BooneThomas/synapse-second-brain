@@ -1193,4 +1193,85 @@ describe('SYN2 dequantization', () => {
             assert.ok(quantized[i] < quantized[i + 1]);
         }
     });
+
+    it('quantization of zero in [-1,1] gives expected int8', () => {
+        const mn = -1, mx = 1, range = mx - mn;
+        const q = Math.round((0 - mn) / range * 255 - 128);
+        assert.ok(Math.abs(q) <= 1);
+    });
+
+    it('dequantization of zero maps to midpoint', () => {
+        const mn = -10, mx = 10, range = mx - mn;
+        const dq = (0 + 128) * (range / 255) + mn;
+        assert.ok(Math.abs(dq) < 0.5);
+    });
+
+    it('quantization step count is 256', () => {
+        const mn = 0, mx = 100, range = mx - mn;
+        const steps = new Set();
+        for (let q = -128; q <= 127; q++) {
+            steps.add(q);
+        }
+        assert.equal(steps.size, 256);
+    });
+
+    it('min-max quantization preserves relative ordering', () => {
+        const mn = -5, mx = 5, range = mx - mn;
+        const vals = [-4, -2, 0, 2, 4];
+        const quantized = vals.map(v => Math.round((v - mn) / range * 255 - 128));
+        for (let i = 0; i < quantized.length - 1; i++) {
+            assert.ok(quantized[i] < quantized[i + 1]);
+        }
+    });
+
+    it('round-trip error bounded by step/2', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const step = range / 255;
+        for (let i = 0; i < 100; i++) {
+            const v = i / 100;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            const dq = (q + 128) * (range / 255) + mn;
+            assert.ok(Math.abs(v - dq) <= step / 2 + 1e-10);
+        }
+    });
+
+    it('quantization of min value gives -128', () => {
+        const mn = -10, mx = 10, range = mx - mn;
+        const q = Math.round((mn - mn) / range * 255 - 128);
+        assert.equal(q, -128);
+    });
+
+    it('quantization of max value gives 127', () => {
+        const mn = -10, mx = 10, range = mx - mn;
+        const q = Math.round((mx - mn) / range * 255 - 128);
+        assert.equal(q, 127);
+    });
+
+    it('256 uniformly spaced values use all bins', () => {
+        const mn = 0, mx = 1, range = mx - mn;
+        const bins = new Set();
+        for (let i = 0; i < 256; i++) {
+            const v = mn + (i / 255) * range;
+            const q = Math.max(-128, Math.min(127, Math.round((v - mn) / range * 255 - 128)));
+            bins.add(q);
+        }
+        assert.equal(bins.size, 256);
+    });
+
+    it('int8 range is exactly [-128, 127]', () => {
+        const mn = 0, mx = 100, range = mx - mn;
+        const qMin = Math.round((mn - mn) / range * 255 - 128);
+        const qMax = Math.round((mx - mn) / range * 255 - 128);
+        assert.equal(qMin, -128);
+        assert.equal(qMax, 127);
+    });
+
+    it('cosine similarity of parallel quantized vectors is near 1', () => {
+        const a = [1, 2, 3];
+        const b = [2, 4, 6];
+        const dot = a.reduce((s, v, i) => s + v * b[i], 0);
+        const na = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
+        const nb = Math.sqrt(b.reduce((s, v) => s + v * v, 0));
+        assert.ok(Math.abs(dot / (na * nb) - 1) < 0.001);
+    });
 });

@@ -1286,4 +1286,94 @@ describe('bfsPath stress', () => {
         assert.notEqual(path, null);
         assert.ok(path.length <= 3);
     });
+
+    it('BFS path starts with source', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, 'ml', 'cv', 10);
+        if (path) assert.equal(path[0], 'ml');
+    });
+
+    it('BFS path ends with target', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, 'ml', 'cv', 10);
+        if (path) assert.equal(path[path.length - 1], 'cv');
+    });
+
+    it('BFS self-path has length 1', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, 'ml', 'ml', 10);
+        assert.notEqual(path, null);
+        assert.equal(path.length, 1);
+    });
+
+    it('isolated node has empty neighbours', () => {
+        const graph = {
+            nodes: [{ id: 'a', edges: [] }, { id: 'b', edges: [] }],
+            edges: [],
+        };
+        assert.equal(getNeighbours(graph, 'a').length, 0);
+    });
+
+    it('single edge gives one neighbour each', () => {
+        const graph = {
+            nodes: [{ id: 'a', edges: ['b'] }, { id: 'b', edges: ['a'] }],
+            edges: [{ source: 'a', target: 'b' }],
+        };
+        assert.equal(getNeighbours(graph, 'a').length, 1);
+        assert.equal(getNeighbours(graph, 'b').length, 1);
+    });
+
+    it('triangle each node has 2 neighbours', () => {
+        const graph = {
+            nodes: [
+                { id: 'a', edges: ['b', 'c'] },
+                { id: 'b', edges: ['a', 'c'] },
+                { id: 'c', edges: ['a', 'b'] },
+            ],
+            edges: [
+                { source: 'a', target: 'b' },
+                { source: 'b', target: 'c' },
+                { source: 'a', target: 'c' },
+            ],
+        };
+        for (const n of graph.nodes) {
+            assert.equal(getNeighbours(graph, n.id).length, 2);
+        }
+    });
+
+    it('path of 10 has correct diameter', () => {
+        const nodes = Array.from({ length: 10 }, (_, i) => ({ id: `${i}` }));
+        const edges = [];
+        for (let i = 0; i < 9; i++) {
+            edges.push({ source: `${i}`, target: `${i + 1}` });
+        }
+        const adj = buildAdjacency({ nodes, edges });
+        const path = bfsPath(adj, '0', '9', 20);
+        assert.notEqual(path, null);
+        assert.equal(path.length, 10);
+    });
+
+    it('disconnected components yield null path', () => {
+        const nodes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+        const edges = [
+            { source: 'a', target: 'b' },
+            { source: 'c', target: 'd' },
+        ];
+        const adj = buildAdjacency({ nodes, edges });
+        assert.equal(bfsPath(adj, 'a', 'c', 10), null);
+        assert.equal(bfsPath(adj, 'b', 'd', 10), null);
+    });
+
+    it('maxHops=0 only returns self paths', () => {
+        const adj = buildAdjacency(GRAPH);
+        const path = bfsPath(adj, 'ml', 'dl', 0);
+        assert.equal(path, null);
+    });
+
+    it('buildAdjacency creates Sets as values', () => {
+        const adj = buildAdjacency(GRAPH);
+        for (const [, v] of Object.entries(adj)) {
+            assert.ok(v instanceof Set);
+        }
+    });
 });
